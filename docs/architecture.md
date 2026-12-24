@@ -1,0 +1,159 @@
+# Collection Archive: Architecture
+
+Status: design agreed in Phase 0, awaiting the go-ahead for Phase 1. No application code yet.
+
+Related drafts: [schema-draft.prisma](schema-draft.prisma), [constraints-draft.sql](constraints-draft.sql), [test-constraints.sql](test-constraints.sql).
+
+## 1. System
+
+```
+Browser -> Caddy (HTTPS)
+             /*      -> Next.js (client)
+             /api/*  -> Express (server) -> PostgreSQL, image storage, Redis
+Worker (BullMQ) -> Redis, PostgreSQL, image storage
+```
+
+| Folder | Contents |
+|---|---|
+| `client/` | Next.js App Router, JavaScript, Tailwind 4, Recharts |
+| `server/` | Express 5 API |
+| `worker/` | BullMQ processors |
+| `shared/` | Database client, money conversion, storage adapter, queue and cache names |
+| `prisma/` | Schema, migrations, seed |
+| `infrastructure/` | Docker, proxy, scripts |
+
+- npm workspaces. One origin for client and API (Caddy in production, a Next.js rewrite in development).
+- Node 24. Prisma **7.10.1, pinned**, with the `prisma-client-js` generator (deprecated, so a later upgrade needs work), `@prisma/adapter-pg` and `prisma.config.mjs`.
+- Sessions in PostgreSQL with an HttpOnly cookie, `argon2id`, `zod`, `pino`, `helmet`, `express-rate-limit`, Vitest, Supertest.
+- Development: PostgreSQL on port 5433 and Redis on 6380, because 5432 and 6379 are in use.
+
+## 2. Data decisions
+
+- One `CollectionItem` per physical copy. Duplicates have their own images, purchases, condition and market observations.
+- `groupId` is required and `memberId` is nullable. Group and unit photocards have no member; `unitName` can name the unit.
+- Items are soft-deleted; purchases and observations are voided. Editing an item never changes its purchases.
+- Database triggers keep member and era within the record's group. Moving a member or era to another group is not allowed by the API.
+- Business dates are `DATE`. "Today" is computed in `APP_TIMEZONE` (default `Asia/Jakarta`).
+
+## 3. Multi-currency
+
+Base currency is IDR. Every amount stores:
+
+| Field | Meaning |
+|---|---|
+| amount, currency | What was actually charged or observed (ISO 4217) |
+| fxRate | IDR for 1 unit of that currency |
+| fxBasis | `RATE` (you typed the rate) or `IDR_PAID` (you typed the rupiah total, rate derived) |
+| amountIdr | Stored result, never recalculated from current rates |
+
+- `IDR_PAID` matches card and proxy statements, where the rupiah figure is the true one. It requires an amount above zero.
+- Rates are entered by hand. The form may suggest your last rate for that currency, labelled with its date, and you confirm it.
+- A record changes only when you edit it.
+- A purchase has one or more cost lines (item, shipping, other), each with its own currency. A KRW card with IDR shipping is one purchase.
+- KRW and JPY amounts must be whole numbers.
+- The wishlist target price uses the same fields.
+
+**Acquisition cost** = sum of `amountIdr` over all cost lines of an item's non-voided purchases. No purchase means unknown cost. A gift is a purchase of 0.
+
+## 4. Valuation
+
+Only observations of type `SALE` count. A `LISTING` never does, even if later marked sold, because its asking price is not the sale price. To count it, record a sale.
+
+The value is the median `priceIdr` of the chosen sales:
+
+| Sales available | Confidence |
+|---|---|
+| 3 or more in the last 90 days | `GOOD` |
+| 1 or 2 in the last 90 days | `LOW` |
+| None in 90 days, some 91 to 180 days old | `STALE` |
+| None in 180 days | No value: "Not enough sales data" |
+
+- Implemented once, as the SQL function `item_valuation(user, as_of)`. Dashboard, sorting, filtering and value-over-time all use it.
+- Profit or loss covers only items with both a cost and a value, and states the coverage. Percentage is omitted when cost is 0.
+- **Asking price reference** is separate: count, median, minimum and maximum of `ACTIVE` listings in the last 90 days, one per listing URL (latest). It is never added to any total.
+- Value over time applies the function at each month end to items acquired by then. Backdated entries change past points.
+- Price increase and decrease compare the first and last monthly sale medians in the selected range, and need two different months.
+- Monthly statistics (average, median, minimum, maximum, count) are always split into sales and listings.
+
+## 5. API
+
+Base path `/api/v1`. Route, validator, controller, service. Responses are `{ data, meta }` or `{ error: { code, message, details } }`.
+
+| Module | Endpoints |
+|---|---|
+| auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
+| items | `GET, POST /items`; `GET, PATCH, DELETE /items/:id` |
+| images | `POST /items/:id/images`, `PATCH, DELETE /images/:id`, `GET /images/:id/file?size=thumb\|card\|full` |
+| purchases | `GET, POST /items/:id/purchases`, `PATCH /purchases/:id`, `POST /purchases/:id/void` |
+| observations | `GET, POST /items/:id/observations`, `PATCH /observations/:id`, `POST /observations/:id/void` |
+| market | `GET /items/:id/valuation`, `GET /items/:id/price-stats?from&to&source&type` |
+| fx | `GET /fx/last-rate?currency=KRW` |
+| wishlist | CRUD, `POST /wishlist/:id/acquire` (one transaction) |
+| taxonomy | categories, groups, members, eras |
+| dashboard, reports | read-only, cached |
+| health | `/health/live`, `/health/ready` |
+
+Money in requests (decimals are strings, never JSON numbers):
+
+```json
+{ "amount": "15000", "currency": "KRW", "fxRate": "11.5" }
+{ "amount": "15000", "currency": "KRW", "amountIdr": "172500" }
+```
+
+Valuation response:
+
+```json
+{
+  "data": {
+    "valueIdr": "250000.00",
+    "basis": "COMPLETED_SALES",
+    "confidence": "LOW",
+    "sampleSize": 2,
+    "newestSaleOn": "2026-12-10",
+    "askingReference": { "count": 1, "medianIdr": "900000.00" }
+  }
+}
+```
+
+With too few sales, `valueIdr`, `basis`, `confidence` and `newestSaleOn` are `null` and `sampleSize` is 0.
+
+`GET /items` filters: `q, category, group, member, era, condition, acquiredFrom, acquiredTo, priceMin, priceMax, priceBasis=cost|value, favorite`. Sort: `acquired, cost, name, value`, with unknown values last.
+
+Cache keys carry a per-user version that every write increments, plus a short expiry. Redis down means reading from PostgreSQL. Redis runs with `noeviction` for BullMQ.
+
+## 6. Design system: Retro Pop Collector
+
+The palette stays as specified. Darker shades are used only where text or control edges need them.
+
+| Token | Hex | Use |
+|---|---|---|
+| navy, dusty, butter, coral | `#344B65` `#7794AE` `#E6B65C` `#D98679` | As in the brief |
+| cream, surface, line | `#F8F1E3` `#FFFFFF` `#E6DFD2` | Page, cards, dividers |
+| ink | `#293746` | Body text |
+| muted, success, danger | `#89939B` `#668B72` `#C66B68` | Icons, fills, chart marks |
+| muted-ink | `#5F6A73` | Secondary text |
+| success-ink, danger-ink | `#47684F` `#9E4542` | Gain and loss text |
+| line-strong | `#968970` | Input borders (3.4:1 on white) |
+
+Text rules:
+- Navy buttons use white text. Butter badges use ink text.
+- Coral is decorative. A label on coral must be large or bold 19px+ (ink on coral is 4.4:1).
+- Dusty secondary buttons are a dusty outline or tint with navy text.
+- Gain and loss always show a sign and an arrow as well as colour.
+
+Fonts: Space Grotesk (titles, numbers), DM Sans (body), Fraunces (sparing accents). Radius: cards 16px, buttons 12px, inputs 10px.
+
+| Component | Behaviour |
+|---|---|
+| `Money` | IDR first; original amount and rate below in small muted-ink, e.g. "KRW 15,000 at 11.50" |
+| `MoneyInput` | Amount and currency; for non-IDR, a rate or rupiah-paid switch with a live preview |
+| `ValuationStamp` | `GOOD`, `LOW`, `STALE`, or a "Not enough sales" stamp. Never shows 0 for unknown |
+| `AskingPricePanel` | Dashed paper tag headed "Asking prices: reference only, not counted" |
+| `PriceHistoryChart` | Sales: solid dots and median line. Listings: hollow dots, can be hidden |
+
+Page compositions: editorial spread for the dashboard; folder-tab filters and a 2:3 photocard grid (optional 9-pocket binder view) for the collection; flip image, specimen label and purchase ledger for item detail; catalogue-card forms; "wanted" slips for the wishlist. Bottom tab bar on mobile. Motion is disabled under reduced-motion preferences.
+
+## 7. Development log
+
+- **Phase 0:** repository was empty. Draft schema validated with Prisma 7.10.1 and applied to a temporary PostgreSQL 16 database. Spot checks passed for the group trigger, the currency constraint, the single item-price line, and valuation with listings only, stale sales and recent sales. Prisma reported no drift from the hand-written SQL. The `GOOD` tier, wishlist trigger, era trigger and image index were not exercised.
+- Open items: `npm audit` showed 4 high findings in Prisma tooling dependencies (including `mysql2`, unused here); recheck in Phase 1.

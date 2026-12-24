@@ -1,0 +1,279 @@
+// DRAFT for review. Becomes prisma/schema.prisma in Phase 2.
+// Rules Prisma cannot express are in constraints-draft.sql.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ImageRole {
+  MAIN
+  FRONT
+  BACK
+  ADDITIONAL
+}
+
+enum CostKind {
+  ITEM
+  SHIPPING
+  OTHER
+}
+
+enum FxBasis {
+  RATE
+  IDR_PAID
+}
+
+enum ObservationType {
+  LISTING
+  SALE
+}
+
+enum ListingStatus {
+  ACTIVE
+  SOLD
+  REMOVED
+  UNKNOWN
+}
+
+enum ItemCondition {
+  MINT
+  NEAR_MINT
+  GOOD
+  FAIR
+  POOR
+  UNSPECIFIED
+}
+
+enum WishlistStatus {
+  WANTED
+  SEARCHING
+  ORDERED
+  ACQUIRED
+  DROPPED
+}
+
+
+model User {
+  id            String         @id @default(uuid()) @db.Uuid
+  email         String         @unique
+  passwordHash  String
+  nextCatalogNo Int            @default(1)
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
+  sessions      Session[]
+  groups        Group[]
+  items         CollectionItem[]
+  wishlist      WishlistItem[]
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  tokenHash String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Category {
+  id        String           @id @default(uuid()) @db.Uuid
+  slug      String           @unique
+  name      String
+  items     CollectionItem[]
+  wishlist  WishlistItem[]
+}
+
+model Group {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  name      String
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime         @updatedAt @db.Timestamptz(3)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  members   Member[]
+  eras      Era[]
+  items     CollectionItem[]
+  wishlist  WishlistItem[]
+
+  @@unique([userId, name])
+}
+
+model Member {
+  id       String           @id @default(uuid()) @db.Uuid
+  groupId  String           @db.Uuid
+  name     String
+  group    Group            @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  items    CollectionItem[]
+  wishlist WishlistItem[]
+
+  @@unique([groupId, name])
+  @@unique([id, groupId])
+}
+
+model Era {
+  id      String           @id @default(uuid()) @db.Uuid
+  groupId String           @db.Uuid
+  name    String
+  group   Group            @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  items   CollectionItem[]
+
+  @@unique([groupId, name])
+  @@unique([id, groupId])
+}
+
+model CollectionItem {
+  id           String        @id @default(uuid()) @db.Uuid
+  userId       String        @db.Uuid
+  catalogNo    Int
+  categoryId   String        @db.Uuid
+  groupId      String        @db.Uuid
+  memberId     String?       @db.Uuid // null for group and unit items
+  unitName     String?
+  eraId        String?       @db.Uuid
+  name         String
+  releaseName  String?
+  version      String?
+  itemType     String?
+  condition    ItemCondition @default(UNSPECIFIED)
+  notes        String?
+  isFavorite   Boolean       @default(false)
+  attributes   Json          @default("{}")
+  deletedAt    DateTime?     @db.Timestamptz(3)
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category     Category              @relation(fields: [categoryId], references: [id])
+  group        Group                 @relation(fields: [groupId], references: [id])
+  member       Member?               @relation(fields: [memberId], references: [id])
+  era          Era?                  @relation(fields: [eraId], references: [id])
+  images       CollectionItemImage[]
+  purchases    Purchase[]
+  observations MarketObservation[]
+  wishlistItem WishlistItem?
+
+  @@unique([userId, catalogNo])
+  @@index([userId, categoryId])
+  @@index([userId, groupId, memberId])
+  @@index([userId, createdAt])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin)
+}
+
+model CollectionItemImage {
+  id         String         @id @default(uuid()) @db.Uuid
+  itemId     String         @db.Uuid
+  role       ImageRole
+  storageKey String         @unique
+  mimeType   String
+  width      Int
+  height     Int
+  byteSize   Int
+  sortOrder  Int            @default(0)
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+  item       CollectionItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId, sortOrder])
+}
+
+model Purchase {
+  id          String         @id @default(uuid()) @db.Uuid
+  itemId      String         @db.Uuid
+  purchasedOn DateTime       @db.Date
+  seller      String?
+  platform    String?
+  notes       String?
+  voidedAt    DateTime?      @db.Timestamptz(3)
+  createdAt   DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime       @updatedAt @db.Timestamptz(3)
+  item        CollectionItem @relation(fields: [itemId], references: [id])
+  costs       PurchaseCost[]
+
+  @@index([itemId, purchasedOn])
+}
+
+// One line per amount, because a KRW card often has IDR shipping.
+model PurchaseCost {
+  id         String   @id @default(uuid()) @db.Uuid
+  purchaseId String   @db.Uuid
+  kind       CostKind
+  label      String?
+  amount     Decimal  @db.Decimal(18, 2)
+  currency   String   @db.Char(3)
+  fxRate     Decimal  @db.Decimal(18, 8) // IDR for 1 unit of currency
+  fxBasis    FxBasis
+  amountIdr  Decimal  @db.Decimal(18, 2)
+  purchase   Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+
+  @@index([purchaseId])
+}
+
+model MarketObservation {
+  id         String          @id @default(uuid()) @db.Uuid
+  itemId     String          @db.Uuid
+  type       ObservationType
+  status     ListingStatus
+  price      Decimal         @db.Decimal(18, 2)
+  currency   String          @db.Char(3)
+  fxRate     Decimal         @db.Decimal(18, 8)
+  fxBasis    FxBasis
+  priceIdr   Decimal         @db.Decimal(18, 2)
+  observedOn DateTime        @db.Date
+  source     String
+  listingUrl String?
+  condition  ItemCondition   @default(UNSPECIFIED)
+  notes      String?
+  voidedAt   DateTime?       @db.Timestamptz(3)
+  createdAt  DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime        @updatedAt @db.Timestamptz(3)
+  item       CollectionItem  @relation(fields: [itemId], references: [id])
+
+  @@index([itemId, type, observedOn])
+}
+
+model WishlistItem {
+  id              String          @id @default(uuid()) @db.Uuid
+  userId          String          @db.Uuid
+  categoryId      String          @db.Uuid
+  groupId         String          @db.Uuid
+  memberId        String?         @db.Uuid
+  name            String
+  targetAmount    Decimal?        @db.Decimal(18, 2)
+  targetCurrency  String?         @db.Char(3)
+  targetFxRate    Decimal?        @db.Decimal(18, 8)
+  targetAmountIdr Decimal?        @db.Decimal(18, 2)
+  preferredSeller String?
+  notes           String?
+  status          WishlistStatus  @default(WANTED)
+  acquiredItemId  String?         @unique @db.Uuid
+  createdAt       DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime        @updatedAt @db.Timestamptz(3)
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category        Category        @relation(fields: [categoryId], references: [id])
+  group           Group           @relation(fields: [groupId], references: [id])
+  member          Member?         @relation(fields: [memberId], references: [id])
+  acquiredItem    CollectionItem? @relation(fields: [acquiredItemId], references: [id])
+  images          WishlistImage[]
+
+  @@index([userId, status])
+}
+
+model WishlistImage {
+  id           String       @id @default(uuid()) @db.Uuid
+  wishlistId   String       @db.Uuid
+  storageKey   String       @unique
+  mimeType     String
+  width        Int
+  height       Int
+  byteSize     Int
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  wishlistItem WishlistItem @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+
+  @@index([wishlistId])
+}
