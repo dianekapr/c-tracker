@@ -1,0 +1,14 @@
+{
+  "name": "@archive/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../.env --watch src/index.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@archive/shared": "0.1.0",
+    "zod": "4.6.7"
+  }
+}

@@ -1,6 +1,6 @@
 # Collection Archive: Architecture
 
-Status: design agreed in Phase 0, awaiting the go-ahead for Phase 1. No application code yet.
+Status: Phase 1 (project foundation) is done. Phase 2 is next.
 
 Related drafts: [schema-draft.prisma](schema-draft.prisma), [constraints-draft.sql](constraints-draft.sql), [test-constraints.sql](test-constraints.sql).
 
@@ -25,7 +25,7 @@ Worker (BullMQ) -> Redis, PostgreSQL, image storage
 - npm workspaces. One origin for client and API (Caddy in production, a Next.js rewrite in development).
 - Node 24. Prisma **7.10.1, pinned**, with the `prisma-client-js` generator (deprecated, so a later upgrade needs work), `@prisma/adapter-pg` and `prisma.config.mjs`.
 - Sessions in PostgreSQL with an HttpOnly cookie, `argon2id`, `zod`, `pino`, `helmet`, `express-rate-limit`, Vitest, Supertest.
-- Development: PostgreSQL on port 5433 and Redis on 6380, because 5432 and 6379 are in use.
+- Development: Compose project `c-tracker-dev`, PostgreSQL on port 5434 and Redis on 6380. These avoid other local databases, including the `collection-archive-dev` Compose project.
 
 ## 2. Data decisions
 
@@ -157,3 +157,5 @@ Page compositions: editorial spread for the dashboard; folder-tab filters and a 
 
 - **Phase 0:** repository was empty. Draft schema validated with Prisma 7.10.1 and applied to a temporary PostgreSQL 16 database. Spot checks passed for the group trigger, the currency constraint, the single item-price line, and valuation with listings only, stale sales and recent sales. Prisma reported no drift from the hand-written SQL. The `GOOD` tier, wishlist trigger, era trigger and image index were not exercised.
 - Open items: `npm audit` showed 4 high findings in Prisma tooling dependencies (including `mysql2`, unused here); recheck in Phase 1.
+- **Phase 1:** workspaces, Next.js placeholder page with design tokens and fonts, Express health endpoints, Prisma 7 with a `pg_trgm` migration, Redis connection, minimal worker, development Compose. Lint, build and 7 API tests passed. With the apps running, stopping Redis gave `degraded` (200), stopping PostgreSQL gave `unavailable` (503), and both recovered without restarts.
+- Debt: ESLint 9 is end of life, kept because the Next.js lint plugins do not yet support 10. Containers for the apps come in Phase 8.

@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+
+/* Retro Pop Collector tokens. See docs/architecture.md, section 6. */
+@theme {
+  --color-navy: #344b65;
+  --color-dusty: #7794ae;
+  --color-butter: #e6b65c;
+  --color-coral: #d98679;
+  --color-cream: #f8f1e3;
+  --color-surface: #ffffff;
+  --color-ink: #293746;
+  --color-muted: #89939b;
+  --color-line: #e6dfd2;
+  --color-success: #668b72;
+  --color-danger: #c66b68;
+
+  /* Darker shades for small text and control edges. */
+  --color-muted-ink: #5f6a73;
+  --color-success-ink: #47684f;
+  --color-danger-ink: #9e4542;
+  --color-line-strong: #968970;
+
+  --radius-card: 16px;
+  --radius-button: 12px;
+  --radius-input: 10px;
+
+  --shadow-card: 0 1px 2px rgb(41 55 70 / 0.05), 0 8px 24px -16px rgb(41 55 70 / 0.25);
+}
+
+/* `inline` because next/font sets these variables at runtime. */
+@theme inline {
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-body: var(--font-dm-sans), system-ui, sans-serif;
+  --font-accent: var(--font-fraunces), Georgia, serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

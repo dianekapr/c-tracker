@@ -1,0 +1,17 @@
+{
+  "name": "@archive/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./db": "./src/db.js",
+    "./redis": "./src/redis.js",
+    "./logger": "./src/logger.js"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "ioredis": "6.2.0",
+    "pino": "10.4.0"
+  }
+}

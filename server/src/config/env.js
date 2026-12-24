@@ -1,0 +1,20 @@
+import { z } from 'zod';
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).default('info'),
+  API_PORT: z.coerce.number().int().positive().default(4000),
+  CLIENT_ORIGIN: z.url(),
+  DATABASE_URL: z.url(),
+  REDIS_URL: z.url(),
+});
+
+// Fail at startup with the variable names, never their values.
+export function loadEnv(source = process.env) {
+  const result = schema.safeParse(source);
+  if (!result.success) {
+    const names = result.error.issues.map((issue) => issue.path.join('.')).join(', ');
+    throw new Error(`Invalid or missing environment variables: ${names}`);
+  }
+  return result.data;
+}
