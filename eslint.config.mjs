@@ -11,7 +11,7 @@ const config = [
     settings: { ...entry.settings, next: { rootDir: 'client/' } },
   })),
   {
-    files: ['{server,worker,shared}/**/*.js', '*.mjs', 'client/*.mjs'],
+    files: ['{server,worker,shared,prisma,infrastructure}/**/*.js', '*.mjs', 'client/*.mjs'],
     languageOptions: { globals: globals.node },
   },
   {

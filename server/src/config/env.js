@@ -7,6 +7,8 @@ const schema = z.object({
   CLIENT_ORIGIN: z.url(),
   DATABASE_URL: z.url(),
   REDIS_URL: z.url(),
+  // Number of reverse proxies in front of the API (1 behind Caddy).
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 });
 
 // Fail at startup with the variable names, never their values.

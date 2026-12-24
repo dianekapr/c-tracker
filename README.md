@@ -12,14 +12,17 @@ npm install
 npm run services:up      # PostgreSQL on 5434, Redis on 6380
 npm run db:generate
 npm run db:deploy
+npm run user:create      # your account
+npm run db:seed          # optional: demo account with invented data
 npm run dev              # web on 3000, API on 4000, worker
 ```
 
-Open http://localhost:3000. The page shows whether the API, database and cache respond.
+Open http://localhost:3000 and sign in. There is no public sign-up.
 
 | Command | Does |
 |---|---|
 | `npm test` | API tests (no database needed) |
+| `npm run test:integration` | Database tests, in a separate `_test` database |
 | `npm run lint` | ESLint |
 | `npm run build` | Production build of the web app |
 | `npm run db:migrate` | Create a migration after a schema change |

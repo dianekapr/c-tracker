@@ -21,7 +21,10 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:status": "prisma migrate status"
+    "db:status": "prisma migrate status",
+    "user:create": "node --env-file-if-exists=.env infrastructure/scripts/create-user.js",
+    "db:seed": "node --env-file-if-exists=.env prisma/seed.js",
+    "test:integration": "node --env-file-if-exists=.env infrastructure/scripts/test-integration.js"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
@@ -29,6 +32,10 @@
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
     "globals": "17.15.1",
+    "pg": "8.23.1",
     "prisma": "7.10.1"
+  },
+  "dependencies": {
+    "@archive/shared": "0.1.0"
   }
 }

@@ -12,6 +12,9 @@ const redis = createRedis(env.REDIS_URL, logger);
 const app = createApp({
   logger,
   clientOrigin: env.CLIENT_ORIGIN,
+  db,
+  production: env.NODE_ENV === 'production',
+  trustProxy: env.TRUST_PROXY,
   checks: {
     database: () => db.$queryRaw`SELECT 1`,
     cache: () => redis.ping(),

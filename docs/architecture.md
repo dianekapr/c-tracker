@@ -1,8 +1,8 @@
 # Collection Archive: Architecture
 
-Status: Phase 1 (project foundation) is done. Phase 2 is next.
+Status: Phase 2 (authentication and core database) is done. Phase 3 is next.
 
-Related drafts: [schema-draft.prisma](schema-draft.prisma), [constraints-draft.sql](constraints-draft.sql), [test-constraints.sql](test-constraints.sql).
+Schema: [prisma/schema.prisma](../prisma/schema.prisma). Rules Prisma cannot express (triggers, checks, partial indexes, the valuation function) are in the [core migration](../prisma/migrations/20261224010000_core_schema/migration.sql).
 
 ## 1. System
 
@@ -32,7 +32,7 @@ Worker (BullMQ) -> Redis, PostgreSQL, image storage
 - One `CollectionItem` per physical copy. Duplicates have their own images, purchases, condition and market observations.
 - `groupId` is required and `memberId` is nullable. Group and unit photocards have no member; `unitName` can name the unit.
 - Items are soft-deleted; purchases and observations are voided. Editing an item never changes its purchases.
-- Database triggers keep member and era within the record's group. Moving a member or era to another group is not allowed by the API.
+- Database triggers keep an item's or wishlist entry's group with its owner, and member and era within that group. A member or era in use cannot be deleted. Moving a member or era to another group is not allowed by the API.
 - Business dates are `DATE`. "Today" is computed in `APP_TIMEZONE` (default `Asia/Jakarta`).
 
 ## 3. Multi-currency
@@ -54,6 +54,14 @@ Base currency is IDR. Every amount stores:
 - The wishlist target price uses the same fields.
 
 **Acquisition cost** = sum of `amountIdr` over all cost lines of an item's non-voided purchases. No purchase means unknown cost. A gift is a purchase of 0.
+
+### Authentication
+
+- Accounts are created with `npm run user:create`. There is no public sign-up.
+- A session is a random token in an HttpOnly, SameSite=Lax cookie (`__Host-` and Secure in production), valid for 30 days. The database stores only its SHA-256 hash.
+- State-changing requests must carry our own `Origin`.
+- Ten failed sign-ins per 15 minutes per address. The counter is in memory, so it resets on restart.
+- Behind Caddy, set `TRUST_PROXY=1`.
 
 ## 4. Valuation
 
@@ -159,3 +167,5 @@ Page compositions: editorial spread for the dashboard; folder-tab filters and a 
 - Open items: `npm audit` showed 4 high findings in Prisma tooling dependencies (including `mysql2`, unused here); recheck in Phase 1.
 - **Phase 1:** workspaces, Next.js placeholder page with design tokens and fonts, Express health endpoints, Prisma 7 with a `pg_trgm` migration, Redis connection, minimal worker, development Compose. Lint, build and 7 API tests passed. With the apps running, stopping Redis gave `degraded` (200), stopping PostgreSQL gave `unavailable` (503), and both recovered without restarts.
 - Debt: ESLint 9 is end of life, kept because the Next.js lint plugins do not yet support 10. Containers for the apps come in Phase 8.
+- **Phase 2:** core schema and rules migrated with no drift; categories inserted by migration. Sign-in, sessions, taxonomy endpoints, account command, demo seed and a sign-in page. 7 unit and 23 database tests passed, covering all valuation tiers and the group triggers. Sign-in, wrong password, reload and sign-out checked in headless Chrome.
+- Debt: taxonomy lists are not paginated (they stay small). No password change or reset yet; it would be a command-line script.
