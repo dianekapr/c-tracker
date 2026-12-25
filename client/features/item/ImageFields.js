@@ -1,0 +1,79 @@
+'use client';
+
+/* eslint-disable @next/next/no-img-element -- local previews and private images */
+import { useToast } from '@/components/ui/Toast';
+import { imageUrl } from '@/services/api';
+
+const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_BYTES = 10 * 1024 * 1024;
+
+export const slotsFor = (slug) =>
+  slug === 'photocard'
+    ? [['FRONT', 'Front'], ['BACK', 'Back']]
+    : [['MAIN', 'Main image']];
+
+function Tile({ src, label, onRemove }) {
+  return (
+    <figure className="w-28">
+      <div className="aspect-[2/3] overflow-hidden rounded-xl border border-line bg-cream">
+        <img src={src} alt={label} className="size-full object-contain" />
+      </div>
+      <button type="button" onClick={onRemove} className="mt-1 text-xs font-semibold text-danger-ink underline">
+        Remove {label.toLowerCase()}
+      </button>
+    </figure>
+  );
+}
+
+function Picker({ label, multiple, onPick }) {
+  const toast = useToast();
+
+  function change(event) {
+    const files = [...event.target.files];
+    event.target.value = '';
+    const usable = files.filter((file) => ACCEPT.includes(file.type) && file.size <= MAX_BYTES);
+    if (usable.length < files.length) {
+      toast('Use JPEG, PNG or WebP images up to 10 MB. iPhone HEIC photos need converting.', 'error');
+    }
+    if (usable.length) onPick(usable);
+  }
+
+  return (
+    <label className="grid aspect-[2/3] w-28 cursor-pointer place-items-center rounded-xl border-2 border-dashed border-line-strong p-2 text-center text-xs font-semibold text-navy focus-within:outline-2 focus-within:outline-navy hover:bg-cream">
+      {label}
+      <input type="file" accept={ACCEPT.join(',')} multiple={multiple} onChange={change} className="sr-only" />
+    </label>
+  );
+}
+
+// Nothing is uploaded or deleted until the form is saved.
+export default function ImageFields({ slug, existing, removed, added, onAdd, onDrop, onRemoveExisting }) {
+  const kept = existing.filter((image) => !removed.includes(image.id));
+
+  return (
+    <div className="flex flex-wrap gap-4">
+      {slotsFor(slug).map(([role, label]) => {
+        const fresh = added.find((entry) => entry.role === role);
+        const saved = kept.find((image) => image.role === role);
+        if (fresh) return <Tile key={role} src={fresh.url} label={label} onRemove={() => onDrop(fresh)} />;
+        if (saved) {
+          return (
+            <Tile key={role} src={imageUrl(saved.id, 'card')} label={label} onRemove={() => onRemoveExisting(saved.id)} />
+          );
+        }
+        return <Picker key={role} label={`Add ${label.toLowerCase()}`} onPick={([file]) => onAdd(role, [file])} />;
+      })}
+      {kept
+        .filter((image) => image.role === 'ADDITIONAL')
+        .map((image) => (
+          <Tile key={image.id} src={imageUrl(image.id, 'card')} label="Extra photo" onRemove={() => onRemoveExisting(image.id)} />
+        ))}
+      {added
+        .filter((entry) => entry.role === 'ADDITIONAL')
+        .map((entry) => (
+          <Tile key={entry.url} src={entry.url} label="Extra photo" onRemove={() => onDrop(entry)} />
+        ))}
+      <Picker label="Add extra photos" multiple onPick={(files) => onAdd('ADDITIONAL', files)} />
+    </div>
+  );
+}

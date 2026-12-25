@@ -8,12 +8,24 @@ import { errorHandler, notFound } from './middleware/errors.js';
 import { checkOrigin } from './middleware/origin.js';
 import { authRoutes } from './routes/auth.routes.js';
 import { healthRoutes } from './routes/health.routes.js';
+import { itemRoutes } from './routes/item.routes.js';
 import { taxonomyRoutes } from './routes/taxonomy.routes.js';
 import { createAuthService } from './services/auth.service.js';
+import { createImageService } from './services/image.service.js';
+import { createItemService } from './services/item.service.js';
 import { createTaxonomyService } from './services/taxonomy.service.js';
 
 // Dependencies are passed in so tests can run without real services.
-export function createApp({ logger, clientOrigin, checks, db, production = false, trustProxy = 0 }) {
+export function createApp({
+  logger,
+  clientOrigin,
+  checks,
+  db,
+  storage,
+  timeZone = 'Asia/Jakarta',
+  production = false,
+  trustProxy = 0,
+}) {
   const app = express();
   // Behind a proxy, rate limiting needs the visitor's address, not the proxy's.
   app.set('trust proxy', trustProxy);
@@ -36,6 +48,10 @@ export function createApp({ logger, clientOrigin, checks, db, production = false
     authRoutes({ auth, cookieName, secureCookies: production, authenticate }),
   );
   app.use('/api/v1', taxonomyRoutes({ taxonomy: createTaxonomyService({ db }), authenticate }));
+
+  const items = createItemService({ db, timeZone });
+  const images = createImageService({ db, storage, items, logger });
+  app.use('/api/v1', itemRoutes({ items, images, authenticate }));
 
   app.use(notFound);
   app.use(errorHandler);

@@ -1,4 +1,5 @@
 import { DM_Sans, Fraunces, Space_Grotesk } from 'next/font/google';
+import ToastProvider from '@/components/ui/Toast';
 import './globals.css';
 
 const display = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk' });
@@ -13,7 +14,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${accent.variable}`}>
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        <ToastProvider>{children}</ToastProvider>
+      </body>
     </html>
   );
 }

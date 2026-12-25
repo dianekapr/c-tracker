@@ -1,6 +1,6 @@
 # Collection Archive: Architecture
 
-Status: Phase 2 (authentication and core database) is done. Phase 3 is next.
+Status: Phase 3 (collection management) is done. Phase 4 is next.
 
 Schema: [prisma/schema.prisma](../prisma/schema.prisma). Rules Prisma cannot express (triggers, checks, partial indexes, the valuation function) are in the [core migration](../prisma/migrations/20261224010000_core_schema/migration.sql).
 
@@ -62,6 +62,13 @@ Base currency is IDR. Every amount stores:
 - State-changing requests must carry our own `Origin`.
 - Ten failed sign-ins per 15 minutes per address. The counter is in memory, so it resets on restart.
 - Behind Caddy, set `TRUST_PROXY=1`.
+
+### Images
+
+- Multer holds one upload in memory (10 MB limit). Sharp checks the real format (JPEG, PNG, WebP; 40 megapixel limit) and writes three WebP sizes without metadata. HEIC is not supported.
+- Files live in `STORAGE_DIR` under random names, behind a `write`/`read`/`remove` adapter in `shared/`. The API serves them only to their owner.
+- Photocards use `FRONT`, `BACK` and `ADDITIONAL`; everything else `MAIN` and `ADDITIONAL`. Changing category converts the roles. An item holds up to 12 images.
+- Removing an item is a soft delete, so its files stay.
 
 ## 4. Valuation
 
@@ -169,3 +176,5 @@ Page compositions: editorial spread for the dashboard; folder-tab filters and a 
 - Debt: ESLint 9 is end of life, kept because the Next.js lint plugins do not yet support 10. Containers for the apps come in Phase 8.
 - **Phase 2:** core schema and rules migrated with no drift; categories inserted by migration. Sign-in, sessions, taxonomy endpoints, account command, demo seed and a sign-in page. 7 unit and 23 database tests passed, covering all valuation tiers and the group triggers. Sign-in, wrong password, reload and sign-out checked in headless Chrome.
 - Debt: taxonomy lists are not paginated (they stay small). No password change or reset yet; it would be a command-line script.
+- **Phase 3:** item CRUD with search, filters, sorting and pagination; image upload and serving; app navigation, gallery, item page and add/edit form. Item list and detail share one SQL query, so cost and value match. 11 unit and 38 database tests passed. A headless Chrome walkthrough covered filing, flipping, editing, an 8 MB upload, filtering, removal and a 390px-wide layout.
+- Deferred or missing: binder view; stepped mobile form; restoring removed items; renaming or deleting groups, members and eras in the interface (the API can); cleanup of unused image files (Phase 7). Cost, date and value filters have no data to work on until Phases 4 and 5.

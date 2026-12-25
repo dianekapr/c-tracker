@@ -8,13 +8,17 @@
     "./redis": "./src/redis.js",
     "./logger": "./src/logger.js",
     "./password": "./src/password.js",
-    "./users": "./src/users.js"
+    "./users": "./src/users.js",
+    "./storage": "./src/storage.js",
+    "./images": "./src/images.js",
+    "./categories": "./src/categories.js"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "argon2": "0.45.3",
     "ioredis": "6.2.0",
-    "pino": "10.4.0"
+    "pino": "10.4.0",
+    "sharp": "0.35.6"
   }
 }

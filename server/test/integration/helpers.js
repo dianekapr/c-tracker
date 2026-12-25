@@ -1,4 +1,8 @@
 import { createDb } from '@archive/shared/db';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { createLocalStorage } from '@archive/shared/storage';
 import { createUser } from '@archive/shared/users';
 import pino from 'pino';
 import request from 'supertest';
@@ -17,12 +21,15 @@ export const db = createDb(process.env.DATABASE_URL);
 // Categories come from a migration and are kept.
 export const resetDb = () => db.$executeRaw`TRUNCATE "User" CASCADE`;
 
+export const storageDir = mkdtempSync(path.join(tmpdir(), 'archive-test-'));
+
 export const buildApp = () =>
   createApp({
     logger: pino({ level: 'silent' }),
     clientOrigin: ORIGIN,
     checks: { database: async () => {}, cache: async () => {} },
     db,
+    storage: createLocalStorage(storageDir),
   });
 
 export async function signedIn(app, email) {

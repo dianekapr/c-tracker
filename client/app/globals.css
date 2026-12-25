@@ -46,6 +46,18 @@
     outline-offset: 2px;
   }
 
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  .toast,
+  dialog[open] {
+    animation: rise 0.2s ease-out;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

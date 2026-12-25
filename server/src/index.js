@@ -1,6 +1,9 @@
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import { createDb } from '@archive/shared/db';
 import { createLogger } from '@archive/shared/logger';
 import { createRedis } from '@archive/shared/redis';
+import { createLocalStorage } from '@archive/shared/storage';
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 
@@ -9,10 +12,15 @@ const logger = createLogger({ name: 'api', level: env.LOG_LEVEL });
 const db = createDb(env.DATABASE_URL);
 const redis = createRedis(env.REDIS_URL, logger);
 
+const root = fileURLToPath(new URL('../..', import.meta.url));
+const storage = createLocalStorage(path.resolve(root, env.STORAGE_DIR));
+
 const app = createApp({
   logger,
   clientOrigin: env.CLIENT_ORIGIN,
   db,
+  storage,
+  timeZone: env.APP_TIMEZONE,
   production: env.NODE_ENV === 'production',
   trustProxy: env.TRUST_PROXY,
   checks: {

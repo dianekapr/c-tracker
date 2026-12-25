@@ -1,3 +1,4 @@
+import { CATEGORY_FIELDS } from '@archive/shared/categories';
 import { AppError } from '../utils/app-error.js';
 
 const notFound = () => new AppError(404, 'NOT_FOUND', 'Resource not found');
@@ -45,8 +46,14 @@ export function createTaxonomyService({ db }) {
   }
 
   return {
-    categories: () =>
-      db.category.findMany({ ...byName, select: { id: true, slug: true, name: true } }),
+    async categories() {
+      const rows = await db.category.findMany({ select: { id: true, slug: true, name: true } });
+      // Listed in the order the definitions are written: photocards first.
+      const order = Object.keys(CATEGORY_FIELDS);
+      return rows
+        .sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug))
+        .map((row) => ({ ...row, fields: CATEGORY_FIELDS[row.slug] ?? [] }));
+    },
     groups: (userId) =>
       db.group.findMany({
         where: { userId },

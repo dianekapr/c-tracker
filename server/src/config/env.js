@@ -5,6 +5,9 @@ const schema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).default('info'),
   API_PORT: z.coerce.number().int().positive().default(4000),
   CLIENT_ORIGIN: z.url(),
+  APP_TIMEZONE: z.string().default('Asia/Jakarta'),
+  // Relative paths start at the repository root.
+  STORAGE_DIR: z.string().default('storage'),
   DATABASE_URL: z.url(),
   REDIS_URL: z.url(),
   // Number of reverse proxies in front of the API (1 behind Caddy).

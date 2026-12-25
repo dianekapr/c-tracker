@@ -17,7 +17,7 @@ npm run db:seed          # optional: demo account with invented data
 npm run dev              # web on 3000, API on 4000, worker
 ```
 
-Open http://localhost:3000 and sign in. There is no public sign-up.
+Open http://localhost:3000 and sign in to reach your collection. There is no public sign-up.
 
 | Command | Does |
 |---|---|
@@ -27,6 +27,8 @@ Open http://localhost:3000 and sign in. There is no public sign-up.
 | `npm run build` | Production build of the web app |
 | `npm run db:migrate` | Create a migration after a schema change |
 | `npm run services:down` | Stop PostgreSQL and Redis (data is kept) |
+
+Uploaded photos are kept in `storage/`. It is not in Git, so back it up along with the database.
 
 ## Layout
 
