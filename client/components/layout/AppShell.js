@@ -7,14 +7,18 @@ import { useApi } from '@/hooks/useApi';
 import { apiPost } from '@/services/api';
 
 // Only destinations that exist are listed. Later phases add theirs here.
+// `short` is used in the bottom bar on phones.
 const LINKS = [
+  { href: '/dashboard', label: 'Dashboard', short: 'Home', match: (path) => path === '/dashboard' },
   {
     href: '/collection',
     label: 'Collection',
+    short: 'Items',
     match: (path) => path === '/collection' || (path.startsWith('/items/') && path !== '/items/new'),
   },
-  { href: '/wishlist', label: 'Wishlist', match: (path) => path.startsWith('/wishlist') },
-  { href: '/items/new', label: 'File an item', match: (path) => path === '/items/new' },
+  { href: '/wishlist', label: 'Wishlist', short: 'Wishes', match: (path) => path.startsWith('/wishlist') },
+  { href: '/reports', label: 'Reports', short: 'Reports', match: (path) => path === '/reports' },
+  { href: '/items/new', label: 'File an item', short: '+ File', match: (path) => path === '/items/new' },
 ];
 
 export default function AppShell({ children }) {
@@ -40,7 +44,7 @@ export default function AppShell({ children }) {
     );
   }
 
-  const link = ({ href, label, match }, extra) => (
+  const link = ({ href, label, match }, extra, text = label) => (
     <Link
       key={href}
       href={href}
@@ -49,14 +53,14 @@ export default function AppShell({ children }) {
         match(pathname) ? 'bg-butter text-ink' : 'text-white/85 hover:bg-white/10'
       }`}
     >
-      {label}
+      {text}
     </Link>
   );
 
   return (
     <div className="min-h-screen md:pl-60">
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col bg-navy p-5 text-white md:flex">
-        <Link href="/collection" className="block font-display text-2xl font-bold leading-tight">
+        <Link href="/dashboard" className="block font-display text-2xl font-bold leading-tight">
           Collection
           <br />
           Archive <StarMark className="inline size-4 text-butter" />
@@ -84,9 +88,9 @@ export default function AppShell({ children }) {
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 flex gap-2 bg-navy p-3 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex gap-1 bg-navy p-3 md:hidden"
       >
-        {LINKS.map((item) => link(item, 'flex-1 text-center'))}
+        {LINKS.map((item) => link(item, 'flex-1 !px-1 text-center', item.short))}
       </nav>
     </div>
   );

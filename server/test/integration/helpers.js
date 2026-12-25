@@ -23,13 +23,14 @@ export const resetDb = () => db.$executeRaw`TRUNCATE "User" CASCADE`;
 
 export const storageDir = mkdtempSync(path.join(tmpdir(), 'archive-test-'));
 
-export const buildApp = () =>
+export const buildApp = (extra) =>
   createApp({
     logger: pino({ level: 'silent' }),
     clientOrigin: ORIGIN,
     checks: { database: async () => {}, cache: async () => {} },
     db,
     storage: createLocalStorage(storageDir),
+    ...extra,
   });
 
 export async function signedIn(app, email) {

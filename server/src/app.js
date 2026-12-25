@@ -5,7 +5,9 @@ import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import { requireAuth } from './middleware/auth.js';
 import { errorHandler, notFound } from './middleware/errors.js';
+import { invalidateOnWrite } from './middleware/invalidate.js';
 import { checkOrigin } from './middleware/origin.js';
+import { analyticsRoutes } from './routes/analytics.routes.js';
 import { authRoutes } from './routes/auth.routes.js';
 import { healthRoutes } from './routes/health.routes.js';
 import { itemRoutes } from './routes/item.routes.js';
@@ -13,7 +15,9 @@ import { observationRoutes } from './routes/observation.routes.js';
 import { purchaseRoutes } from './routes/purchase.routes.js';
 import { taxonomyRoutes } from './routes/taxonomy.routes.js';
 import { wishlistRoutes } from './routes/wishlist.routes.js';
+import { createAnalyticsService } from './services/analytics.service.js';
 import { createAuthService } from './services/auth.service.js';
+import { createCache } from './services/cache.service.js';
 import { createImageFiles } from './services/image-files.js';
 import { createImageService } from './services/image.service.js';
 import { createItemService } from './services/item.service.js';
@@ -30,6 +34,7 @@ export function createApp({
   checks,
   db,
   storage,
+  redis,
   timeZone = 'Asia/Jakarta',
   production = false,
   trustProxy = 0,
@@ -48,7 +53,8 @@ export function createApp({
   const auth = createAuthService({ db });
   // The __Host- prefix makes browsers insist on Secure, Path=/ and no Domain.
   const cookieName = production ? '__Host-archive_session' : 'archive_session';
-  const authenticate = requireAuth({ auth, cookieName });
+  const cache = createCache({ redis, logger });
+  const authenticate = [requireAuth({ auth, cookieName }), invalidateOnWrite(cache)];
 
   app.use('/api/v1/health', healthRoutes({ checks }));
   app.use(
@@ -63,8 +69,10 @@ export function createApp({
   const images = createImageService({ db, files, items });
   const purchases = createPurchaseService({ db, items, today });
   const wishlist = createWishlistService({ db, files, items, purchases });
-  const observations = createObservationService({ db, items, today });
+  const observations = createObservationService({ db, items, today, cache });
   app.use('/api/v1', observationRoutes({ observations, authenticate }));
+  const analytics = createAnalyticsService({ db, items, today, cache });
+  app.use('/api/v1', analyticsRoutes({ analytics, authenticate }));
   app.use('/api/v1', itemRoutes({ items, images, authenticate }));
   app.use('/api/v1', purchaseRoutes({ purchases, authenticate }));
   app.use('/api/v1', wishlistRoutes({ wishlist, authenticate }));

@@ -1,6 +1,6 @@
 # Collection Archive: Architecture
 
-Status: Phase 5 (market price tracking) is done. Phase 6 is next.
+Status: Phase 6 (dashboard, reports and caching) is done. Phase 7 is next.
 
 Schema: [prisma/schema.prisma](../prisma/schema.prisma). Rules Prisma cannot express (triggers, checks, partial indexes, the valuation function) are in the [core migration](../prisma/migrations/20261224010000_core_schema/migration.sql).
 
@@ -151,7 +151,19 @@ With too few sales, `valueIdr`, `basis`, `confidence` and `newestSaleOn` are `nu
 
 `GET /items` filters: `q, category, group, member, era, condition, acquiredFrom, acquiredTo, priceMin, priceMax, priceBasis=cost|value, favorite`. Sort: `acquired, cost, name, value`, with unknown values last.
 
-Cache keys carry a per-user version that every write increments, plus a short expiry. Redis down means reading from PostgreSQL. Redis runs with `noeviction` for BullMQ.
+### Caching
+
+- Cached: dashboard, reports, item valuation and price statistics. The item list is not.
+- Keys carry a per-user version and, where windows move, the date. Entries expire after 5 minutes.
+- Any non-GET request by a signed-in user increments the version before the response is sent.
+- Redis down means reading from PostgreSQL. If an increment fails, that user's cache is skipped until it succeeds. That memory is per API process and is lost on restart, so an old entry can survive for up to 5 minutes.
+- Changes made outside the API (seed, scripts) show after the expiry.
+- Redis runs with `noeviction` for BullMQ.
+
+### Dashboard and reports
+
+- Totals reuse the item list's SQL. Removed items are excluded.
+- Value over time counts, at each month end, items with a purchase by then, and sums only those that had a value, so value and paid cover the same items.
 
 ## 6. Design system: Retro Pop Collector
 
@@ -199,3 +211,5 @@ Page compositions: editorial spread for the dashboard; folder-tab filters and a 
 - Debt: no screen or endpoint restores a voided purchase. `pg` warns about parallel queries when Prisma loads relations inside a transaction, so those reads happen after it.
 - **Phase 5:** market observations, asking-price reference, monthly statistics, price history chart and filters; Recharts 3.11.3 added. No schema change. 24 unit and 58 database tests passed. A headless Chrome walkthrough covered recording, filtering, editing, voiding and a 390px-wide layout.
 - Debt: an item's observations are loaded all at once (the log shows 8 at a time). Price increase and decrease come with reports in Phase 6.
+- **Phase 6:** dashboard (now the front page), reports and Redis caching. No schema change. 27 unit and 63 database tests passed. A headless Chrome walkthrough covered empty and filled states, refresh after a change, and a 390px-wide layout.
+- Debt: dashboard and report queries scan the whole collection, which suits a personal collection; value over time runs the valuation once per month shown.

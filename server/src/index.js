@@ -20,6 +20,7 @@ const app = createApp({
   clientOrigin: env.CLIENT_ORIGIN,
   db,
   storage,
+  redis,
   timeZone: env.APP_TIMEZONE,
   production: env.NODE_ENV === 'production',
   trustProxy: env.TRUST_PROXY,

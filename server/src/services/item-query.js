@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 
 // One query supplies the list and the detail page, so cost, acquisition date and
 // value are computed the same way everywhere. All input is bound as parameters.
-const from = (userId, today) => Prisma.sql`
+export const itemSource = (userId, today) => Prisma.sql`
   FROM "CollectionItem" i
   JOIN "Category" c ON c.id = i."categoryId"
   JOIN "Group" g ON g.id = i."groupId"
@@ -72,7 +72,7 @@ function conditions(userId, filters) {
 
 export async function queryItems(db, { userId, today, filters }) {
   const { sort = 'added', order = 'desc', page = 1, pageSize = 1 } = filters;
-  const source = from(userId, today);
+  const source = itemSource(userId, today);
   const where = conditions(userId, filters);
   const direction = order === 'asc' ? Prisma.sql`ASC` : Prisma.sql`DESC`;
 
