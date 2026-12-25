@@ -12,6 +12,7 @@
     "./storage": "./src/storage.js",
     "./images": "./src/images.js",
     "./categories": "./src/categories.js",
+    "./queues": "./src/queues.js",
     "./money": "./src/money.js"
   },
   "dependencies": {

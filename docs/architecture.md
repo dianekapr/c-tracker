@@ -1,6 +1,6 @@
 # Collection Archive: Architecture
 
-Status: Phase 6 (dashboard, reports and caching) is done. Phase 7 is next.
+Status: Phase 7 (background jobs) is done. Phase 8 is next.
 
 Schema: [prisma/schema.prisma](../prisma/schema.prisma). Rules Prisma cannot express (triggers, checks, partial indexes, the valuation function) are in the [core migration](../prisma/migrations/20261224010000_core_schema/migration.sql).
 
@@ -165,6 +165,22 @@ With too few sales, `valueIdr`, `basis`, `confidence` and `newestSaleOn` are `nu
 - Totals reuse the item list's SQL. Removed items are excluded.
 - Value over time counts, at each month end, items with a purchase by then, and sums only those that had a value, so value and paid cover the same items.
 
+## Background jobs
+
+A separate worker process runs one BullMQ queue, `maintenance`. Times are in `APP_TIMEZONE`.
+
+| Job | When | What |
+|---|---|---|
+| `cleanup-sessions` | hourly | Deletes expired sessions |
+| `sweep-files` | 03:30 | Moves image folders with no database record to `trash/<date>/`; deletes trash older than 30 days |
+
+- A failed job gets 5 attempts with exponential backoff from 30 seconds. Outcomes are logged; the last 100 completed and 500 failed jobs are kept.
+- The sweep ignores folders changed in the last 24 hours. It refuses, without retrying, if the database lists no images, or if more than 10 folders and over half of all look unused.
+- Photos of removed items have database records and are kept.
+- A run missed while the worker was off happens when it next starts.
+- `npm run jobs -- status` shows schedules and recent failures. `npm run jobs -- run <job> [--dry-run]` runs one directly, without the queue (`--dry-run` for the sweep only).
+- To recover a swept file, move it from `trash/<date>/` back to the same path under `STORAGE_DIR`.
+
 ## 6. Design system: Retro Pop Collector
 
 The palette stays as specified. Darker shades are used only where text or control edges need them.
@@ -213,3 +229,5 @@ Page compositions: editorial spread for the dashboard; folder-tab filters and a 
 - Debt: an item's observations are loaded all at once (the log shows 8 at a time). Price increase and decrease come with reports in Phase 6.
 - **Phase 6:** dashboard (now the front page), reports and Redis caching. No schema change. 27 unit and 63 database tests passed. A headless Chrome walkthrough covered empty and filled states, refresh after a change, and a 390px-wide layout.
 - Debt: dashboard and report queries scan the whole collection, which suits a personal collection; value over time runs the valuation once per month shown.
+- **Phase 7:** BullMQ worker with two scheduled jobs, retries, logging and a command-line tool; storage adapter gained `list` and `move`. No schema change. 32 unit and 67 database tests passed. With the development worker running, both schedules were registered; a worker with Redis unreachable logged once and shut down.
+- Debt: no health check for the worker yet, and nothing alerts on a failed job (Phase 8).

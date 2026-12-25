@@ -1,9 +1,9 @@
 import { createReadStream } from 'node:fs';
-import { access, mkdir, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-// Storage adapter: write, read and remove. An S3 version with the same three
-// methods replaces this in Phase 8.
+// Storage adapter: write, read, remove, list and move. An S3 version with the
+// same methods can replace this.
 export function createLocalStorage(root) {
   const base = path.resolve(root);
   const resolve = (key) => {
@@ -30,6 +30,31 @@ export function createLocalStorage(root) {
     },
     async remove(key) {
       await rm(resolve(key), { recursive: true, force: true });
+    },
+    // Every file below a prefix, as { key, modifiedAt }. Keys use "/".
+    async list(prefix) {
+      let entries;
+      try {
+        entries = await readdir(resolve(prefix), { recursive: true, withFileTypes: true });
+      } catch (error) {
+        if (error.code === 'ENOENT') return [];
+        throw error;
+      }
+      return Promise.all(
+        entries
+          .filter((entry) => entry.isFile())
+          .map(async (entry) => {
+            const file = path.join(entry.parentPath, entry.name);
+            const key = path.relative(base, file).split(path.sep).join('/');
+            return { key, modifiedAt: (await stat(file)).mtime };
+          }),
+      );
+    },
+    // Moves a file or a whole folder.
+    async move(from, to) {
+      const target = resolve(to);
+      await mkdir(path.dirname(target), { recursive: true });
+      await rename(resolve(from), target);
     },
   };
 }

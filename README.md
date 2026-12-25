@@ -24,6 +24,8 @@ Open http://localhost:3000 and sign in to reach your collection. There is no pub
 | `npm test` | API tests (no database needed) |
 | `npm run test:integration` | Database tests, in a separate `_test` database |
 | `npm run lint` | ESLint |
+| `npm run jobs -- status` | Background job schedules and recent failures |
+| `npm run jobs -- run sweep-files --dry-run` | Show unused photo folders without moving them |
 | `npm run build` | Production build of the web app |
 | `npm run db:migrate` | Create a migration after a schema change |
 | `npm run services:down` | Stop PostgreSQL and Redis (data is kept) |

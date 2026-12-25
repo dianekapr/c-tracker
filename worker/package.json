@@ -5,10 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "node --env-file-if-exists=../.env --watch src/index.js",
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "test": "vitest run sweep-files",
+    "test:integration": "vitest run maintenance"
   },
   "dependencies": {
     "@archive/shared": "0.1.0",
+    "bullmq": "6.9.1",
+    "ioredis": "6.2.0",
     "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2",
+    "pino": "10.4.0"
   }
 }

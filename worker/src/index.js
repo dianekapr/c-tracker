@@ -1,17 +1,27 @@
-import { createLogger } from '@archive/shared/logger';
-import { createRedis } from '@archive/shared/redis';
-import { env } from './config/env.js';
+import { createConnection } from './connection.js';
+import { db, env, logger, storage } from './context.js';
+import { createHandlers, createMaintenance } from './maintenance.js';
 
-// Phase 1: only proves the worker runs on its own and reaches Redis.
-// BullMQ queues and processors are added in Phase 7.
-const logger = createLogger({ name: 'worker', level: env.LOG_LEVEL });
-const redis = createRedis(env.REDIS_URL, logger);
-const keepAlive = setInterval(() => {}, 60_000);
+const connection = createConnection(env.REDIS_URL, logger);
+const maintenance = createMaintenance({
+  connection,
+  logger,
+  handlers: createHandlers({ db, storage, logger }),
+});
 
-function shutdown(signal) {
+maintenance
+  .schedule(env.APP_TIMEZONE)
+  .then(() => logger.info('Maintenance jobs scheduled'))
+  .catch((error) => logger.error({ err: error }, 'Jobs could not be scheduled'));
+
+async function shutdown(signal) {
   logger.info(`${signal} received, shutting down`);
-  clearInterval(keepAlive);
-  redis.disconnect();
+  // Waits for a running job, but not for ever (for example with Redis down).
+  setTimeout(() => process.exit(1), 10_000).unref();
+  await maintenance.close();
+  connection.disconnect();
+  await db.$disconnect();
+  process.exit(0);
 }
 
 process.once('SIGINT', () => shutdown('SIGINT'));

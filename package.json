@@ -15,7 +15,7 @@
     "dev": "concurrently -k -n client,server,worker \"npm run dev -w client\" \"npm run dev -w server\" \"npm run dev -w worker\"",
     "build": "npm run build -w client",
     "lint": "eslint .",
-    "test": "npm run test -w server",
+    "test": "npm run test -w server && npm run test -w worker",
     "services:up": "docker compose up -d --wait",
     "services:down": "docker compose down",
     "db:generate": "prisma generate",
@@ -24,7 +24,8 @@
     "db:status": "prisma migrate status",
     "user:create": "node --env-file-if-exists=.env infrastructure/scripts/create-user.js",
     "db:seed": "node --env-file-if-exists=.env prisma/seed.js",
-    "test:integration": "node --env-file-if-exists=.env infrastructure/scripts/test-integration.js"
+    "test:integration": "node --env-file-if-exists=.env infrastructure/scripts/test-integration.js",
+    "jobs": "node --env-file-if-exists=.env worker/src/cli.js"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

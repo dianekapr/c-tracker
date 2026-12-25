@@ -19,6 +19,7 @@ const run = (args) => execFileSync('npm', args, { env, stdio: 'inherit' });
 try {
   run(['run', 'db:deploy']);
   run(['run', 'test:integration', '-w', 'server']);
+  run(['run', 'test:integration', '-w', 'worker']);
 } catch {
   process.exitCode = 1;
 }
