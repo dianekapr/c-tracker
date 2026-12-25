@@ -1,6 +1,6 @@
 # Collection Archive: Architecture
 
-Status: Phase 3 (collection management) is done. Phase 4 is next.
+Status: Phase 4 (purchases and wishlist) is done. Phase 5 is next.
 
 Schema: [prisma/schema.prisma](../prisma/schema.prisma). Rules Prisma cannot express (triggers, checks, partial indexes, the valuation function) are in the [core migration](../prisma/migrations/20261224010000_core_schema/migration.sql).
 
@@ -51,7 +51,16 @@ Base currency is IDR. Every amount stores:
 - A record changes only when you edit it.
 - A purchase has one or more cost lines (item, shipping, other), each with its own currency. A KRW card with IDR shipping is one purchase.
 - KRW and JPY amounts must be whole numbers.
-- The wishlist target price uses the same fields.
+- The wishlist target price uses the same fields, but only with a typed rate (`RATE`), since nothing has been paid.
+- Conversion is in `shared/src/money.js`, in integer arithmetic with half-up rounding to 2 decimals, matching PostgreSQL. The API and the form preview both use it.
+
+### Purchases and wishlist
+
+- A purchase has exactly one item line and up to nine shipping or other lines, and is not dated in the future.
+- Editing rewrites cost lines only when new ones are sent. A voided purchase stays listed and cannot be edited or restored.
+- Moving a wish into the collection is one transaction: claim the wish, create the item, record the optional purchase. A second attempt gets 409.
+- An acquired wish cannot be edited. Deleting it leaves the item.
+- Reference images (up to 4) are not copied to the item. Deleting a wish deletes them.
 
 **Acquisition cost** = sum of `amountIdr` over all cost lines of an item's non-voided purchases. No purchase means unknown cost. A gift is a purchase of 0.
 
@@ -104,6 +113,7 @@ Base path `/api/v1`. Route, validator, controller, service. Responses are `{ dat
 | market | `GET /items/:id/valuation`, `GET /items/:id/price-stats?from&to&source&type` |
 | fx | `GET /fx/last-rate?currency=KRW` |
 | wishlist | CRUD, `POST /wishlist/:id/acquire` (one transaction) |
+| wishlist images | `POST /wishlist/:id/images`, `DELETE /wishlist-images/:id`, `GET /wishlist-images/:id/file` |
 | taxonomy | categories, groups, members, eras |
 | dashboard, reports | read-only, cached |
 | health | `/health/live`, `/health/ready` |
@@ -178,3 +188,5 @@ Page compositions: editorial spread for the dashboard; folder-tab filters and a 
 - Debt: taxonomy lists are not paginated (they stay small). No password change or reset yet; it would be a command-line script.
 - **Phase 3:** item CRUD with search, filters, sorting and pagination; image upload and serving; app navigation, gallery, item page and add/edit form. Item list and detail share one SQL query, so cost and value match. 11 unit and 38 database tests passed. A headless Chrome walkthrough covered filing, flipping, editing, an 8 MB upload, filtering, removal and a 390px-wide layout.
 - Deferred or missing: binder view; stepped mobile form; restoring removed items; renaming or deleting groups, members and eras in the interface (the API can); cleanup of unused image files (Phase 7). Cost, date and value filters have no data to work on until Phases 4 and 5.
+- **Phase 4:** purchase ledger with multi-currency cost lines and voiding; wishlist with target price, reference images and move-to-collection. No schema change. 24 unit and 51 database tests passed. A headless Chrome walkthrough covered both features and a 390px-wide layout.
+- Debt: no screen or endpoint restores a voided purchase. `pg` warns about parallel queries when Prisma loads relations inside a transaction, so those reads happen after it.

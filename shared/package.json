@@ -11,7 +11,8 @@
     "./users": "./src/users.js",
     "./storage": "./src/storage.js",
     "./images": "./src/images.js",
-    "./categories": "./src/categories.js"
+    "./categories": "./src/categories.js",
+    "./money": "./src/money.js"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

@@ -50,10 +50,7 @@ function cleanAttributes(slug, attributes) {
   return clean;
 }
 
-export function createItemService({ db, timeZone }) {
-  // "Today" for valuation windows, as a calendar date where the collector lives.
-  const today = () => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date());
-
+export function createItemService({ db, today }) {
   // Checks references against the values the item will have after saving.
   async function checkReferences(userId, data) {
     const category = await db.category.findUnique({ where: { id: data.categoryId } });
@@ -100,9 +97,27 @@ export function createItemService({ db, timeZone }) {
     return { ...present(rows[0]), ...extra };
   }
 
+  // Validates a new item. insert() then writes it inside a transaction.
+  async function prepare(userId, data) {
+    const category = await checkReferences(userId, data);
+    return { ...data, attributes: cleanAttributes(category.slug, data.attributes) };
+  }
+
+  async function insert(tx, userId, data) {
+    // The update locks the user row, so catalogue numbers cannot collide.
+    const { nextCatalogNo } = await tx.user.update({
+      where: { id: userId },
+      data: { nextCatalogNo: { increment: 1 } },
+      select: { nextCatalogNo: true },
+    });
+    return tx.collectionItem.create({ data: { ...data, userId, catalogNo: nextCatalogNo - 1 } });
+  }
+
   return {
     get,
     findOwned,
+    prepare,
+    insert,
     async list(userId, filters) {
       const { rows, total } = await queryItems(db, { userId, today: today(), filters });
       return {
@@ -116,19 +131,8 @@ export function createItemService({ db, timeZone }) {
       };
     },
     async create(userId, data) {
-      const category = await checkReferences(userId, data);
-      const attributes = cleanAttributes(category.slug, data.attributes);
-      const item = await db.$transaction(async (tx) => {
-        // The update locks the user row, so catalogue numbers cannot collide.
-        const { nextCatalogNo } = await tx.user.update({
-          where: { id: userId },
-          data: { nextCatalogNo: { increment: 1 } },
-          select: { nextCatalogNo: true },
-        });
-        return tx.collectionItem.create({
-          data: { ...data, attributes, userId, catalogNo: nextCatalogNo - 1 },
-        });
-      });
+      const prepared = await prepare(userId, data);
+      const item = await db.$transaction((tx) => insert(tx, userId, prepared));
       return get(userId, item.id);
     },
     async update(userId, id, changes) {

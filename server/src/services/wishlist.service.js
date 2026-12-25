@@ -1,0 +1,192 @@
+import { AppError } from '../utils/app-error.js';
+
+const MAX_IMAGES = 4;
+const notFound = () => new AppError(404, 'NOT_FOUND', 'Wishlist entry not found');
+const alreadyAcquired = () =>
+  new AppError(409, 'ALREADY_ACQUIRED', 'This entry is already in your collection');
+
+const include = {
+  category: { select: { id: true, slug: true, name: true } },
+  group: { select: { id: true, name: true } },
+  member: { select: { id: true, name: true } },
+  acquiredItem: { select: { id: true, deletedAt: true } },
+  images: { select: { id: true }, orderBy: { createdAt: 'asc' } },
+};
+
+function present(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    status: row.status,
+    preferredSeller: row.preferredSeller,
+    notes: row.notes,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    category: row.category,
+    group: row.group,
+    member: row.member,
+    images: row.images,
+    target: row.targetAmount && {
+      amount: row.targetAmount.toFixed(2),
+      currency: row.targetCurrency,
+      fxRate: row.targetFxRate.toFixed(8),
+      amountIdr: row.targetAmountIdr.toFixed(2),
+    },
+    // Null once the item has been removed from the collection.
+    acquiredItemId:
+      row.acquiredItem && !row.acquiredItem.deletedAt ? row.acquiredItem.id : null,
+  };
+}
+
+// undefined leaves the target alone; null clears it.
+const targetColumns = (target) =>
+  target === undefined
+    ? {}
+    : {
+        targetAmount: target?.amount ?? null,
+        targetCurrency: target?.currency ?? null,
+        targetFxRate: target?.fxRate ?? null,
+        targetAmountIdr: target?.amountIdr ?? null,
+      };
+
+export function createWishlistService({ db, files, items, purchases }) {
+  async function findOwned(userId, id) {
+    const row = await db.wishlistItem.findFirst({ where: { id, userId }, include });
+    if (!row) throw notFound();
+    return row;
+  }
+
+  async function checkReferences(userId, data) {
+    const invalid = (field, message) =>
+      new AppError(422, 'VALIDATION_FAILED', message, [{ field, message }]);
+    const category = await db.category.findUnique({ where: { id: data.categoryId } });
+    if (!category) throw invalid('categoryId', 'Choose a category');
+    const group = await db.group.findFirst({
+      where: { id: data.groupId, userId },
+      select: { members: { select: { id: true } } },
+    });
+    if (!group) throw invalid('groupId', 'Choose a group');
+    if (data.memberId && !group.members.some((member) => member.id === data.memberId)) {
+      throw invalid('memberId', 'That member is not in this group');
+    }
+  }
+
+  async function findImage(userId, id) {
+    const image = await db.wishlistImage.findFirst({
+      where: { id, wishlistItem: { userId } },
+    });
+    if (!image) throw new AppError(404, 'NOT_FOUND', 'Image not found');
+    return image;
+  }
+
+  return {
+    async list(userId, { q, status, category, group, page, pageSize }) {
+      const contains = q && { contains: q, mode: 'insensitive' };
+      const where = {
+        userId,
+        status,
+        groupId: group,
+        category: category ? { slug: category } : undefined,
+        OR: q
+          ? [{ name: contains }, { group: { name: contains } }, { member: { name: contains } }]
+          : undefined,
+      };
+      const [rows, total] = await Promise.all([
+        db.wishlistItem.findMany({
+          where,
+          include,
+          orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+          skip: (page - 1) * pageSize,
+          take: pageSize,
+        }),
+        db.wishlistItem.count({ where }),
+      ]);
+      return {
+        data: rows.map(present),
+        meta: { total, page, pageSize, pageCount: Math.ceil(total / pageSize) },
+      };
+    },
+    async get(userId, id) {
+      return present(await findOwned(userId, id));
+    },
+    async create(userId, { target, ...data }) {
+      await checkReferences(userId, data);
+      // Read back separately: a create with relations runs them in parallel
+      // inside its transaction, which pg is deprecating.
+      const { id } = await db.wishlistItem.create({
+        data: { ...data, ...targetColumns(target), userId },
+        select: { id: true },
+      });
+      return present(await findOwned(userId, id));
+    },
+    async update(userId, id, { target, ...changes }) {
+      const current = await findOwned(userId, id);
+      if (current.status === 'ACQUIRED') throw alreadyAcquired();
+      await checkReferences(userId, { ...current, ...changes });
+      const { count } = await db.wishlistItem.updateMany({
+        where: { id, userId, status: { not: 'ACQUIRED' } },
+        data: { ...changes, ...targetColumns(target) },
+      });
+      if (!count) throw alreadyAcquired();
+      return present(await findOwned(userId, id));
+    },
+    // Removes the wish only. An item it became stays in the collection.
+    async remove(userId, id) {
+      await findOwned(userId, id);
+      const images = await db.wishlistImage.findMany({ where: { wishlistId: id } });
+      await db.wishlistItem.delete({ where: { id } });
+      await Promise.all(images.map((image) => files.discard(image.storageKey)));
+    },
+    async acquire(userId, id, { purchase, ...details }) {
+      const wish = await findOwned(userId, id);
+      if (wish.status === 'ACQUIRED') throw alreadyAcquired();
+      if (purchase) purchases.checkDate(purchase.purchasedOn);
+      const data = await items.prepare(userId, {
+        ...details,
+        categoryId: wish.categoryId,
+        groupId: wish.groupId,
+        memberId: wish.memberId,
+        attributes: {},
+      });
+
+      const item = await db.$transaction(async (tx) => {
+        // Claim the entry first, so two requests cannot both create an item.
+        const { count } = await tx.wishlistItem.updateMany({
+          where: { id, userId, status: { not: 'ACQUIRED' } },
+          data: { status: 'ACQUIRED' },
+        });
+        if (!count) throw alreadyAcquired();
+        const created = await items.insert(tx, userId, data);
+        if (purchase) await purchases.insert(tx, created.id, purchase);
+        await tx.wishlistItem.update({ where: { id }, data: { acquiredItemId: created.id } });
+        return created;
+      });
+      return items.get(userId, item.id);
+    },
+    async addImage(userId, id, buffer) {
+      await findOwned(userId, id);
+      if ((await db.wishlistImage.count({ where: { wishlistId: id } })) >= MAX_IMAGES) {
+        throw new AppError(409, 'TOO_MANY_IMAGES', `A wish holds ${MAX_IMAGES} reference images`);
+      }
+      const file = await files.save(`wishlist/${id}`, buffer);
+      try {
+        return await db.wishlistImage.create({
+          data: { ...file, wishlistId: id },
+          select: { id: true },
+        });
+      } catch (error) {
+        await files.discard(file.storageKey);
+        throw error;
+      }
+    },
+    async removeImage(userId, id) {
+      const image = await findImage(userId, id);
+      await db.wishlistImage.delete({ where: { id } });
+      await files.discard(image.storageKey);
+    },
+    async openImage(userId, id, size) {
+      const image = await findImage(userId, id);
+      return files.open(image.storageKey, size);
+    },
+  };
+}

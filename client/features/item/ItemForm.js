@@ -11,6 +11,7 @@ import { BUTTON, INPUT, PANEL } from '@/lib/styles';
 import { apiDelete, apiPatch, apiPost, apiUpload, imageUrl } from '@/services/api';
 import ImageFields, { slotsFor } from './ImageFields';
 import TaxonomyPicker from './TaxonomyPicker';
+import { useTaxonomy } from './useTaxonomy';
 
 const BLANK = {
   name: '', categoryId: '', groupId: '', memberId: '', eraId: '', unitName: '', releaseName: '',
@@ -42,7 +43,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
   const router = useRouter();
   const toast = useToast();
   const [values, setValues] = useState(() => initialValues(item));
-  const [groups, setGroups] = useState(initialGroups);
+  const { groups, group, createGroup, createMember, createEra } = useTaxonomy(initialGroups, values, setValues);
   const [added, setAdded] = useState([]); // { role, file, url }
   const [removed, setRemoved] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -64,30 +65,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
   );
 
   const category = categories.find((c) => c.id === values.categoryId);
-  const group = groups.find((g) => g.id === values.groupId);
   const existing = item?.images ?? [];
-
-  async function create(path, name, apply) {
-    const { ok, body, message } = await apiPost(path, { name });
-    if (!ok) {
-      toast(message, 'error');
-      return false;
-    }
-    apply(body.data);
-    return true;
-  }
-  const createGroup = (name) =>
-    create('/groups', name, (made) => {
-      setGroups((list) => [...list, { ...made, members: [], eras: [] }]);
-      setValues((v) => ({ ...v, groupId: made.id, memberId: '', eraId: '' }));
-    });
-  const createChild = (kind, field) => (name) =>
-    create(`/groups/${values.groupId}/${kind}`, name, (made) => {
-      setGroups((list) =>
-        list.map((g) => (g.id === values.groupId ? { ...g, [kind]: [...g[kind], made] } : g)),
-      );
-      set(field, made.id);
-    });
 
   function addImages(role, files) {
     const entries = files.map((file) => {
@@ -189,7 +167,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
             options={group?.members ?? []}
             emptyLabel="No single member (group or unit)"
             onChange={(memberId) => set('memberId', memberId)}
-            onCreate={createChild('members', 'memberId')}
+            onCreate={createMember}
           />
           {!values.memberId && input('unitName', 'Unit name (optional)', { maxLength: 80 })}
         </Section>
@@ -202,7 +180,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
             options={group?.eras ?? []}
             emptyLabel="No era"
             onChange={(eraId) => set('eraId', eraId)}
-            onCreate={createChild('eras', 'eraId')}
+            onCreate={createEra}
           />
           {input('releaseName', 'Album or release', { maxLength: 160 })}
           {input('version', 'Version', { maxLength: 80 })}

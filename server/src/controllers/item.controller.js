@@ -1,4 +1,4 @@
-import { pipeline } from 'node:stream/promises';
+import { sendImage } from '../utils/send-image.js';
 
 export function createItemController({ items, images }) {
   return {
@@ -33,11 +33,7 @@ export function createItemController({ items, images }) {
       res.status(204).end();
     },
     async imageFile(req, res) {
-      const stream = await images.open(req.user.id, req.valid.params.id, req.valid.query.size);
-      // An image id never changes content; "private" keeps shared caches out.
-      res.set('Cache-Control', 'private, max-age=86400, immutable');
-      res.type('image/webp');
-      await pipeline(stream, res);
+      await sendImage(res, await images.open(req.user.id, req.valid.params.id, req.valid.query.size));
     },
   };
 }

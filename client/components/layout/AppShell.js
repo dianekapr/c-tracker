@@ -8,7 +8,12 @@ import { apiPost } from '@/services/api';
 
 // Only destinations that exist are listed. Later phases add theirs here.
 const LINKS = [
-  { href: '/collection', label: 'Collection', match: (path) => path !== '/items/new' },
+  {
+    href: '/collection',
+    label: 'Collection',
+    match: (path) => path === '/collection' || (path.startsWith('/items/') && path !== '/items/new'),
+  },
+  { href: '/wishlist', label: 'Wishlist', match: (path) => path.startsWith('/wishlist') },
   { href: '/items/new', label: 'File an item', match: (path) => path === '/items/new' },
 ];
 

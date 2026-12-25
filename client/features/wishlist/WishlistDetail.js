@@ -1,0 +1,161 @@
+'use client';
+
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import { useState } from 'react';
+import ArchiveLabel from '@/components/ui/ArchiveLabel';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import EmptyState from '@/components/ui/EmptyState';
+import Money from '@/components/ui/Money';
+import { useToast } from '@/components/ui/Toast';
+import { Picker, Tile } from '@/features/item/ImageFields';
+import { useApi } from '@/hooks/useApi';
+import { WISH_STATUS_LABELS } from '@/lib/format';
+import { BUTTON, PANEL } from '@/lib/styles';
+import { apiDelete, apiUpload } from '@/services/api';
+import { wishImageUrl } from './WishlistView';
+
+export default function WishlistDetail() {
+  const { id } = useParams();
+  const router = useRouter();
+  const toast = useToast();
+  const { data: wish, error, status, reload } = useApi(`/wishlist/${id}`);
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  if (!wish) {
+    if (!error) return <div className="h-96 animate-pulse rounded-card bg-line" role="status" aria-label="Loading" />;
+    const missing = status === 404 || status === 422;
+    return (
+      <EmptyState title={missing ? 'No such wish' : 'This page would not open'} line={missing ? 'That slip is gone.' : error}>
+        {!missing && (
+          <button type="button" className={BUTTON.primary} onClick={reload}>
+            Try again
+          </button>
+        )}
+        <Link href="/wishlist" className={BUTTON.secondary}>
+          Back to the wishlist
+        </Link>
+      </EmptyState>
+    );
+  }
+
+  const acquired = wish.status === 'ACQUIRED';
+
+  async function upload(files) {
+    setBusy(true);
+    for (const file of files) {
+      const result = await apiUpload(`/wishlist/${id}/images`, { file, role: 'ADDITIONAL' });
+      if (!result.ok) toast(`${file.name}: ${result.message}`, 'error');
+    }
+    setBusy(false);
+    reload();
+  }
+
+  async function removeImage(imageId) {
+    const { ok, message } = await apiDelete(`/wishlist-images/${imageId}`);
+    if (ok) reload();
+    else toast(message, 'error');
+  }
+
+  async function remove() {
+    setBusy(true);
+    const { ok, message } = await apiDelete(`/wishlist/${id}`);
+    if (ok) {
+      toast(`${wish.name} was removed from the wishlist`);
+      router.replace('/wishlist');
+      return;
+    }
+    setBusy(false);
+    setConfirming(false);
+    toast(message, 'error');
+  }
+
+  const rows = [
+    ['Category', wish.category.name],
+    ['Preferred seller', wish.preferredSeller],
+    ['Notes', wish.notes && <span className="whitespace-pre-wrap">{wish.notes}</span>],
+  ];
+
+  return (
+    <div className="max-w-3xl space-y-6">
+      <Link href="/wishlist" className="text-sm font-semibold text-navy underline">
+        ← Back to the wishlist
+      </Link>
+      <header>
+        <ArchiveLabel>{WISH_STATUS_LABELS[wish.status]}</ArchiveLabel>
+        <h1 className="mt-1 break-words font-display text-4xl font-bold tracking-tight text-navy">{wish.name}</h1>
+        <p className="font-accent text-lg italic">
+          {wish.group.name} · {wish.member?.name ?? 'Group'}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          {!acquired && (
+            <>
+              <Link href={`/wishlist/${id}/acquire`} className={BUTTON.primary}>
+                I got it
+              </Link>
+              <Link href={`/wishlist/${id}/edit`} className={BUTTON.secondary}>
+                Edit
+              </Link>
+            </>
+          )}
+          {wish.acquiredItemId && (
+            <Link href={`/items/${wish.acquiredItemId}`} className={BUTTON.primary}>
+              See it in your collection
+            </Link>
+          )}
+          <button type="button" className={BUTTON.danger} onClick={() => setConfirming(true)}>
+            Remove
+          </button>
+        </div>
+      </header>
+
+      <section className={PANEL} aria-label="Details">
+        <ArchiveLabel>Target price</ArchiveLabel>
+        <p className="text-2xl text-navy">{wish.target ? <Money value={wish.target} /> : 'Not set'}</p>
+        <dl className="mt-4">
+          {rows
+            .filter(([, value]) => value)
+            .map(([label, value]) => (
+              <div key={label} className="grid grid-cols-[8rem_1fr] gap-3 border-t border-dashed border-line py-2.5">
+                <dt className="text-sm text-muted-ink">{label}</dt>
+                <dd className="break-words font-medium">{value}</dd>
+              </div>
+            ))}
+        </dl>
+      </section>
+
+      <section className={PANEL} aria-labelledby="refs-heading">
+        <h2 id="refs-heading" className="font-display text-xl font-semibold text-navy">
+          Reference photos
+        </h2>
+        <p className="mb-4 text-sm text-muted-ink">
+          For recognising it. They are not copied to your collection. Up to 4.
+        </p>
+        <div className="flex flex-wrap gap-4" aria-busy={busy}>
+          {wish.images.map((image, index) => (
+            <Tile
+              key={image.id}
+              src={wishImageUrl(image.id)}
+              label={`Photo ${index + 1}`}
+              onRemove={() => removeImage(image.id)}
+            />
+          ))}
+          {wish.images.length < 4 && <Picker label={busy ? 'Uploading…' : 'Add photo'} onPick={upload} />}
+        </div>
+      </section>
+
+      <ConfirmDialog
+        open={confirming}
+        title="Remove this wish?"
+        confirmLabel="Remove wish"
+        busy={busy}
+        onConfirm={remove}
+        onClose={() => setConfirming(false)}
+      >
+        The wish and its reference photos are deleted for good.
+        {acquired && ' The item stays in your collection.'}
+      </ConfirmDialog>
+    </div>
+  );
+}

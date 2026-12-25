@@ -12,7 +12,7 @@ export const slotsFor = (slug) =>
     ? [['FRONT', 'Front'], ['BACK', 'Back']]
     : [['MAIN', 'Main image']];
 
-function Tile({ src, label, onRemove }) {
+export function Tile({ src, label, onRemove }) {
   return (
     <figure className="w-28">
       <div className="aspect-[2/3] overflow-hidden rounded-xl border border-line bg-cream">
@@ -25,7 +25,7 @@ function Tile({ src, label, onRemove }) {
   );
 }
 
-function Picker({ label, multiple, onPick }) {
+export function Picker({ label, multiple, onPick }) {
   const toast = useToast();
 
   function change(event) {

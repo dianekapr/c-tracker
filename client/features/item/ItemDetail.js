@@ -7,6 +7,7 @@ import ArchiveLabel from '@/components/ui/ArchiveLabel';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import EmptyState from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/Toast';
+import PurchaseLedger from '@/features/purchase/PurchaseLedger';
 import { useApi } from '@/hooks/useApi';
 import { CONDITION_LABELS, CONFIDENCE_LABELS, catalogLabel, formatDate, formatIdr } from '@/lib/format';
 import { BUTTON, PANEL } from '@/lib/styles';
@@ -89,7 +90,7 @@ export default function ItemDetail() {
       <div className="mt-4 grid gap-8 md:grid-cols-[minmax(0,22rem)_1fr]">
         <ImageStage key={item.updatedAt} item={item} />
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <header>
             <ArchiveLabel>
               {catalogLabel(item.catalogNo)} · {item.category.name}
@@ -138,6 +139,8 @@ export default function ItemDetail() {
               </p>
             </div>
           </section>
+
+          <PurchaseLedger itemId={id} onChange={reload} />
 
           <section className={PANEL} aria-labelledby="label-heading">
             <h2 id="label-heading" className="mb-2 font-display text-xl font-semibold text-navy">
