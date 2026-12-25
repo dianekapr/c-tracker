@@ -43,3 +43,17 @@ export const WISH_STATUS_LABELS = {
   ACQUIRED: 'Acquired',
   DROPPED: 'Dropped',
 };
+
+const month = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+
+export const formatMonth = (value) => month.format(new Date(`${value}-01`));
+// A non-breaking space keeps chart axis labels on one line.
+export const formatIdrShort = (value) => `Rp\u00a0${compact.format(Number(value))}`;
+
+export const LISTING_STATUS_LABELS = {
+  ACTIVE: 'Still listed',
+  SOLD: 'Marked sold',
+  REMOVED: 'Removed',
+  UNKNOWN: 'Unknown',
+};

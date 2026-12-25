@@ -20,6 +20,10 @@
   --color-danger-ink: #9e4542;
   --color-line-strong: #968970;
 
+  /* Chart marks: stronger steps of navy and coral, checked for colour blindness. */
+  --color-chart-sale: #3b6ea5;
+  --color-chart-listing: #c4664f;
+
   --radius-card: 16px;
   --radius-button: 12px;
   --radius-input: 10px;

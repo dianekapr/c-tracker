@@ -1,6 +1,6 @@
 # Collection Archive: Architecture
 
-Status: Phase 4 (purchases and wishlist) is done. Phase 5 is next.
+Status: Phase 5 (market price tracking) is done. Phase 6 is next.
 
 Schema: [prisma/schema.prisma](../prisma/schema.prisma). Rules Prisma cannot express (triggers, checks, partial indexes, the valuation function) are in the [core migration](../prisma/migrations/20261224010000_core_schema/migration.sql).
 
@@ -97,7 +97,14 @@ The value is the median `priceIdr` of the chosen sales:
 - **Asking price reference** is separate: count, median, minimum and maximum of `ACTIVE` listings in the last 90 days, one per listing URL (latest). It is never added to any total.
 - Value over time applies the function at each month end to items acquired by then. Backdated entries change past points.
 - Price increase and decrease compare the first and last monthly sale medians in the selected range, and need two different months.
-- Monthly statistics (average, median, minimum, maximum, count) are always split into sales and listings.
+- Monthly statistics (average, median, minimum, maximum, count) are always split into sales and listings. A listing URL seen more than once in a month counts once, using the latest sighting.
+
+### Market observations
+
+- Entered by hand. `record()` in `server/src/services/observation.service.js` is the single way in; a future importer would validate with the same schema and call it.
+- Price takes a typed exchange rate only (`RATE`). The type is fixed once recorded, a sale is always `SOLD`, and links must be `http` or `https`.
+- Voided observations stay listed and count nowhere. They cannot be edited or restored.
+- Chart colours `#3b6ea5` (sales) and `#c4664f` (listings) are stronger steps of navy and coral, checked for colour blindness; dots are also filled or hollow.
 
 ## 5. API
 
@@ -190,3 +197,5 @@ Page compositions: editorial spread for the dashboard; folder-tab filters and a 
 - Deferred or missing: binder view; stepped mobile form; restoring removed items; renaming or deleting groups, members and eras in the interface (the API can); cleanup of unused image files (Phase 7). Cost, date and value filters have no data to work on until Phases 4 and 5.
 - **Phase 4:** purchase ledger with multi-currency cost lines and voiding; wishlist with target price, reference images and move-to-collection. No schema change. 24 unit and 51 database tests passed. A headless Chrome walkthrough covered both features and a 390px-wide layout.
 - Debt: no screen or endpoint restores a voided purchase. `pg` warns about parallel queries when Prisma loads relations inside a transaction, so those reads happen after it.
+- **Phase 5:** market observations, asking-price reference, monthly statistics, price history chart and filters; Recharts 3.11.3 added. No schema change. 24 unit and 58 database tests passed. A headless Chrome walkthrough covered recording, filtering, editing, voiding and a 390px-wide layout.
+- Debt: an item's observations are loaded all at once (the log shows 8 at a time). Price increase and decrease come with reports in Phase 6.

@@ -7,9 +7,11 @@ import ArchiveLabel from '@/components/ui/ArchiveLabel';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import EmptyState from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/Toast';
+import ValuationStamp from '@/components/ui/ValuationStamp';
+import MarketSection from '@/features/market/MarketSection';
 import PurchaseLedger from '@/features/purchase/PurchaseLedger';
 import { useApi } from '@/hooks/useApi';
-import { CONDITION_LABELS, CONFIDENCE_LABELS, catalogLabel, formatDate, formatIdr } from '@/lib/format';
+import { CONDITION_LABELS, catalogLabel, formatDate, formatIdr } from '@/lib/format';
 import { BUTTON, PANEL } from '@/lib/styles';
 import { apiDelete, apiPatch } from '@/services/api';
 import ImageStage from './ImageStage';
@@ -132,9 +134,12 @@ export default function ItemDetail() {
               <p className="font-display text-2xl font-semibold text-navy">
                 {formatIdr(valueIdr) ?? 'Not enough sales data'}
               </p>
+              <p className="my-1">
+                <ValuationStamp confidence={confidence} />
+              </p>
               <p className="text-sm text-muted-ink">
                 {valueIdr
-                  ? `${CONFIDENCE_LABELS[confidence]}: ${sampleSize} completed ${sampleSize === 1 ? 'sale' : 'sales'}, latest ${formatDate(newestSaleOn)}. An estimate, not a promised price.`
+                  ? `Median of ${sampleSize} completed ${sampleSize === 1 ? 'sale' : 'sales'}, latest ${formatDate(newestSaleOn)}. An estimate, not a promised price.`
                   : 'Only completed sales from the last 180 days count.'}
               </p>
             </div>
@@ -166,6 +171,8 @@ export default function ItemDetail() {
           </section>
         </div>
       </div>
+
+      <MarketSection key={id} itemId={id} onChange={reload} />
 
       <ConfirmDialog
         open={confirming}

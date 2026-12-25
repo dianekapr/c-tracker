@@ -109,14 +109,26 @@ export function createPurchaseService({ db, items, today }) {
     },
     // The most recent rate this user typed, offered as a suggestion only.
     async lastRate(userId, currency) {
-      const line = await db.purchaseCost.findFirst({
-        where: { currency, purchase: { voidedAt: null, item: { userId } } },
-        orderBy: [{ purchase: { purchasedOn: 'desc' } }, { purchase: { createdAt: 'desc' } }],
-        select: { fxRate: true, purchase: { select: { purchasedOn: true } } },
-      });
-      return line
-        ? { fxRate: line.fxRate.toFixed(8), date: day(line.purchase.purchasedOn) }
-        : null;
+      const owned = { currency };
+      const [cost, seen] = await Promise.all([
+        db.purchaseCost.findFirst({
+          where: { ...owned, purchase: { voidedAt: null, item: { userId } } },
+          orderBy: [{ purchase: { purchasedOn: 'desc' } }, { purchase: { createdAt: 'desc' } }],
+          select: { fxRate: true, purchase: { select: { purchasedOn: true } } },
+        }),
+        db.marketObservation.findFirst({
+          where: { ...owned, voidedAt: null, item: { userId } },
+          orderBy: [{ observedOn: 'desc' }, { createdAt: 'desc' }],
+          select: { fxRate: true, observedOn: true },
+        }),
+      ]);
+      const [latest] = [
+        cost && { fxRate: cost.fxRate, date: cost.purchase.purchasedOn },
+        seen && { fxRate: seen.fxRate, date: seen.observedOn },
+      ]
+        .filter(Boolean)
+        .sort((x, y) => y.date - x.date);
+      return latest ? { fxRate: latest.fxRate.toFixed(8), date: day(latest.date) } : null;
     },
   };
 }

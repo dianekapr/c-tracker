@@ -58,7 +58,14 @@ export default function SpecimenCard({ item }) {
         <p className="truncate text-sm text-muted-ink">
           {item.group.name} · {who}
         </p>
-        {value && <p className="mt-1 font-display text-sm font-medium">{value}</p>}
+        {value && (
+          <p className="mt-1 font-display text-sm font-medium">
+            {value}
+            {item.valuation.confidence === 'STALE' && (
+              <span className="ml-1 font-body text-xs font-normal text-muted-ink">(stale)</span>
+            )}
+          </p>
+        )}
       </div>
     </Link>
   );

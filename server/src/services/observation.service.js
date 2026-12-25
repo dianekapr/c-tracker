@@ -1,0 +1,153 @@
+import { Prisma } from '@prisma/client';
+import { AppError } from '../utils/app-error.js';
+
+const ASKING_WINDOW_DAYS = 90;
+
+function present({ price, priceIdr, fxRate, observedOn, ...row }) {
+  return {
+    ...row,
+    observedOn: observedOn.toISOString().slice(0, 10),
+    amount: price.toFixed(2),
+    fxRate: fxRate.toFixed(8),
+    amountIdr: priceIdr.toFixed(2),
+  };
+}
+
+// The validator's money fields, under the column names used for observations.
+const priceColumns = ({ amount, currency, fxRate, fxBasis, amountIdr }) => ({
+  price: amount,
+  currency,
+  fxRate,
+  fxBasis,
+  priceIdr: amountIdr,
+});
+
+// Every observation enters through record(). A future importer would validate
+// with the same schema and call it, so the rules live in one place.
+export function createObservationService({ db, items, today }) {
+  function checkDate(observedOn) {
+    if (observedOn && observedOn > today()) {
+      const message = 'The date cannot be in the future';
+      throw new AppError(422, 'VALIDATION_FAILED', message, [{ field: 'observedOn', message }]);
+    }
+  }
+
+  async function findOwned(userId, id) {
+    const row = await db.marketObservation.findFirst({
+      where: { id, item: { userId, deletedAt: null } },
+    });
+    if (!row) throw new AppError(404, 'NOT_FOUND', 'Observation not found');
+    if (row.voidedAt) throw new AppError(409, 'VOIDED', 'A voided observation cannot be changed');
+    return row;
+  }
+
+  // Listings of one URL count once: the latest sighting.
+  const listingKey = Prisma.sql`CASE WHEN type = 'LISTING' THEN coalesce("listingUrl", id::text) ELSE id::text END`;
+
+  async function askingReference(itemId) {
+    const [row] = await db.$queryRaw`
+      WITH latest AS (
+        SELECT DISTINCT ON (${listingKey}) status, "priceIdr"
+        FROM "MarketObservation"
+        WHERE "itemId" = ${itemId}::uuid AND type = 'LISTING' AND "voidedAt" IS NULL
+          AND "observedOn" BETWEEN ${today()}::date - ${ASKING_WINDOW_DAYS}::int AND ${today()}::date
+        ORDER BY ${listingKey}, "observedOn" DESC, "createdAt" DESC
+      )
+      SELECT count(*)::int AS count,
+        round(percentile_cont(0.5) WITHIN GROUP (ORDER BY "priceIdr")::numeric, 2)::text AS "medianIdr",
+        min("priceIdr")::text AS "minIdr", max("priceIdr")::text AS "maxIdr"
+      FROM latest WHERE status = 'ACTIVE'`;
+    return row;
+  }
+
+  return {
+    async list(userId, itemId) {
+      await items.findOwned(userId, itemId);
+      const rows = await db.marketObservation.findMany({
+        where: { itemId },
+        orderBy: [{ observedOn: 'desc' }, { createdAt: 'desc' }],
+      });
+      return rows.map(present);
+    },
+    async record(userId, itemId, { price, observedOn, status, ...data }) {
+      await items.findOwned(userId, itemId);
+      checkDate(observedOn);
+      const row = await db.marketObservation.create({
+        data: {
+          ...data,
+          ...priceColumns(price),
+          itemId,
+          observedOn: new Date(observedOn),
+          status: data.type === 'SALE' ? 'SOLD' : (status ?? 'ACTIVE'),
+        },
+      });
+      return present(row);
+    },
+    async update(userId, id, { price, observedOn, status, ...changes }) {
+      const current = await findOwned(userId, id);
+      checkDate(observedOn);
+      const { count } = await db.marketObservation.updateMany({
+        where: { id, voidedAt: null },
+        data: {
+          ...changes,
+          ...(price && priceColumns(price)),
+          ...(observedOn && { observedOn: new Date(observedOn) }),
+          ...(status && current.type === 'LISTING' && { status }),
+        },
+      });
+      if (!count) throw new AppError(409, 'VOIDED', 'A voided observation cannot be changed');
+      return present(await db.marketObservation.findUnique({ where: { id } }));
+    },
+    async void(userId, id) {
+      await findOwned(userId, id);
+      return present(
+        await db.marketObservation.update({ where: { id }, data: { voidedAt: new Date() } }),
+      );
+    },
+    async valuation(userId, itemId) {
+      const { valuation } = await items.get(userId, itemId);
+      return {
+        ...valuation,
+        basis: valuation.valueIdr ? 'COMPLETED_SALES' : null,
+        askingReference: await askingReference(itemId),
+      };
+    },
+    async priceStats(userId, itemId, { from, to, source, type }) {
+      await items.findOwned(userId, itemId);
+      const where = [Prisma.sql`"itemId" = ${itemId}::uuid`, Prisma.sql`"voidedAt" IS NULL`];
+      if (from) where.push(Prisma.sql`"observedOn" >= ${from}::date`);
+      if (to) where.push(Prisma.sql`"observedOn" <= ${to}::date`);
+      if (source) where.push(Prisma.sql`source = ${source}`);
+      if (type) where.push(Prisma.sql`type::text = ${type}`);
+
+      // A listing seen several times in one month counts once in that month.
+      const chosen = Prisma.sql`
+        WITH chosen AS (
+          SELECT DISTINCT ON (type, date_trunc('month', "observedOn"), ${listingKey})
+            id, type::text AS type, "observedOn", "priceIdr", source
+          FROM "MarketObservation"
+          WHERE ${Prisma.join(where, ' AND ')}
+          ORDER BY type, date_trunc('month', "observedOn"), ${listingKey},
+            "observedOn" DESC, "createdAt" DESC
+        )`;
+      const [points, months, sources] = await Promise.all([
+        db.$queryRaw`${chosen}
+          SELECT id, type, "observedOn"::text AS "observedOn", "priceIdr"::text AS "amountIdr", source
+          FROM chosen ORDER BY "observedOn", id`,
+        db.$queryRaw`${chosen}
+          SELECT to_char("observedOn", 'YYYY-MM') AS month, type, count(*)::int AS count,
+            round(avg("priceIdr"), 2)::text AS "averageIdr",
+            round(percentile_cont(0.5) WITHIN GROUP (ORDER BY "priceIdr")::numeric, 2)::text AS "medianIdr",
+            min("priceIdr")::text AS "minIdr", max("priceIdr")::text AS "maxIdr"
+          FROM chosen GROUP BY 1, 2 ORDER BY 1 DESC, 2 DESC`,
+        db.marketObservation.findMany({
+          where: { itemId, voidedAt: null },
+          distinct: ['source'],
+          select: { source: true },
+          orderBy: { source: 'asc' },
+        }),
+      ]);
+      return { points, months, sources: sources.map((row) => row.source) };
+    },
+  };
+}
