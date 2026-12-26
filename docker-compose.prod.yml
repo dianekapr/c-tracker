@@ -77,6 +77,7 @@ services:
       API_PORT: 4000
       CLIENT_ORIGIN: ${APP_ORIGIN:-https://${DOMAIN}}
       TRUST_PROXY: 1
+      MUSICBRAINZ_CONTACT: ${MUSICBRAINZ_CONTACT:-}
     volumes:
       - storage:/data/storage
     networks: [edge, data]

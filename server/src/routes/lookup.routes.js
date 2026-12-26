@@ -1,0 +1,18 @@
+import { Router } from 'express';
+import { validate } from '../middleware/validate.js';
+import { searchSchema } from '../validators/lookup.validator.js';
+import { idSchema } from '../validators/taxonomy.validator.js';
+
+export function lookupRoutes({ lookup, authenticate }) {
+  const router = Router();
+
+  router.get('/lookup/artists', authenticate, validate(searchSchema, 'query'), async (req, res) => {
+    const data = await lookup.search(req.valid.query.q);
+    res.json({ data, meta: { total: data.length } });
+  });
+  router.get('/lookup/artists/:id', authenticate, validate(idSchema, 'params'), async (req, res) => {
+    res.json({ data: await lookup.artist(req.valid.params.id) });
+  });
+
+  return router;
+}

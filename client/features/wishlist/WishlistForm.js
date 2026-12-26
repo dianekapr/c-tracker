@@ -8,6 +8,7 @@ import { useState } from 'react';
 import EmptyState from '@/components/ui/EmptyState';
 import MoneyInput, { BLANK_MONEY, moneyFrom, moneyPayload } from '@/components/ui/MoneyInput';
 import { useToast } from '@/components/ui/Toast';
+import GroupFinder from '@/features/item/GroupFinder';
 import TaxonomyPicker from '@/features/item/TaxonomyPicker';
 import { useTaxonomy } from '@/features/item/useTaxonomy';
 import { useApi } from '@/hooks/useApi';
@@ -30,7 +31,7 @@ function Form({ wish, categories, initialGroups }) {
   const [target, setTarget] = useState(() => (wish?.target ? moneyFrom(wish.target) : BLANK_MONEY));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const { groups, group, createGroup, createMember } = useTaxonomy(initialGroups, values, setValues);
+  const { groups, group, addGroup, createMember } = useTaxonomy(initialGroups, values, setValues);
   const set = (key, value) => setValues((current) => ({ ...current, [key]: value }));
 
   async function submit(event) {
@@ -74,7 +75,7 @@ function Form({ wish, categories, initialGroups }) {
           options={groups}
           emptyLabel="Choose a group"
           onChange={(groupId) => setValues((v) => ({ ...v, groupId, memberId: '' }))}
-          onCreate={createGroup}
+          renderAdder={(close) => <GroupFinder onSave={addGroup} onDone={close} />}
         />
         <TaxonomyPicker
           label="Member"

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { BUTTON, INPUT } from '@/lib/styles';
 
 // A dropdown with an inline "new" box, so filing never means leaving the form.
-export default function TaxonomyPicker({ label, value, options, emptyLabel, onChange, onCreate, disabled, required }) {
+export default function TaxonomyPicker({ label, value, options, emptyLabel, onChange, onCreate, renderAdder, disabled, required }) {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -42,7 +42,8 @@ export default function TaxonomyPicker({ label, value, options, emptyLabel, onCh
           {adding ? 'Cancel' : `New ${label.toLowerCase()}`}
         </button>
       </div>
-      {adding && (
+      {adding && renderAdder?.(() => setAdding(false))}
+      {adding && !renderAdder && (
         <div className="mt-2 flex gap-2">
           <input
             autoFocus

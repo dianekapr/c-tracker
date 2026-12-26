@@ -23,6 +23,7 @@ const app = createApp({
   timeZone: env.APP_TIMEZONE,
   production: env.NODE_ENV === 'production',
   trustProxy: env.TRUST_PROXY,
+  musicbrainzContact: env.MUSICBRAINZ_CONTACT,
   checks: {
     database: () => db.$queryRaw`SELECT 1`,
     cache: () => redis.ping(),

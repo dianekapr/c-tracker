@@ -11,6 +11,7 @@ import { CONDITION_LABELS, catalogLabel } from '@/lib/format';
 import { BUTTON, INPUT, PANEL } from '@/lib/styles';
 import { apiDelete, apiPatch, apiPost, apiUpload, imageUrl } from '@/services/api';
 import ImageFields, { slotsFor } from './ImageFields';
+import GroupFinder from './GroupFinder';
 import TaxonomyPicker from './TaxonomyPicker';
 import { useTaxonomy } from './useTaxonomy';
 
@@ -52,7 +53,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
   const router = useRouter();
   const toast = useToast();
   const [values, setValues] = useState(() => initialValues(item));
-  const { groups, group, createGroup, createMember, createEra } = useTaxonomy(initialGroups, values, setValues);
+  const { groups, group, addGroup, createMember, createEra } = useTaxonomy(initialGroups, values, setValues);
   const [added, setAdded] = useState([]); // { role, file, url }
   const [removed, setRemoved] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -162,7 +163,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
             options={groups}
             emptyLabel="Choose a group"
             onChange={(groupId) => setValues((v) => ({ ...v, groupId, memberId: '', eraId: '' }))}
-            onCreate={createGroup}
+            renderAdder={(close) => <GroupFinder onSave={addGroup} onDone={close} />}
           />
           <TaxonomyPicker
             label="Member"

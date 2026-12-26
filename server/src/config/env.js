@@ -16,6 +16,8 @@ const schema = z.object({
   S3_ACCESS_KEY_ID: z.string().optional(),
   S3_SECRET_ACCESS_KEY: z.string().optional(),
   S3_FORCE_PATH_STYLE: z.string().optional(),
+  // A URL or email sent to MusicBrainz with artist searches, as it asks.
+  MUSICBRAINZ_CONTACT: z.string().optional(),
   DATABASE_URL: z.url(),
   REDIS_URL: z.url(),
   // Number of reverse proxies in front of the API (1 behind Caddy).

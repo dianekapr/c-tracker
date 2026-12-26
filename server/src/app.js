@@ -13,11 +13,13 @@ import { analyticsRoutes } from './routes/analytics.routes.js';
 import { authRoutes } from './routes/auth.routes.js';
 import { healthRoutes } from './routes/health.routes.js';
 import { itemRoutes } from './routes/item.routes.js';
+import { lookupRoutes } from './routes/lookup.routes.js';
 import { observationRoutes } from './routes/observation.routes.js';
 import { purchaseRoutes } from './routes/purchase.routes.js';
 import { taxonomyRoutes } from './routes/taxonomy.routes.js';
 import { wishlistRoutes } from './routes/wishlist.routes.js';
 import { createAnalyticsService } from './services/analytics.service.js';
+import { createArtistLookup } from './services/artist-lookup.service.js';
 import { createAuthService } from './services/auth.service.js';
 import { createCache } from './services/cache.service.js';
 import { createImageFiles } from './services/image-files.js';
@@ -49,6 +51,7 @@ export function createApp({
   production = false,
   trustProxy = 0,
   requestsPerMinute = 600,
+  musicbrainzContact,
 }) {
   const app = express();
   // Behind a proxy, rate limiting needs the visitor's address, not the proxy's.
@@ -85,6 +88,9 @@ export function createApp({
     authRoutes({ auth, cookieName, secureCookies: production, authenticate }),
   );
   app.use('/api/v1', taxonomyRoutes({ taxonomy: createTaxonomyService({ db }), authenticate }));
+
+  const lookup = createArtistLookup({ redis, logger, contact: musicbrainzContact });
+  app.use('/api/v1', lookupRoutes({ lookup, authenticate }));
 
   const today = todayIn(timeZone);
   const files = createImageFiles({ storage, logger });
