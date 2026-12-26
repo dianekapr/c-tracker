@@ -71,7 +71,7 @@ export default function ReleaseFinder({ artist, onLink, onPick, onDone }) {
   }
 
   return (
-    <div className="mt-2 rounded-input border-2 border-ocean/40 bg-surface p-3">
+    <div className="mt-2 rounded-3xl bg-sky/60 p-3">
       {artistId ? (
         <>
           <Releases artistId={artistId} busy={busy} onPick={save} />

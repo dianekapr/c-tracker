@@ -4,11 +4,11 @@ import { formatIdr } from '@/lib/format';
 
 // Item counts as bars of one hue; money figures as text beside them.
 // `slugs` maps a row name to its category, so bars match the category tags.
-export default function Breakdown({ title, note, rows, slugs = {} }) {
+export default function Breakdown({ title, rows, slugs = {} }) {
   const most = Math.max(1, ...rows.map((row) => row.items));
   return (
     <div>
-      <SectionHeading title={title} note={note} />
+      <SectionHeading title={title} />
       <ul className="space-y-3">
         {rows.map((row, index) => (
           <li key={row.name}>

@@ -46,7 +46,7 @@ export default function PriceHistory({ itemId, version }) {
 
   return (
     <section className={PANEL} aria-labelledby="history-heading">
-      <SectionHeading id="history-heading" title="Price history" note="How the market has moved" />
+      <SectionHeading id="history-heading" title="Price history" />
       <div className="mb-4 grid gap-2 sm:grid-cols-3">
         {select('period', 'Period', Object.entries(PERIODS).sort(([a], [b]) => Number(a) - Number(b)))}
         {select('type', 'Type', [['', 'Sales and listings'], ['SALE', 'Sales only'], ['LISTING', 'Listings only']])}
@@ -63,7 +63,7 @@ export default function PriceHistory({ itemId, version }) {
       ) : !data ? (
         <div className="h-64 animate-pulse rounded-xl bg-sky" role="status" aria-label="Loading" />
       ) : !data.points.length ? (
-        <p className="py-6 text-center font-accent italic">
+        <p className="py-6 text-center ">
           {filtered ? 'No prices match those filters.' : 'No prices recorded yet, so there is nothing to plot.'}
         </p>
       ) : (

@@ -189,7 +189,7 @@ A separate worker process runs one BullMQ queue, `maintenance`. Times are in `AP
 
 ## 6. Design system: Retro Pop Collector
 
-Cheerful Retro Pop: a sky blue page, white cards and visible accents. Tokens live in `client/app/globals.css`.
+Cheerful Retro Pop, kept light: a sky blue page with soft colour blobs, see-through surfaces without borders, frosted glass on navigation and overlays, and little text. Type is Bagel Fat One for headings and figures, Shantell Sans for everything else. Tokens live in `client/app/globals.css`.
 
 | Token | Hex | Use |
 |---|---|---|
@@ -212,11 +212,11 @@ Text rules:
 - Gain and loss always show a sign and an arrow as well as colour.
 - Category and wish-status colours live in `client/lib/palette.js`; the name is always written too.
 
-Fonts: Space Grotesk (titles, numbers), DM Sans (body), Fraunces (sparing accents, upright and italic). Radius: cards 18px, pill buttons, inputs 12px.
+Fonts: Bagel Fat One (titles, figures; one weight), Shantell Sans (everything else). Radius: cards 28px, pill buttons, inputs 12px. Surfaces have no borders; inputs keep an edge so they can be found.
 
 | Component | Behaviour |
 |---|---|
-| `PageHeader`, `SectionHeading` | Archive label, title and Fraunces note; the same masthead on every page |
+| `PageHeader`, `SectionHeading` | Title, an optional count and actions; the same masthead on every page |
 | `Select` | The only dropdown: ARIA select-only combobox, keyboard and type-ahead, with a hidden native control for `required` |
 | `CategoryTag` | Paper tag with the category colour and name |
 | `Icons` | One family of hand-written line icons |

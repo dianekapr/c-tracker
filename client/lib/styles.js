@@ -10,4 +10,4 @@ export const BUTTON = {
 // Text boxes, dates and the dropdown trigger share one height and edge.
 export const INPUT =
   'min-h-11 w-full rounded-input border border-line-strong bg-surface px-3.5 py-2 text-sm transition-colors placeholder:text-muted-ink hover:border-line-strong focus:border-ocean focus:ring-4 focus:ring-ocean/15 disabled:cursor-not-allowed disabled:border-line disabled:bg-sky/60 disabled:text-muted-ink';
-export const PANEL = 'min-w-0 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6';
+export const PANEL = 'min-w-0 rounded-card bg-surface/70 p-5 sm:p-6';

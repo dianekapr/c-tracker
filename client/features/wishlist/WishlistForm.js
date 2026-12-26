@@ -54,9 +54,7 @@ function Form({ wish, categories, initialGroups }) {
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6">
       <PageHeader
-        label="Wanted slip · Wish journal"
         title={wish ? 'Edit wish' : 'Add a wish'}
-        note="Write it down so you know it when you see it."
       />
       <div className={`${PANEL} grid grid-cols-1 gap-4 sm:grid-cols-2`}>
         <label className="block">

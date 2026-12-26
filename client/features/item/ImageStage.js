@@ -17,7 +17,7 @@ export default function ImageStage({ item }) {
 
   if (!selected) {
     return (
-      <div className="self-start rounded-card border border-line bg-surface p-4 shadow-card">
+      <div className="self-start rounded-card bg-surface/70 p-4">
         <div className="rounded-xl bg-blush p-3">
           <div className="aspect-[2/3]">
             <EmptySleeve />
@@ -37,7 +37,7 @@ export default function ImageStage({ item }) {
 
   return (
     <div>
-      <div className="rounded-card border border-line bg-surface p-4 shadow-card">
+      <div className="rounded-card bg-surface/70 p-4">
         {canFlip ? (
           <div className="aspect-[2/3] [perspective:1200px]">
             <div

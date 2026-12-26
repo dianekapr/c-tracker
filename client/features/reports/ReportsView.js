@@ -68,7 +68,7 @@ export default function ReportsView() {
 
   return (
     <>
-      <PageHeader label="Looking back · Ledger" title="Reports" note="Spending, value and what has moved.">
+      <PageHeader title="Reports">
         <Select
           label="Period"
           hideLabel
@@ -89,8 +89,8 @@ export default function ReportsView() {
         <div className="h-96 animate-pulse rounded-card bg-surface" role="status" aria-label="Loading" />
       ) : (
         <div className={`space-y-6 transition-opacity ${busy ? 'opacity-60' : ''}`} aria-busy={busy}>
-          <section className={`${PANEL} border-t-[6px] !border-t-teal`} aria-labelledby="spending-heading">
-            <SectionHeading id="spending-heading" title="Spending" note="Fig. 01" />
+          <section className={`${PANEL}`} aria-labelledby="spending-heading">
+            <SectionHeading id="spending-heading" title="Spending" />
             {data.spending.some((row) => row.purchases) ? (
               <>
                 <SpendingChart rows={data.spending} />
@@ -100,15 +100,14 @@ export default function ReportsView() {
                 />
               </>
             ) : (
-              <p className="font-accent italic">No purchases recorded in this period.</p>
+              <p>No purchases recorded in this period.</p>
             )}
           </section>
 
-          <section className={`${PANEL} border-t-[6px] !border-t-ocean`} aria-labelledby="value-heading">
-            <SectionHeading id="value-heading" title="Value over time" note="Fig. 02" className="!mb-2" />
+          <section className={`${PANEL}`} aria-labelledby="value-heading">
+            <SectionHeading id="value-heading" title="Value over time" className="!mb-2" />
             <p className="mb-3 text-sm text-muted-ink">
-              At each month end: pieces bought by then that had enough recent sales. The number of
-              pieces can change from month to month.
+              Only pieces with recent sales count.
               {data.withoutPurchase > 0 &&
                 ` ${data.withoutPurchase} with no purchase date ${data.withoutPurchase === 1 ? 'is' : 'are'} left out.`}
             </p>
@@ -126,36 +125,36 @@ export default function ReportsView() {
                 />
               </>
             ) : (
-              <p className="font-accent italic">
+              <p>
                 Needs items with both a purchase and completed sales.
               </p>
             )}
           </section>
 
           <div className="grid gap-6 md:grid-cols-2 [&>*]:min-w-0">
-            <div className={`${PANEL} border-t-[6px] !border-t-teal`}>
-              <ItemList title="Biggest rises" note="Fig. 03" empty="Needs sales in two different months." rows={movers(data.increases)} />
+            <div className={`${PANEL}`}>
+              <ItemList title="Biggest rises" empty="Needs sales in two different months." rows={movers(data.increases)} />
             </div>
-            <div className={`${PANEL} border-t-[6px] !border-t-coral`}>
-              <ItemList title="Biggest falls" note="Fig. 04" empty="No falls in this period." rows={movers(data.decreases)} />
+            <div className={`${PANEL}`}>
+              <ItemList title="Biggest falls" empty="No falls in this period." rows={movers(data.decreases)} />
             </div>
-            <div className={`${PANEL} border-t-[6px] !border-t-sun`}>
+            <div className={`${PANEL}`}>
               <Breakdown
                 title="By category"
-                note="Fig. 05"
+               
                 rows={data.categories}
                 slugs={Object.fromEntries((categories.data ?? []).map((c) => [c.name, c.slug]))}
               />
-              {!data.categories.length && <p className="font-accent text-sm italic">Nothing on file yet.</p>}
+              {!data.categories.length && <p className="text-sm">Nothing on file yet.</p>}
             </div>
-            <div className={`${PANEL} border-t-[6px] !border-t-ocean`}>
-              <Breakdown title="By group" note="Fig. 06" rows={data.groups} />
-              {!data.groups.length && <p className="font-accent text-sm italic">Nothing on file yet.</p>}
+            <div className={`${PANEL}`}>
+              <Breakdown title="By group" rows={data.groups} />
+              {!data.groups.length && <p className="text-sm">Nothing on file yet.</p>}
             </div>
-            <div className={`${PANEL} border-t-[6px] !border-t-coral md:col-span-2`}>
+            <div className={`${PANEL} md:col-span-2`}>
               <ItemList
                 title="Most valuable"
-                note="Fig. 07"
+               
                 empty="No estimates yet."
                 rows={data.mostValuable.map((item) => ({
                   key: item.id,

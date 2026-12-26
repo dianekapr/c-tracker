@@ -84,7 +84,7 @@ export default function PurchaseLedger({ itemId, onChange }) {
   return (
     <section className={PANEL} aria-labelledby="ledger-heading">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <SectionHeading id="ledger-heading" title="Purchase ledger" note="What it cost" className="!mb-0" />
+        <SectionHeading id="ledger-heading" title="Purchase ledger" className="!mb-0" />
         {editing !== 'new' && (
           <button type="button" className={BUTTON.secondary} onClick={() => setEditing('new')}>
             Record a purchase
@@ -104,7 +104,7 @@ export default function PurchaseLedger({ itemId, onChange }) {
       ) : !data ? (
         <div className="mt-3 h-16 animate-pulse rounded-xl bg-sky" role="status" aria-label="Loading" />
       ) : !rows.length && editing !== 'new' ? (
-        <p className="mt-3 font-accent italic">Nothing in the ledger yet.</p>
+        <p className="mt-3 ">Nothing in the ledger yet.</p>
       ) : (
         <ul>
           {rows.map((purchase) => (

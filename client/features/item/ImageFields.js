@@ -39,7 +39,7 @@ export function Picker({ label, multiple, onPick }) {
   }
 
   return (
-    <label className="grid aspect-[2/3] w-28 cursor-pointer place-items-center rounded-xl border-2 border-dashed border-coral bg-blush p-2 text-center text-xs font-bold text-navy focus-within:outline-2 focus-within:outline-navy hover:bg-blush">
+    <label className="grid aspect-[2/3] w-28 cursor-pointer place-items-center rounded-3xl bg-blush p-2 text-center text-xs font-bold text-navy focus-within:outline-2 focus-within:outline-navy hover:bg-blush">
       {label}
       <input type="file" accept={ACCEPT.join(',')} multiple={multiple} onChange={change} className="sr-only" />
     </label>

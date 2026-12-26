@@ -101,7 +101,7 @@ export default function GroupFinder({ onSave, onDone }) {
   }
 
   return (
-    <div className="mt-2 rounded-input border-2 border-ocean/40 bg-surface p-3">
+    <div className="mt-2 rounded-3xl bg-sky/60 p-3">
       {picked ? (
         <Review artist={picked} busy={busy} onSave={save} onBack={() => setPicked(null)} />
       ) : (

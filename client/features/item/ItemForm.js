@@ -40,7 +40,7 @@ const SECTION_COLORS = { '01': 'bg-coral', '02': 'bg-sun', '03': 'bg-teal' };
 function Section({ number, title, children }) {
   return (
     <fieldset className={PANEL}>
-      <legend className="float-left mb-4 flex w-full items-baseline gap-3 border-b border-dashed border-line-strong/40 pb-3 font-display text-lg font-semibold text-navy">
+      <legend className="float-left mb-4 flex w-full items-baseline gap-3 font-display text-lg font-semibold text-navy">
         <span className={`grid size-8 place-items-center self-center rounded-full text-sm text-on-coral ${SECTION_COLORS[number]}`}>
           {number}
         </span>
@@ -161,9 +161,8 @@ export default function ItemForm({ item, categories, initialGroups }) {
     <form onSubmit={submit} className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_14rem]">
       <div className="min-w-0 space-y-6">
         <PageHeader
-          label="Catalogue card"
           title={item ? 'Edit item' : 'File an item'}
-          note={item ? catalogLabel(item.catalogNo) : 'A new entry for the archive.'}
+          note={item && catalogLabel(item.catalogNo)}
         />
 
         <Section number="01" title="What it is">
@@ -271,7 +270,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
             Photos
           </legend>
           <p className="clear-both mb-4 text-sm text-muted-ink">
-            JPEG, PNG or WebP up to 10 MB. Location data is removed.
+            JPEG, PNG or WebP · max 10 MB
           </p>
           <ImageFields
             slug={category?.slug}
@@ -284,7 +283,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
           />
         </fieldset>
 
-        <div className="sticky bottom-[4.75rem] z-30 flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-3 shadow-card md:bottom-4">
+        <div className="sticky bottom-[4.75rem] z-30 flex flex-wrap items-center gap-3 rounded-card bg-surface/70 p-3 shadow-card backdrop-blur-xl md:bottom-4">
           <button type="submit" className={BUTTON.primary} disabled={busy}>
             {busy ? 'Saving…' : item ? 'Save changes' : 'File item'}
           </button>
@@ -298,8 +297,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
       </div>
 
       <aside className="hidden lg:block" aria-hidden="true">
-        <div className="sticky top-8 rotate-2 rounded-card border border-line bg-surface p-2.5 shadow-card">
-          <p className="eyebrow mb-2 text-center text-muted-ink">Preview</p>
+        <div className="sticky top-8 rotate-2 rounded-card bg-surface/70 p-2.5">
           <CardImage src={preview} alt="" category={category?.slug} />
           <p className="mt-3 truncate font-display font-semibold text-navy">{values.name || 'Untitled'}</p>
           <p className="truncate text-sm text-muted-ink">{group?.name ?? 'No group yet'}</p>

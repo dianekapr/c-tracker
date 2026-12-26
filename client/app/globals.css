@@ -37,19 +37,19 @@
   --color-chart-paid: #d64550;
   --color-chart-spend: #2e9482;
 
-  --radius-card: 18px;
+  --radius-card: 28px;
   --radius-button: 999px;
   --radius-input: 12px;
 
-  --shadow-card: 0 1px 2px rgb(38 68 95 / 0.06), 0 10px 24px -16px rgb(52 120 168 / 0.45);
-  --shadow-lift: 0 2px 4px rgb(38 68 95 / 0.08), 0 20px 32px -18px rgb(52 120 168 / 0.65);
+  --shadow-card: 0 14px 36px -24px rgb(52 120 168 / 0.35);
+  --shadow-lift: 0 18px 40px -22px rgb(52 120 168 / 0.55);
 }
 
 /* `inline` because next/font sets these variables at runtime. */
 @theme inline {
-  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
-  --font-body: var(--font-dm-sans), system-ui, sans-serif;
-  --font-accent: var(--font-fraunces), Georgia, serif;
+  --font-display: var(--font-bagel), system-ui, sans-serif;
+  --font-body: var(--font-shantell), system-ui, sans-serif;
+  --font-accent: var(--font-shantell), system-ui, sans-serif;
 }
 
 /* Small capitals used for archive labels and reference numbers. */
@@ -70,6 +70,27 @@
     background: var(--color-sky);
     color: var(--color-ink);
     font-family: var(--font-body);
+  }
+
+  /* Soft blobs of colour that the frosted surfaces sit on. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(40rem 32rem at 8% 4%, rgb(248 217 223 / 0.95), transparent 70%),
+      radial-gradient(36rem 30rem at 96% 18%, rgb(255 237 189 / 0.95), transparent 70%),
+      radial-gradient(44rem 34rem at 60% 104%, rgb(205 241 233 / 0.95), transparent 70%);
+  }
+
+  /* The display face has one weight; a faked bold would smear it. */
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-synthesis-weight: none;
   }
 
   :focus-visible {

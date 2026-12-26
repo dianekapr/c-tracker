@@ -65,7 +65,7 @@ export default function MarketSection({ itemId, onChange }) {
 
       <section className={PANEL} aria-labelledby="prices-heading">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <SectionHeading id="prices-heading" title="Market log" note="Sales and listings" className="!mb-0" />
+          <SectionHeading id="prices-heading" title="Market log" className="!mb-0" />
           {editing !== 'new' && (
             <button type="button" className={BUTTON.secondary} onClick={() => setEditing('new')}>
               Record a price
@@ -84,7 +84,7 @@ export default function MarketSection({ itemId, onChange }) {
         ) : !list.data ? (
           <div className="mt-3 h-16 animate-pulse rounded-xl bg-sky" role="status" aria-label="Loading" />
         ) : !rows.length && editing !== 'new' ? (
-          <p className="mt-3 font-accent italic">No prices seen yet. Add one when you spot it.</p>
+          <p className="mt-3 ">No prices seen yet. Add one when you spot it.</p>
         ) : (
           <ul>
             {rows.slice(0, shown).map((row) => (

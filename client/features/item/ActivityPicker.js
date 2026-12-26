@@ -1,11 +1,5 @@
 import { ACTIVITY_LABELS } from '@/lib/format';
 
-const HINTS = {
-  GROUP: 'From the group’s own releases and events.',
-  UNIT: 'From a sub-unit of the group.',
-  SOLO: 'From one member’s solo work.',
-};
-
 // Which activity a piece comes from.
 export default function ActivityPicker({ value, onChange, className = '' }) {
   return (
@@ -29,7 +23,6 @@ export default function ActivityPicker({ value, onChange, className = '' }) {
             </label>
           ))}
         </div>
-        <span className="text-xs text-muted-ink">{HINTS[value]}</span>
       </div>
     </fieldset>
   );

@@ -1,11 +1,10 @@
-import { DM_Sans, Fraunces, Space_Grotesk } from 'next/font/google';
+import { Bagel_Fat_One, Shantell_Sans } from 'next/font/google';
 import ToastProvider from '@/components/ui/Toast';
 import './globals.css';
 
-const display = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk' });
-const body = DM_Sans({ subsets: ['latin'], variable: '--font-dm-sans' });
-// Accents are set in italic, so load the true italic rather than a slanted upright.
-const accent = Fraunces({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-fraunces' });
+// A chubby face for headings and figures, a hand-drawn one for everything else.
+const display = Bagel_Fat_One({ subsets: ['latin'], weight: '400', variable: '--font-bagel' });
+const body = Shantell_Sans({ subsets: ['latin'], variable: '--font-shantell' });
 
 export const metadata = {
   title: 'Collection Archive',
@@ -14,7 +13,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${accent.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body className="min-h-screen antialiased">
         <ToastProvider>{children}</ToastProvider>
       </body>

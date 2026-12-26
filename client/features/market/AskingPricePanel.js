@@ -6,7 +6,7 @@ export default function AskingPricePanel({ reference }) {
   const { count, medianIdr, minIdr, maxIdr } = reference;
 
   return (
-    <aside className="rounded-card border-2 border-dashed border-ocean bg-surface/60 p-4" aria-label="Asking prices">
+    <aside className="rounded-card bg-surface/60 p-4" aria-label="Asking prices">
       <h3 className="eyebrow text-ocean-ink">
         Asking prices: reference only, not counted
       </h3>

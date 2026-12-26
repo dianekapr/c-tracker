@@ -94,7 +94,7 @@ export default function WishlistDetail() {
         <h1 className="mt-3 break-words font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-navy sm:text-5xl">
           {wish.name}
         </h1>
-        <p className="mt-1.5 font-accent text-lg italic text-ocean-ink">
+        <p className="mt-1.5 text-base text-ocean-ink">
           {wish.group.name} · {wish.member?.name ?? 'Group'}
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
@@ -119,7 +119,7 @@ export default function WishlistDetail() {
         </div>
       </header>
 
-      <section className={`${PANEL} border-t-[6px] !border-t-coral`} aria-label="Details">
+      <section className={`${PANEL}`} aria-label="Details">
         <ArchiveLabel>Target price</ArchiveLabel>
         <p className="text-2xl text-navy">{wish.target ? <Money value={wish.target} /> : 'Not set'}</p>
         <dl className="mt-4">
@@ -135,7 +135,7 @@ export default function WishlistDetail() {
       </section>
 
       <section className={PANEL} aria-labelledby="refs-heading">
-        <SectionHeading id="refs-heading" title="Reference photos" note="Know it on sight" className="!mb-1" />
+        <SectionHeading id="refs-heading" title="Reference photos" className="!mb-1" />
         <p className="mb-4 text-sm text-muted-ink">
           For recognising it. They are not copied to your collection. Up to 4.
         </p>

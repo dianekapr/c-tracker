@@ -2,10 +2,10 @@ import SectionHeading from './SectionHeading';
 import Link from 'next/link';
 
 // Short linked rows used by the dashboard and reports.
-export default function ItemList({ title, note, rows, empty }) {
+export default function ItemList({ title, rows, empty }) {
   return (
     <div>
-      <SectionHeading title={title} note={note} className="!mb-2" />
+      <SectionHeading title={title} className="!mb-2" />
       {rows.length ? (
         <ul>
           {rows.map((row) => (
@@ -22,7 +22,7 @@ export default function ItemList({ title, note, rows, empty }) {
           ))}
         </ul>
       ) : (
-        <p className="font-accent text-sm italic">{empty}</p>
+        <p className="text-sm">{empty}</p>
       )}
     </div>
   );

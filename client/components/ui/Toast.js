@@ -24,7 +24,7 @@ export default function ToastProvider({ children }) {
         {toasts.map((toast) => (
           <p
             key={toast.id}
-            className={`toast max-w-sm rounded-button border-l-4 bg-surface px-4 py-3 text-sm font-semibold shadow-card ring-1 ring-line ${
+            className={`toast max-w-sm rounded-button border-l-4 bg-surface/80 backdrop-blur-xl px-4 py-3 text-sm font-semibold shadow-card ${
               toast.tone === 'error' ? 'border-danger text-danger-ink' : 'border-success'
             }`}
           >

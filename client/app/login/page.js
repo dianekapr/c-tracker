@@ -16,7 +16,6 @@ export default async function LoginPage({ searchParams }) {
     <AuthCard
       mode="login"
       notice={Object.hasOwn(NOTICES, error) ? NOTICES[error] : undefined}
-      label="Members only"
       title="Sign in"
       question="New here?"
       link={{ href: '/register', label: 'Sign up' }}

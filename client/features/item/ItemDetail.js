@@ -109,7 +109,7 @@ export default function ItemDetail() {
             <h1 className="mt-3 break-words font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-navy sm:text-5xl">
               {item.name}
             </h1>
-            <p className="mt-1.5 font-accent text-lg italic text-ocean-ink">
+            <p className="mt-1.5 text-base text-ocean-ink">
               {item.group.name} · {item.member?.name ?? item.unitName ?? 'Group'}
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
@@ -129,7 +129,7 @@ export default function ItemDetail() {
           </header>
 
           <section className="grid gap-4 sm:grid-cols-2" aria-label="Cost and value">
-            <div className={`${PANEL} !border-sun !bg-sun [&_p]:!text-on-coral [&>span]:!text-on-coral`}>
+            <div className={`${PANEL} !bg-sun [&_p]:!text-on-coral [&>span]:!text-on-coral`}>
               <ArchiveLabel>Paid</ArchiveLabel>
               <p className="font-display text-2xl font-semibold text-navy">
                 {formatIdr(item.costIdr) ?? 'Unknown'}
@@ -138,28 +138,28 @@ export default function ItemDetail() {
                 {item.acquiredOn ? `Bought ${formatDate(item.acquiredOn)}` : 'No purchase recorded'}
               </p>
             </div>
-            <div className={`${PANEL} !border-teal !bg-teal [&>p]:!text-on-coral [&>span]:!text-on-coral`}>
+            <div className={`${PANEL} !bg-teal [&>p]:!text-on-coral [&>span]:!text-on-coral`}>
               <ArchiveLabel>Estimated value</ArchiveLabel>
               <p className="font-display text-2xl font-semibold text-navy">
                 {formatIdr(valueIdr) ?? 'Not enough sales data'}
               </p>
-              <p className="my-1">
-                <ValuationStamp confidence={confidence} />
-              </p>
+              {valueIdr && (
+                <p className="my-1">
+                  <ValuationStamp confidence={confidence} />
+                </p>
+              )}
               <p className="text-sm text-muted-ink">
                 {valueIdr
-                  ? `Median of ${sampleSize} completed ${sampleSize === 1 ? 'sale' : 'sales'}, latest ${formatDate(newestSaleOn)}. An estimate, not a promised price.`
-                  : 'Only completed sales from the last 180 days count.'}
+                  ? `${sampleSize} ${sampleSize === 1 ? 'sale' : 'sales'}, latest ${formatDate(newestSaleOn)}`
+                  : 'Needs sales from the last 180 days.'}
               </p>
             </div>
           </section>
 
           <PurchaseLedger itemId={id} onChange={reload} />
 
-          <section className={`${PANEL} relative border-t-[6px] !border-t-coral`} aria-labelledby="label-heading">
-            {/* The punched hole of a specimen tag. */}
-            <span className="absolute right-4 top-4 size-3.5 rounded-full border border-line-strong/50 bg-sky" aria-hidden="true" />
-            <SectionHeading id="label-heading" title="Specimen label" note="The particulars" className="!mb-2" />
+          <section className={PANEL} aria-labelledby="label-heading">
+            <SectionHeading id="label-heading" title="Details" className="!mb-2" />
             <dl>
               <Row label="Activity">{ACTIVITY_LABELS[item.activity]}</Row>
               <Row label="Era">{item.era?.name}</Row>

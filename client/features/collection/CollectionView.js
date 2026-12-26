@@ -43,7 +43,6 @@ export default function CollectionView() {
   return (
     <>
       <PageHeader
-        label="The shelves · Archive index"
         title="Collection"
         note={total === undefined ? 'Counting…' : `${total} ${total === 1 ? 'piece' : 'pieces'} on file${filtered ? ' in this view' : ''}`}
       >
@@ -53,8 +52,7 @@ export default function CollectionView() {
         </Link>
       </PageHeader>
 
-      {/* Index tabs that sit on top of the filter drawer. */}
-      <div className="flex items-end gap-1 overflow-x-auto px-3 pt-1" role="group" aria-label="Category">
+      <div className="mb-4 flex gap-2 overflow-x-auto p-1" role="group" aria-label="Category">
         {tabs.map((tab) => {
           const current = category === tab.slug;
           return (
@@ -63,10 +61,8 @@ export default function CollectionView() {
               type="button"
               aria-pressed={current}
               onClick={() => update({ category: tab.slug })}
-              className={`flex shrink-0 items-center gap-2 rounded-t-xl px-4 text-sm font-semibold transition-all focus-visible:-outline-offset-4 ${
-                current
-                  ? 'bg-sun py-3 font-bold text-ink'
-                  : `py-2 text-ink hover:py-2.5 ${tab.slug ? categoryColor(tab.slug).mat : 'bg-surface'} border border-b-0 border-surface`
+              className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:-outline-offset-4 ${
+                current ? 'bg-sun' : 'bg-surface/70 hover:bg-surface'
               }`}
             >
               <span className={`size-2.5 rounded-full ${current ? 'bg-navy' : tab.slug ? categoryColor(tab.slug).dot : 'bg-coral'}`} aria-hidden="true" />
@@ -75,7 +71,7 @@ export default function CollectionView() {
           );
         })}
       </div>
-      <div className="rounded-card border-t-[6px] border-sun bg-surface p-4 shadow-card sm:p-5">
+      <div className="px-1">
         <Filters params={params} groups={groups.data ?? []} onChange={update} />
       </div>
 
@@ -104,13 +100,12 @@ export default function CollectionView() {
               // An invitation in an empty pocket, not a made-up item.
               <Link
                 href="/items/new"
-                className="group flex min-h-60 flex-col items-center justify-center rounded-card border-2 border-dashed border-coral bg-blush p-5 text-center transition-colors hover:bg-surface"
+                className="group flex min-h-60 flex-col items-center justify-center rounded-3xl bg-surface/60 p-5 text-center transition-colors hover:bg-surface"
               >
-                <span className="grid size-14 place-items-center rounded-full bg-coral text-on-coral shadow-[0_3px_0_var(--color-navy)] transition-transform group-hover:rotate-90">
+                <span className="grid size-14 place-items-center rounded-full bg-coral text-on-coral transition-transform group-hover:rotate-90">
                   <PlusIcon />
                 </span>
-                <span className="mt-3 font-display font-semibold text-navy">An open sleeve</span>
-                <span className="mt-1 font-accent text-sm italic text-ink">Room for the next piece you file.</span>
+                <span className="mt-3 font-display font-semibold text-navy">Add more</span>
               </Link>
             )}
           </div>

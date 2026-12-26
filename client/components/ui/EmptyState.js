@@ -4,13 +4,13 @@ import StarMark from './StarMark';
 export default function EmptyState({ title, line, children }) {
   return (
     <div className="flex flex-col items-center px-6 py-16 text-center">
-      <div aria-hidden="true" className="h-36 w-24 -rotate-6 rounded-xl border-2 border-dashed border-ocean bg-blush p-2">
+      <div aria-hidden="true" className="h-36 w-24 -rotate-6 rounded-xl bg-blush p-2">
         <div className="grid size-full rotate-12 place-items-center rounded-lg bg-sun shadow-card">
           <StarMark className="size-7 text-navy" />
         </div>
       </div>
       <h2 className="mt-6 font-display text-xl font-semibold text-navy">{title}</h2>
-      <p className="mt-1 max-w-sm font-accent italic">{line}</p>
+      <p className="mt-1 max-w-sm text-sm">{line}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">{children}</div>
     </div>
   );

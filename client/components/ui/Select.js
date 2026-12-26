@@ -127,7 +127,7 @@ export default function Select({
           // Keeps focus on the button while an option is clicked.
           onMouseDown={(event) => event.preventDefault()}
           hidden={!shown}
-          className={`absolute left-0 z-50 max-h-64 w-max min-w-full max-w-[min(20rem,80vw)] overflow-y-auto rounded-input border border-line-strong/60 bg-surface p-1 text-ink shadow-lift ${
+          className={`absolute left-0 z-50 max-h-64 w-max min-w-full max-w-[min(20rem,80vw)] overflow-y-auto rounded-input bg-surface/90 p-1 text-ink shadow-lift backdrop-blur-xl ${
             upward ? 'bottom-full mb-1' : 'top-full mt-1'
           }`}
         >

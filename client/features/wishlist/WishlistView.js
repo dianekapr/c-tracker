@@ -15,17 +15,12 @@ import { imageUrl } from '@/services/api';
 
 export const wishImageUrl = (id, size) => imageUrl(id, size).replace('/images/', '/wishlist-images/');
 
-// A page from a wish journal, held down with a strip of tape.
 function Slip({ wish }) {
   return (
     <Link
       href={`/wishlist/${wish.id}`}
-      className="group relative flex gap-4 rounded-card border-2 border-surface bg-surface p-4 pt-5 shadow-card transition hover:-translate-y-1 hover:shadow-lift"
+      className="group relative flex gap-4 rounded-card bg-surface/70 p-4 transition hover:-translate-y-1 hover:bg-surface"
     >
-      <span
-        className={`absolute -top-2 left-1/2 h-4 w-20 -translate-x-1/2 -rotate-3 ${WISH_STATUS_ACCENTS[wish.status].tape}`}
-        aria-hidden="true"
-      />
       <div className={`aspect-[2/3] w-20 shrink-0 self-start overflow-hidden rounded-xl p-1.5 ${WISH_STATUS_ACCENTS[wish.status].mat}`}>
         {wish.images[0] ? (
           // eslint-disable-next-line @next/next/no-img-element -- private image
@@ -36,7 +31,7 @@ function Slip({ wish }) {
           </div>
         )}
       </div>
-      <div className="min-w-0 flex-1 border-l-2 border-line pl-3">
+      <div className="min-w-0 flex-1">
         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${WISH_STATUS_TAGS[wish.status]}`}>
           {WISH_STATUS_LABELS[wish.status]}
         </span>
@@ -45,9 +40,9 @@ function Slip({ wish }) {
         <p className="truncate text-xs text-muted-ink">
           {wish.group.name} · {wish.member?.name ?? wish.category.name}
         </p>
-        {wish.notes && <p className="mt-1.5 line-clamp-2 font-accent text-sm italic text-coral-ink">{wish.notes}</p>}
+        {wish.notes && <p className="mt-1.5 line-clamp-2 text-sm text-coral-ink">{wish.notes}</p>}
         {wish.target && (
-          <p className="mt-2 border-t border-dashed border-line-strong/40 pt-2 text-xs">
+          <p className="mt-2 text-xs">
             Target <span className="font-display text-sm font-semibold">{formatIdr(wish.target.amountIdr)}</span>
           </p>
         )}
@@ -88,7 +83,6 @@ export default function WishlistView() {
   return (
     <>
       <PageHeader
-        label="Still looking · Wish journal"
         title="Wishlist"
         note={total === undefined ? 'Counting…' : `${total} ${total === 1 ? 'wish' : 'wishes'} written down`}
       >
@@ -98,7 +92,7 @@ export default function WishlistView() {
         </Link>
       </PageHeader>
 
-      <div className="grid grid-cols-2 gap-3 rounded-card border-t-[6px] border-coral bg-surface p-4 shadow-card sm:p-5 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 px-1 lg:grid-cols-4">
         <label className="block">
           <span className="mb-1 block text-sm font-semibold">Search</span>
           <input
