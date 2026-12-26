@@ -4,8 +4,8 @@ import { createAuthController } from '../controllers/auth.controller.js';
 import { validate } from '../middleware/validate.js';
 import { loginSchema, registerSchema } from '../validators/auth.validator.js';
 
-export function authRoutes({ auth, cookieName, secureCookies, authenticate }) {
-  const controller = createAuthController({ auth, cookieName, secureCookies });
+export function authRoutes({ authenticate, ...options }) {
+  const controller = createAuthController(options);
 
   // Counts failed attempts only. Held in memory: enough for a single API process.
   const loginLimit = rateLimit({
@@ -29,6 +29,9 @@ export function authRoutes({ auth, cookieName, secureCookies, authenticate }) {
   const router = Router();
   router.post('/register', registerLimit, validate(registerSchema), controller.register);
   router.post('/login', loginLimit, validate(loginSchema), controller.login);
+  router.get('/providers', controller.providers);
+  router.get('/google', controller.googleStart);
+  router.get('/google/callback', controller.googleCallback);
   router.post('/logout', controller.logout);
   router.get('/me', authenticate, controller.me);
   return router;

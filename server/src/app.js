@@ -52,6 +52,7 @@ export function createApp({
   trustProxy = 0,
   requestsPerMinute = 600,
   musicbrainzContact,
+  google,
 }) {
   const app = express();
   // Behind a proxy, rate limiting needs the visitor's address, not the proxy's.
@@ -85,7 +86,7 @@ export function createApp({
   );
   app.use(
     '/api/v1/auth',
-    authRoutes({ auth, cookieName, secureCookies: production, authenticate }),
+    authRoutes({ auth, cookieName, secureCookies: production, authenticate, google, clientOrigin }),
   );
   app.use('/api/v1', taxonomyRoutes({ taxonomy: createTaxonomyService({ db }), authenticate }));
 

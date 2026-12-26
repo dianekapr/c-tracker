@@ -69,6 +69,7 @@ Base currency is IDR. Every amount stores:
 - Accounts are created with `npm run user:create`. Sign-up is also open at `/register` (owner decision, 2026-12-26): each account sees only its own data, and attempts are limited per address.
 - A session is a random token in an HttpOnly, SameSite=Lax cookie (`__Host-` and Secure in production), valid for 30 days. The database stores only its SHA-256 hash.
 - State-changing requests must carry our own `Origin`.
+- Google sign-in (optional, needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`): authorization code with PKCE through `arctic`, then the same session cookie. `AuthAccount` stores Google's user id; accounts made this way have no password. An email that already has a password account is connected only after signing in with that password, because sign-up does not verify emails.
 - Ten failed sign-ins per 15 minutes per address. The counter is in memory, so it resets on restart.
 - Behind Caddy, set `TRUST_PROXY=1`.
 
@@ -116,7 +117,7 @@ Base path `/api/v1`. Route, validator, controller, service. Responses are `{ dat
 
 | Module | Endpoints |
 |---|---|
-| auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
+| auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `GET /auth/providers`, `GET /auth/google`, `GET /auth/google/callback` |
 | items | `GET, POST /items`; `GET, PATCH, DELETE /items/:id` |
 | images | `POST /items/:id/images`, `PATCH, DELETE /images/:id`, `GET /images/:id/file?size=thumb\|card\|full` |
 | purchases | `GET, POST /items/:id/purchases`, `PATCH /purchases/:id`, `POST /purchases/:id/void` |

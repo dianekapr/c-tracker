@@ -5,6 +5,7 @@ import { createRedis } from '@archive/shared/redis';
 import { createStorage } from '@archive/shared/storage';
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
+import { createGoogle } from './services/google.js';
 
 const env = loadEnv();
 const logger = createLogger({ name: 'api', level: env.LOG_LEVEL });
@@ -13,6 +14,16 @@ const redis = createRedis(env.REDIS_URL, logger);
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const storage = await createStorage(env, root);
+
+// Sign-in with Google is on only when both credentials are set.
+const google =
+  env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+    ? createGoogle({
+        clientId: env.GOOGLE_CLIENT_ID,
+        clientSecret: env.GOOGLE_CLIENT_SECRET,
+        redirectUri: new URL('/api/v1/auth/google/callback', env.CLIENT_ORIGIN).toString(),
+      })
+    : undefined;
 
 const app = createApp({
   logger,
@@ -24,6 +35,7 @@ const app = createApp({
   production: env.NODE_ENV === 'production',
   trustProxy: env.TRUST_PROXY,
   musicbrainzContact: env.MUSICBRAINZ_CONTACT,
+  google,
   checks: {
     database: () => db.$queryRaw`SELECT 1`,
     cache: () => redis.ping(),

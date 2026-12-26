@@ -18,6 +18,9 @@ const schema = z.object({
   S3_FORCE_PATH_STYLE: z.string().optional(),
   // A URL or email sent to MusicBrainz with artist searches, as it asks.
   MUSICBRAINZ_CONTACT: z.string().optional(),
+  // From a Google Cloud OAuth client. Leave empty to hide Google sign-in.
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
   DATABASE_URL: z.url(),
   REDIS_URL: z.url(),
   // Number of reverse proxies in front of the API (1 behind Caddy).
