@@ -18,9 +18,9 @@ export default function Breakdown({ title, note, rows, slugs = {} }) {
                 {row.items} {row.items === 1 ? 'piece' : 'pieces'}
               </span>
             </div>
-            <div className="mt-1 h-2 rounded bg-cream" aria-hidden="true">
+            <div className="mt-1 h-3 rounded-full bg-sky" aria-hidden="true">
               <div
-                className={`h-2 rounded ${slugs[row.name] ? categoryColor(slugs[row.name]).dot : BAR_COLORS[index % BAR_COLORS.length]}`}
+                className={`h-3 rounded-full ${slugs[row.name] ? categoryColor(slugs[row.name]).dot : BAR_COLORS[index % BAR_COLORS.length]}`}
                 style={{ width: `${(row.items / most) * 100}%` }} />
             </div>
             <p className="mt-1 text-xs text-muted-ink">

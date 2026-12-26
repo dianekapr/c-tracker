@@ -183,25 +183,30 @@ A separate worker process runs one BullMQ queue, `maintenance`. Times are in `AP
 
 ## 6. Design system: Retro Pop Collector
 
-The palette stays as specified. Darker shades are used only where text or control edges need them.
+Cheerful Retro Pop: a sky blue page, white cards and visible accents. Tokens live in `client/app/globals.css`.
 
 | Token | Hex | Use |
 |---|---|---|
-| navy, dusty, butter, coral | `#344B65` `#7794AE` `#E6B65C` `#D98679` | As in the brief |
-| cream, surface, line | `#F8F1E3` `#FFFFFF` `#E6DFD2` | Page, cards, dividers |
-| ink | `#293746` | Body text |
-| muted, success, danger | `#89939B` `#668B72` `#C66B68` | Icons, fills, chart marks |
-| muted-ink | `#5F6A73` | Secondary text |
-| success-ink, danger-ink | `#47684F` `#9E4542` | Gain and loss text |
-| line-strong | `#968970` | Input borders (3.4:1 on white) |
+| sky | `#DCEEFF` | Page background |
+| ocean | `#3478A8` | Secondary surfaces: dashboard hero, profile block |
+| navy | `#26445F` | Sidebar and headings |
+| coral | `#F27676` | Primary actions and accents |
+| sun | `#FFC857` | Highlights, badges, active indicators |
+| teal | `#55B8A5` | Secondary accents, positive figures |
+| blush, sun-soft, teal-soft | `#F8D9DF` `#FFEDBD` `#CDF1E9` | Soft fills. Always solid: see-through yellow over sky turns beige |
+| surface, line | `#FFFFFF` `#D3E1ED` | Cards, dividers |
+| ink, muted | `#293746` `#778596` | Body text, icons |
+| on-coral | `#172B3D` | Text on coral and teal |
+| muted-ink, ocean-ink, coral-ink, teal-ink, danger-ink | `#526174` `#27618A` `#B02E3C` `#1B6B5E` `#A82A35` | Small text |
+| line-strong | `#6B87A3` | Input borders |
 
 Text rules:
-- Navy buttons use white text. Butter badges use ink text.
-- Coral is decorative. A label on coral must be large or bold 19px+ (ink on coral is 4.4:1).
-- Dusty secondary buttons are a dusty outline or tint with navy text.
+- White on coral is only 2.7:1, so coral buttons and tags use on-coral text.
+- The muted grey `#778596` is too light for small text on sky; use muted-ink.
 - Gain and loss always show a sign and an arrow as well as colour.
+- Category and wish-status colours live in `client/lib/palette.js`; the name is always written too.
 
-Fonts: Space Grotesk (titles, numbers), DM Sans (body), Fraunces (sparing accents, upright and italic). Radius: cards 16px, buttons 12px, inputs 10px. Small coloured text uses `coral-ink` `#9C4A3E` or `dusty-ink` `#4A6781`. Category and wish-status colours live in `client/lib/palette.js`.
+Fonts: Space Grotesk (titles, numbers), DM Sans (body), Fraunces (sparing accents, upright and italic). Radius: cards 18px, pill buttons, inputs 12px.
 
 | Component | Behaviour |
 |---|---|

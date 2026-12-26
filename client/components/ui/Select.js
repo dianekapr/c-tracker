@@ -117,7 +117,7 @@ export default function Select({
           <span id={`${buttonId}-value`} className="truncate">
             {options[selected]?.[1]}
           </span>
-          <ChevronIcon className={`size-4 shrink-0 text-dusty-ink transition-transform ${shown ? 'rotate-180' : ''}`} />
+          <ChevronIcon className={`size-4 shrink-0 text-ocean-ink transition-transform ${shown ? 'rotate-180' : ''}`} />
         </button>
 
         <ul
@@ -140,7 +140,7 @@ export default function Select({
               onClick={() => choose(index)}
               onMouseMove={() => setActive(index)}
               className={`flex cursor-pointer items-center justify-between gap-4 rounded-md px-3 py-2 text-sm font-normal ${
-                index === active ? 'bg-cream' : ''
+                index === active ? 'bg-sky' : ''
               } ${index === selected ? '!font-semibold text-navy' : ''}`}
             >
               {text}

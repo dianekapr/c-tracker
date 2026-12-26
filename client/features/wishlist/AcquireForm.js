@@ -105,6 +105,6 @@ export default function AcquireForm() {
       </EmptyState>
     );
   }
-  if (!wish) return <div className="h-96 animate-pulse rounded-card bg-line" role="status" aria-label="Loading" />;
+  if (!wish) return <div className="h-96 animate-pulse rounded-card bg-surface" role="status" aria-label="Loading" />;
   return <Form wish={wish} />;
 }

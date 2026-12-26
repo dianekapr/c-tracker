@@ -26,7 +26,7 @@ export default function ItemEditor() {
     );
   }
   if (!categories.data || !groups.data || !item.data) {
-    return <div className="h-96 animate-pulse rounded-card bg-line" role="status" aria-label="Loading" />;
+    return <div className="h-96 animate-pulse rounded-card bg-surface" role="status" aria-label="Loading" />;
   }
   return (
     <ItemForm

@@ -11,16 +11,17 @@ import { apiPost } from '@/services/api';
 // Dashboard and Collection pages, not a destination of its own.
 // `short` is used in the bottom bar on phones.
 const LINKS = [
-  { href: '/dashboard', label: 'Dashboard', short: 'Home', icon: HomeIcon, match: (path) => path === '/dashboard' },
+  { href: '/dashboard', tint: 'text-sun', label: 'Dashboard', short: 'Home', icon: HomeIcon, match: (path) => path === '/dashboard' },
   {
     href: '/collection',
+    tint: 'text-coral',
     label: 'Collection',
     short: 'Items',
     icon: BinderIcon,
     match: (path) => path === '/collection' || path.startsWith('/items/'),
   },
-  { href: '/wishlist', label: 'Wishlist', short: 'Wishes', icon: HeartIcon, match: (path) => path.startsWith('/wishlist') },
-  { href: '/reports', label: 'Reports', short: 'Reports', icon: ChartIcon, match: (path) => path === '/reports' },
+  { href: '/wishlist', tint: 'text-blush', label: 'Wishlist', short: 'Wishes', icon: HeartIcon, match: (path) => path.startsWith('/wishlist') },
+  { href: '/reports', tint: 'text-teal', label: 'Reports', short: 'Reports', icon: ChartIcon, match: (path) => path === '/reports' },
 ];
 
 export default function AppShell({ children }) {
@@ -53,33 +54,33 @@ export default function AppShell({ children }) {
           <span className="block font-display text-[1.7rem] font-bold leading-[1.02] tracking-tight">
             Collection
             <br />
-            Archive <StarMark className="inline size-3.5 align-top text-butter" />
+            Archive <StarMark className="inline size-3.5 align-top text-sun" />
           </span>
           <span className="mt-2 block font-accent text-sm italic text-white/75">a collector&rsquo;s journal</span>
         </Link>
-        <div className="mx-5 mb-6 mt-5 flex gap-1" aria-hidden="true">
-          <span className="h-1 w-8 rounded-full bg-coral" />
-          <span className="h-1 w-4 rounded-full bg-butter" />
-          <span className="h-1 w-2 rounded-full bg-dusty" />
+        <div className="mx-5 mb-6 mt-5 flex h-2 overflow-hidden rounded-full" aria-hidden="true">
+          {['bg-coral', 'bg-sun', 'bg-teal', 'bg-blush', 'bg-ocean'].map((color) => (
+            <span key={color} className={`flex-1 ${color}`} />
+          ))}
         </div>
 
-        <p className="eyebrow mx-5 mb-2 text-white/60">Index</p>
+        <p className="eyebrow mx-5 mb-2 text-sun">Index</p>
         <nav aria-label="Main" className="flex flex-col gap-1.5 pl-3">
-          {LINKS.map(({ href, label, icon: Icon, match }, index) => {
+          {LINKS.map(({ href, label, icon: Icon, tint, match }, index) => {
             const current = match(pathname);
             return (
               <Link
                 key={href}
                 href={href}
                 aria-current={current ? 'page' : undefined}
-                // The open section is a cream tab running into the page.
-                className={`group flex items-center gap-3 rounded-l-full py-2.5 pl-4 pr-4 text-sm font-semibold transition-colors focus-visible:outline-butter aria-[current=page]:focus-visible:outline-navy ${
-                  current ? 'bg-cream text-navy' : 'mr-3 rounded-r-full text-white/80 hover:bg-white/10 hover:text-white'
+                // The open section is a sky tab running into the page.
+                className={`group flex items-center gap-3 rounded-l-full py-2.5 pl-4 pr-4 text-sm font-semibold transition-colors focus-visible:outline-sun aria-[current=page]:focus-visible:outline-navy ${
+                  current ? 'bg-sky text-navy' : 'mr-3 rounded-r-full text-white/80 hover:bg-white/10 hover:text-white'
                 }`}
               >
-                <Icon className={`size-5 ${current ? 'text-coral' : 'text-dusty group-hover:text-butter'}`} />
+                <Icon className={`size-5 ${current ? 'text-coral-ink' : tint}`} />
                 {label}
-                <span className={`ml-auto font-display text-[11px] tabular-nums ${current ? 'text-muted-ink' : 'text-white/50'}`} aria-hidden="true">
+                <span className={`ml-auto font-display text-[11px] tabular-nums ${current ? 'bg-sun text-ink' : 'text-white/60'} rounded-full px-1.5`} aria-hidden="true">
                   0{index + 1}
                 </span>
               </Link>
@@ -87,13 +88,13 @@ export default function AppShell({ children }) {
           })}
         </nav>
 
-        <div className="mx-4 mt-auto rounded-card border border-dashed border-white/30 p-3">
+        <div className="mx-4 mt-auto rounded-card bg-ocean p-3">
           <div className="flex items-center gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-butter font-display font-bold uppercase text-ink" aria-hidden="true">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sun font-display font-bold uppercase text-ink ring-2 ring-white" aria-hidden="true">
               {user.email[0]}
             </span>
             <div className="min-w-0">
-              <p className="font-accent text-xs italic text-white/70">Archive of</p>
+              <p className="font-accent text-xs italic text-white">Archive of</p>
               <p className="truncate text-xs font-semibold" title={user.email}>
                 {user.email}
               </p>
@@ -102,7 +103,7 @@ export default function AppShell({ children }) {
           <button
             type="button"
             onClick={signOut}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-button bg-white/10 py-2 text-xs font-semibold transition-colors hover:bg-white/20 focus-visible:outline-butter"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-button bg-surface py-2 text-xs font-bold text-navy transition-colors hover:bg-sun focus-visible:outline-sun"
           >
             <SignOutIcon className="size-4" />
             Sign out
@@ -110,11 +111,11 @@ export default function AppShell({ children }) {
         </div>
       </aside>
 
-      <header className="flex items-center justify-between border-b-4 border-coral bg-navy px-4 py-3 text-white md:hidden">
+      <header className="flex items-center justify-between border-b-4 border-coral bg-navy shadow-[0_8px_0_var(--color-sun)] px-4 py-3 text-white md:hidden">
         <span className="font-display text-lg font-bold tracking-tight">
-          Collection Archive <StarMark className="inline size-3 align-top text-butter" />
+          Collection Archive <StarMark className="inline size-3 align-top text-sun" />
         </span>
-        <button type="button" onClick={signOut} className="rounded-button p-2 focus-visible:outline-butter" aria-label="Sign out">
+        <button type="button" onClick={signOut} className="rounded-button p-2 focus-visible:outline-sun" aria-label="Sign out">
           <SignOutIcon />
         </button>
       </header>
@@ -123,7 +124,7 @@ export default function AppShell({ children }) {
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 flex gap-1 bg-navy px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex gap-1 border-t-4 border-coral bg-navy px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 md:hidden"
       >
         {LINKS.map(({ href, short, icon: Icon, match }) => {
           const current = match(pathname);
@@ -132,11 +133,11 @@ export default function AppShell({ children }) {
               key={href}
               href={href}
               aria-current={current ? 'page' : undefined}
-              className={`flex flex-1 flex-col items-center gap-0.5 rounded-button py-1.5 text-[11px] font-semibold focus-visible:outline-butter ${
-                current ? 'bg-cream text-navy' : 'text-white/80'
+              className={`flex flex-1 flex-col items-center gap-0.5 rounded-button py-1.5 text-[11px] font-semibold focus-visible:outline-sun ${
+                current ? 'bg-sky text-navy' : 'text-white/80'
               }`}
             >
-              <Icon className={`size-5 ${current ? 'text-coral' : ''}`} />
+              <Icon className={`size-5 ${current ? 'text-coral-ink' : ''}`} />
               {short}
             </Link>
           );

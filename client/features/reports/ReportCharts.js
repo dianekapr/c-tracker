@@ -38,8 +38,8 @@ export function SpendingChart({ rows }) {
       {grid}
       {xAxis}
       {yAxis}
-      <Tooltip content={<Tip />} cursor={{ fill: 'var(--color-cream)' }} isAnimationActive={false} />
-      <Bar dataKey="amount" name="spent" fill="var(--color-dusty)" radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false} />
+      <Tooltip content={<Tip />} cursor={{ fill: 'var(--color-sky)' }} isAnimationActive={false} />
+      <Bar dataKey="amount" name="spent" fill="var(--color-chart-spend)" radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false} />
     </BarChart>,
   );
 }

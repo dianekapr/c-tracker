@@ -16,18 +16,18 @@ import { catalogLabel, formatDate, formatIdr } from '@/lib/format';
 import { BUTTON, PANEL } from '@/lib/styles';
 import { imageUrl } from '@/services/api';
 
-// Index cards with a coloured edge, one accent each.
-function Tile({ label, value, note, href, edge }) {
-  const card = `${PANEL} flex h-full flex-col justify-center border-t-4 ${edge}`;
+// Solid colour blocks, one accent each.
+function Tile({ label, value, note, href, color }) {
+  const card = `flex h-full min-w-0 flex-col justify-center rounded-card p-5 text-on-coral shadow-card sm:p-6 ${color}`;
   const body = (
     <>
-      <ArchiveLabel>{label}</ArchiveLabel>
-      <p className="mt-1 font-display text-3xl font-bold tracking-tight text-navy">{value}</p>
-      <p className="font-accent text-sm italic text-muted-ink">{note}</p>
+      <ArchiveLabel className="!text-on-coral">{label}</ArchiveLabel>
+      <p className="mt-1 break-words font-display text-4xl font-bold tracking-tight">{value}</p>
+      <p className="font-accent text-base italic">{note}</p>
     </>
   );
   return href ? (
-    <Link href={href} className={`${card} transition hover:-translate-y-0.5 hover:shadow-lift`}>
+    <Link href={href} className={`${card} transition hover:-translate-y-1 hover:-rotate-1 hover:shadow-lift`}>
       {body}
     </Link>
   ) : (
@@ -39,21 +39,21 @@ function Hero({ totals }) {
   const { valueIdr, valued, items, gainIdr, gainPercent, matched, low, stale } = totals;
   const caveats = [low && `${low} low confidence`, stale && `${stale} stale`].filter(Boolean);
   return (
-    <section className="relative rounded-card bg-navy p-6 text-white sm:col-span-2 lg:row-span-2 lg:p-8">
+    <section className="relative rounded-card bg-ocean p-6 text-white shadow-card sm:col-span-2 lg:row-span-2 lg:p-8">
       {/* A stitched inner edge, like a binder cover. */}
-      <span className="pointer-events-none absolute inset-2 rounded-xl border border-dashed border-white/25" aria-hidden="true" />
-      <StarMark className="absolute right-6 top-6 size-8 text-butter" />
-      <p className="eyebrow text-butter">Estimated value</p>
-      <p className="font-accent text-sm italic text-white/75">what the shelves might fetch</p>
+      <span className="pointer-events-none absolute inset-2 rounded-xl border-2 border-dashed border-white/40" aria-hidden="true" />
+      <StarMark className="absolute right-6 top-6 size-10 rotate-12 text-sun" />
+      <p className="eyebrow inline-block rounded-full bg-sun px-3 py-1 text-ink">Estimated value</p>
+      <p className="mt-1 font-accent text-sm italic text-white">what the shelves might fetch</p>
       <p className="mt-2 font-display text-4xl font-bold sm:text-5xl">
         {formatIdr(valueIdr) ?? 'Not enough sales data'}
       </p>
-      <p className="mt-1 text-sm text-white/80">
+      <p className="mt-1 text-sm text-white">
         {valued
           ? `Covers ${valued} of ${items} ${items === 1 ? 'piece' : 'pieces'}${caveats.length ? `, ${caveats.join(', ')}` : ''}. An estimate from completed sales.`
           : 'Record completed sales on your items to see an estimate.'}
       </p>
-      <div className="mt-6 rounded-xl bg-surface p-4 text-ink">
+      <div className="relative mt-6 rounded-xl bg-surface p-4 text-ink">
         <p className="text-xs font-semibold uppercase tracking-wider text-muted-ink">Unrealised profit or loss</p>
         {gainIdr === null ? (
           <p className="mt-1 text-sm">Needs at least one item with both a purchase and a value.</p>
@@ -87,7 +87,7 @@ export default function DashboardView() {
     return (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" role="status" aria-label="Loading">
         {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="h-36 animate-pulse rounded-card bg-line" />
+          <div key={i} className="h-36 animate-pulse rounded-card bg-surface" />
         ))}
       </div>
     );
@@ -114,11 +114,11 @@ export default function DashboardView() {
         <div className="min-w-0 space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Hero totals={totals} />
-            <Tile label="Pieces" value={totals.items} note="on file" href="/collection" edge="!border-t-dusty" />
-            <Tile label="Wishlist" value={totals.wishes} note="still looking" href="/wishlist" edge="!border-t-coral" />
+            <Tile label="Pieces" value={totals.items} note="on file" href="/collection" color="bg-sun" />
+            <Tile label="Wishlist" value={totals.wishes} note="still looking" href="/wishlist" color="bg-coral" />
             <div className="sm:col-span-2">
               <Tile
-                edge="!border-t-butter"
+                color="bg-teal"
                 label="Paid"
                 value={formatIdr(totals.costIdr) ?? 'Unknown'}
                 note={`Purchases recorded for ${totals.costed} of ${totals.items}`}
@@ -128,7 +128,7 @@ export default function DashboardView() {
 
           <section aria-labelledby="recent-heading">
             <SectionHeading id="recent-heading" title="Just filed" note="Fresh from the sleeves" />
-            <ul className="flex gap-4 overflow-x-auto border-b-4 border-line-strong/25 px-2 pb-4 pt-2">
+            <ul className="flex gap-4 overflow-x-auto border-b-[6px] border-ocean px-2 pb-4 pt-2">
               {recentItems.map((item, index) => (
                 <li key={item.id} className={`w-36 shrink-0 ${index % 2 ? 'rotate-1' : '-rotate-1'}`}>
                   <Link
@@ -138,10 +138,10 @@ export default function DashboardView() {
                     <CardImage
                       src={item.coverImageId && imageUrl(item.coverImageId, 'thumb')}
                       alt=""
-                      photocard={item.category.slug === 'photocard'}
+                      category={item.category.slug}
                     />
                     <p className="mt-2 truncate font-display text-sm font-semibold text-navy">{item.name}</p>
-                    <p className="eyebrow text-dusty-ink">{catalogLabel(item.catalogNo)}</p>
+                    <p className="eyebrow text-ocean-ink">{catalogLabel(item.catalogNo)}</p>
                   </Link>
                 </li>
               ))}

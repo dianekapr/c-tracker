@@ -13,7 +13,7 @@ import { useApi } from '@/hooks/useApi';
 import { formatIdr, formatMonth } from '@/lib/format';
 import { BUTTON, PANEL } from '@/lib/styles';
 
-const loading = () => <div className="h-64 animate-pulse rounded-xl bg-line" />;
+const loading = () => <div className="h-64 animate-pulse rounded-xl bg-sky" />;
 const SpendingChart = dynamic(() => import('./ReportCharts').then((m) => m.SpendingChart), { ssr: false, loading });
 const ValueChart = dynamic(() => import('./ReportCharts').then((m) => m.ValueChart), { ssr: false, loading });
 
@@ -86,10 +86,10 @@ export default function ReportsView() {
           </button>
         </EmptyState>
       ) : !data ? (
-        <div className="h-96 animate-pulse rounded-card bg-line" role="status" aria-label="Loading" />
+        <div className="h-96 animate-pulse rounded-card bg-surface" role="status" aria-label="Loading" />
       ) : (
         <div className={`space-y-6 transition-opacity ${busy ? 'opacity-60' : ''}`} aria-busy={busy}>
-          <section className={PANEL} aria-labelledby="spending-heading">
+          <section className={`${PANEL} border-t-[6px] !border-t-teal`} aria-labelledby="spending-heading">
             <SectionHeading id="spending-heading" title="Spending" note="Fig. 01" />
             {data.spending.some((row) => row.purchases) ? (
               <>
@@ -104,7 +104,7 @@ export default function ReportsView() {
             )}
           </section>
 
-          <section className={PANEL} aria-labelledby="value-heading">
+          <section className={`${PANEL} border-t-[6px] !border-t-ocean`} aria-labelledby="value-heading">
             <SectionHeading id="value-heading" title="Value over time" note="Fig. 02" className="!mb-2" />
             <p className="mb-3 text-sm text-muted-ink">
               At each month end: pieces bought by then that had enough recent sales. The number of
@@ -133,13 +133,13 @@ export default function ReportsView() {
           </section>
 
           <div className="grid gap-6 md:grid-cols-2 [&>*]:min-w-0">
-            <div className={PANEL}>
+            <div className={`${PANEL} border-t-[6px] !border-t-teal`}>
               <ItemList title="Biggest rises" note="Fig. 03" empty="Needs sales in two different months." rows={movers(data.increases)} />
             </div>
-            <div className={PANEL}>
+            <div className={`${PANEL} border-t-[6px] !border-t-coral`}>
               <ItemList title="Biggest falls" note="Fig. 04" empty="No falls in this period." rows={movers(data.decreases)} />
             </div>
-            <div className={PANEL}>
+            <div className={`${PANEL} border-t-[6px] !border-t-sun`}>
               <Breakdown
                 title="By category"
                 note="Fig. 05"
@@ -148,11 +148,11 @@ export default function ReportsView() {
               />
               {!data.categories.length && <p className="font-accent text-sm italic">Nothing on file yet.</p>}
             </div>
-            <div className={PANEL}>
+            <div className={`${PANEL} border-t-[6px] !border-t-ocean`}>
               <Breakdown title="By group" note="Fig. 06" rows={data.groups} />
               {!data.groups.length && <p className="font-accent text-sm italic">Nothing on file yet.</p>}
             </div>
-            <div className={`${PANEL} md:col-span-2`}>
+            <div className={`${PANEL} border-t-[6px] !border-t-coral md:col-span-2`}>
               <ItemList
                 title="Most valuable"
                 note="Fig. 07"

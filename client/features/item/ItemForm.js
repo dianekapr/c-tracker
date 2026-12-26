@@ -32,11 +32,15 @@ function initialValues(item) {
 }
 
 // A numbered part of the catalogue card.
+const SECTION_COLORS = { '01': 'bg-coral', '02': 'bg-sun', '03': 'bg-teal' };
+
 function Section({ number, title, children }) {
   return (
     <fieldset className={PANEL}>
       <legend className="float-left mb-4 flex w-full items-baseline gap-3 border-b border-dashed border-line-strong/40 pb-3 font-display text-lg font-semibold text-navy">
-        <span className="text-sm text-coral-ink">{number}</span>
+        <span className={`grid size-8 place-items-center self-center rounded-full text-sm text-on-coral ${SECTION_COLORS[number]}`}>
+          {number}
+        </span>
         {title}
       </legend>
       <div className="clear-both grid gap-4 sm:grid-cols-2">{children}</div>
@@ -219,7 +223,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
 
         <fieldset className={PANEL}>
           <legend className="float-left mb-1 flex w-full items-baseline gap-3 font-display text-lg font-semibold text-navy">
-            <span className="text-sm text-coral-ink">04</span>
+            <span className="grid size-8 place-items-center self-center rounded-full bg-ocean text-sm text-white">04</span>
             Photos
           </legend>
           <p className="clear-both mb-4 text-sm text-muted-ink">
@@ -252,7 +256,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
       <aside className="hidden lg:block" aria-hidden="true">
         <div className="sticky top-8 rotate-2 rounded-card border border-line bg-surface p-2.5 shadow-card">
           <p className="eyebrow mb-2 text-center text-muted-ink">Preview</p>
-          <CardImage src={preview} alt="" photocard={category?.slug === 'photocard'} />
+          <CardImage src={preview} alt="" category={category?.slug} />
           <p className="mt-3 truncate font-display font-semibold text-navy">{values.name || 'Untitled'}</p>
           <p className="truncate text-sm text-muted-ink">{group?.name ?? 'No group yet'}</p>
         </div>

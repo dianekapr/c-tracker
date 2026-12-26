@@ -19,7 +19,7 @@ export default function ConfirmDialog({ open, title, children, confirmLabel, bus
       ref={ref}
       onClose={onClose}
       aria-labelledby={titleId}
-      className="m-auto w-[min(26rem,92vw)] rounded-card border border-line border-t-4 border-t-coral bg-surface p-6 text-ink shadow-card backdrop:bg-ink/40"
+      className="m-auto w-[min(26rem,92vw)] rounded-card border border-line border-t-4 border-t-coral bg-surface p-6 text-ink shadow-card backdrop:bg-navy/60"
     >
       <h2 id={titleId} className="font-display text-xl font-semibold text-navy">
         {title}

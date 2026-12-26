@@ -37,7 +37,7 @@ function Editor({ itemId, purchase, onDone, onCancel }) {
   }
 
   return (
-    <form onSubmit={submit} className="mt-3 rounded-xl bg-cream p-4">
+    <form onSubmit={submit} className="mt-3 rounded-xl bg-sky p-4">
       <PurchaseFields value={values} onChange={setValues} />
       <p role="alert" className="mt-3 text-sm font-semibold text-danger-ink">
         {error}
@@ -102,7 +102,7 @@ export default function PurchaseLedger({ itemId, onChange }) {
           </button>
         </p>
       ) : !data ? (
-        <div className="mt-3 h-16 animate-pulse rounded-xl bg-line" role="status" aria-label="Loading" />
+        <div className="mt-3 h-16 animate-pulse rounded-xl bg-sky" role="status" aria-label="Loading" />
       ) : !rows.length && editing !== 'new' ? (
         <p className="mt-3 font-accent italic">Nothing in the ledger yet.</p>
       ) : (

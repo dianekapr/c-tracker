@@ -55,7 +55,7 @@ export default function ObservationForm({ itemId, observation, sources, onDone, 
   );
 
   return (
-    <form onSubmit={submit} className="mt-3 rounded-xl bg-cream p-4">
+    <form onSubmit={submit} className="mt-3 rounded-xl bg-sky p-4">
       {!observation && (
         <fieldset className="mb-4">
           <legend className="mb-1 text-sm font-semibold">What did you see?</legend>

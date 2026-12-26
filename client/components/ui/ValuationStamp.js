@@ -1,8 +1,8 @@
 import { CONFIDENCE_LABELS } from '@/lib/format';
 
 const STYLES = {
-  GOOD: 'border-success text-success-ink',
-  LOW: 'border-butter text-ink',
+  GOOD: 'border-teal bg-surface text-teal-ink',
+  LOW: 'border-navy bg-surface text-ink',
   STALE: 'border-line-strong text-muted-ink',
 };
 

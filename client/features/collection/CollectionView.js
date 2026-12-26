@@ -65,17 +65,17 @@ export default function CollectionView() {
               onClick={() => update({ category: tab.slug })}
               className={`flex shrink-0 items-center gap-2 rounded-t-xl px-4 text-sm font-semibold transition-all focus-visible:-outline-offset-4 ${
                 current
-                  ? 'bg-navy py-3 text-white focus-visible:outline-butter'
-                  : 'border border-b-0 border-line bg-surface/70 py-2 text-ink hover:bg-surface hover:py-2.5'
+                  ? 'bg-sun py-3 font-bold text-ink'
+                  : `py-2 text-ink hover:py-2.5 ${tab.slug ? categoryColor(tab.slug).mat : 'bg-surface'} border border-b-0 border-surface`
               }`}
             >
-              <span className={`size-2 rounded-full ${current ? 'bg-butter' : tab.slug ? categoryColor(tab.slug).dot : 'bg-navy'}`} aria-hidden="true" />
+              <span className={`size-2.5 rounded-full ${current ? 'bg-navy' : tab.slug ? categoryColor(tab.slug).dot : 'bg-coral'}`} aria-hidden="true" />
               {tab.name}
             </button>
           );
         })}
       </div>
-      <div className="rounded-card border border-line border-t-[3px] border-t-navy bg-surface p-4 shadow-card sm:p-5">
+      <div className="rounded-card border-t-[6px] border-sun bg-surface p-4 shadow-card sm:p-5">
         <Filters params={params} groups={groups.data ?? []} onChange={update} />
       </div>
 
@@ -92,7 +92,7 @@ export default function CollectionView() {
         ) : !items.data ? (
           <div className={GRID}>
             {Array.from({ length: 8 }, (_, i) => (
-              <div key={i} className="aspect-[2/3.9] animate-pulse rounded-card bg-line" />
+              <div key={i} className="aspect-[2/3.9] animate-pulse rounded-card bg-surface" />
             ))}
           </div>
         ) : items.data.length ? (
@@ -104,13 +104,13 @@ export default function CollectionView() {
               // An invitation in an empty pocket, not a made-up item.
               <Link
                 href="/items/new"
-                className="group flex min-h-60 flex-col items-center justify-center rounded-card border-2 border-dashed border-line-strong/50 p-5 text-center transition-colors hover:border-navy hover:bg-surface/60"
+                className="group flex min-h-60 flex-col items-center justify-center rounded-card border-2 border-dashed border-coral bg-blush p-5 text-center transition-colors hover:bg-surface"
               >
-                <span className="grid size-11 place-items-center rounded-full bg-butter/40 text-navy transition-transform group-hover:rotate-90">
+                <span className="grid size-14 place-items-center rounded-full bg-coral text-on-coral shadow-[0_3px_0_var(--color-navy)] transition-transform group-hover:rotate-90">
                   <PlusIcon />
                 </span>
                 <span className="mt-3 font-display font-semibold text-navy">An open sleeve</span>
-                <span className="mt-1 font-accent text-sm italic text-muted-ink">Room for the next piece you file.</span>
+                <span className="mt-1 font-accent text-sm italic text-ink">Room for the next piece you file.</span>
               </Link>
             )}
           </div>

@@ -2,22 +2,31 @@
 // so colour is never the only way to tell them apart. Class names are spelled
 // out in full for Tailwind to find them.
 const CATEGORY = {
-  photocard: { dot: 'bg-coral', tag: 'bg-coral/20' },
-  album: { dot: 'bg-dusty', tag: 'bg-dusty/20' },
-  photobook: { dot: 'bg-butter', tag: 'bg-butter/30' },
-  merchandise: { dot: 'bg-navy', tag: 'bg-navy/10' },
-  doll: { dot: 'bg-coral', tag: 'bg-coral/20' },
-  other: { dot: 'bg-line-strong', tag: 'bg-line' },
+  photocard: { dot: 'bg-coral', tag: 'bg-coral text-on-coral', mat: 'bg-blush' },
+  album: { dot: 'bg-ocean', tag: 'bg-ocean text-white', mat: 'bg-sky' },
+  photobook: { dot: 'bg-sun', tag: 'bg-sun text-ink', mat: 'bg-sun-soft' },
+  merchandise: { dot: 'bg-teal', tag: 'bg-teal text-on-coral', mat: 'bg-teal-soft' },
+  doll: { dot: 'bg-coral', tag: 'bg-blush text-ink', mat: 'bg-blush' },
+  other: { dot: 'bg-navy', tag: 'bg-navy text-white', mat: 'bg-line/60' },
 };
 
 export const categoryColor = (slug) => CATEGORY[slug] ?? CATEGORY.other;
 
 export const WISH_STATUS_TAGS = {
-  WANTED: 'bg-coral/25',
-  SEARCHING: 'bg-dusty/25',
-  ORDERED: 'bg-butter/45',
-  ACQUIRED: 'bg-success/25',
-  DROPPED: 'bg-line',
+  WANTED: 'bg-coral text-on-coral',
+  SEARCHING: 'bg-ocean text-white',
+  ORDERED: 'bg-sun text-ink',
+  ACQUIRED: 'bg-teal text-on-coral',
+  DROPPED: 'bg-line text-ink',
 };
 
-export const BAR_COLORS = ['bg-navy', 'bg-coral', 'bg-dusty', 'bg-butter'];
+// The strip of tape and picture mat on a wish slip.
+export const WISH_STATUS_ACCENTS = {
+  WANTED: { tape: 'bg-coral', mat: 'bg-blush' },
+  SEARCHING: { tape: 'bg-ocean', mat: 'bg-sky' },
+  ORDERED: { tape: 'bg-sun', mat: 'bg-sun-soft' },
+  ACQUIRED: { tape: 'bg-teal', mat: 'bg-teal-soft' },
+  DROPPED: { tape: 'bg-line-strong', mat: 'bg-line/60' },
+};
+
+export const BAR_COLORS = ['bg-ocean', 'bg-coral', 'bg-teal', 'bg-sun'];

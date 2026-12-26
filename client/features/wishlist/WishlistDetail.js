@@ -27,7 +27,7 @@ export default function WishlistDetail() {
   const [busy, setBusy] = useState(false);
 
   if (!wish) {
-    if (!error) return <div className="h-96 animate-pulse rounded-card bg-line" role="status" aria-label="Loading" />;
+    if (!error) return <div className="h-96 animate-pulse rounded-card bg-surface" role="status" aria-label="Loading" />;
     const missing = status === 404 || status === 422;
     return (
       <EmptyState title={missing ? 'No such wish' : 'This page would not open'} line={missing ? 'That slip is gone.' : error}>
@@ -93,7 +93,7 @@ export default function WishlistDetail() {
         <h1 className="mt-3 break-words font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-navy sm:text-5xl">
           {wish.name}
         </h1>
-        <p className="mt-1.5 font-accent text-lg italic text-dusty-ink">
+        <p className="mt-1.5 font-accent text-lg italic text-ocean-ink">
           {wish.group.name} · {wish.member?.name ?? 'Group'}
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
@@ -118,7 +118,7 @@ export default function WishlistDetail() {
         </div>
       </header>
 
-      <section className={`${PANEL} border-t-4 !border-t-coral`} aria-label="Details">
+      <section className={`${PANEL} border-t-[6px] !border-t-coral`} aria-label="Details">
         <ArchiveLabel>Target price</ArchiveLabel>
         <p className="text-2xl text-navy">{wish.target ? <Money value={wish.target} /> : 'Not set'}</p>
         <dl className="mt-4">

@@ -135,7 +135,7 @@ export default function WishlistForm() {
     );
   }
   if (!categories.data || !groups.data || !wish.data) {
-    return <div className="h-96 animate-pulse rounded-card bg-line" role="status" aria-label="Loading" />;
+    return <div className="h-96 animate-pulse rounded-card bg-surface" role="status" aria-label="Loading" />;
   }
   return <Form key={id ?? 'new'} wish={id ? wish.data : null} categories={categories.data} initialGroups={groups.data} />;
 }

@@ -82,7 +82,7 @@ export default function MarketSection({ itemId, onChange }) {
             </button>
           </p>
         ) : !list.data ? (
-          <div className="mt-3 h-16 animate-pulse rounded-xl bg-line" role="status" aria-label="Loading" />
+          <div className="mt-3 h-16 animate-pulse rounded-xl bg-sky" role="status" aria-label="Loading" />
         ) : !rows.length && editing !== 'new' ? (
           <p className="mt-3 font-accent italic">No prices seen yet. Add one when you spot it.</p>
         ) : (

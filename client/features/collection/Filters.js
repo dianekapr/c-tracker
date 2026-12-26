@@ -74,7 +74,7 @@ export default function Filters({ params, groups, onChange }) {
       <div className="flex flex-col gap-3 sm:flex-row">
         <label className="relative block flex-1">
           <span className="sr-only">Search the archive</span>
-          <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-dusty-ink" />
+          <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ocean-ink" />
           <input
             ref={search}
             type="search"
@@ -127,17 +127,17 @@ export default function Filters({ params, groups, onChange }) {
           aria-expanded={open}
           aria-controls="more-filters"
           onClick={() => setOpen((v) => !v)}
-          className="flex min-h-11 items-center justify-center gap-2 rounded-input border border-dashed border-dusty px-4 text-sm font-semibold text-navy transition-colors hover:bg-dusty/10 aria-expanded:border-solid aria-expanded:bg-dusty/15"
+          className="flex min-h-11 items-center justify-center gap-2 rounded-input border-2 border-ocean px-4 text-sm font-semibold text-ocean-ink transition-colors hover:bg-sky aria-expanded:bg-ocean aria-expanded:text-white"
         >
           <SlidersIcon className="size-4" />
           More filters
           {advanced > 0 && (
-            <span className="grid size-5 place-items-center rounded-full bg-coral font-display text-xs text-ink">{advanced}</span>
+            <span className="grid size-5 place-items-center rounded-full bg-coral font-display text-xs font-bold text-on-coral">{advanced}</span>
           )}
         </button>
       </div>
 
-      <div id="more-filters" hidden={!open} className="rounded-xl bg-cream/70 p-4">
+      <div id="more-filters" hidden={!open} className="rounded-xl bg-sky p-4">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Select
             label="Condition"
@@ -181,7 +181,7 @@ export default function Filters({ params, groups, onChange }) {
               <button
                 type="button"
                 onClick={() => clear(changes)}
-                className="flex items-center gap-1.5 rounded-full bg-dusty/20 py-1 pl-3 pr-2 text-xs font-semibold hover:bg-dusty/35"
+                className="flex items-center gap-1.5 rounded-full bg-sun py-1 pl-3 pr-2 text-xs font-bold hover:bg-coral hover:text-on-coral"
               >
                 <span className="sr-only">Remove filter </span>
                 {text}

@@ -1,38 +1,48 @@
 @import 'tailwindcss';
 
-/* Retro Pop Collector tokens. See docs/architecture.md, section 6. */
+/* Cheerful Retro Pop Collector tokens. See docs/architecture.md, section 6. */
 @theme {
-  --color-navy: #344b65;
-  --color-dusty: #7794ae;
-  --color-butter: #e6b65c;
-  --color-coral: #d98679;
-  --color-cream: #f8f1e3;
+  --color-sky: #dceeff;
+  --color-ocean: #3478a8;
+  --color-navy: #26445f;
+  --color-coral: #f27676;
+  --color-sun: #ffc857;
+  --color-teal: #55b8a5;
+  --color-blush: #f8d9df;
+  /* Solid light tints. See-through yellow over sky blue turns beige. */
+  --color-sun-soft: #ffedbd;
+  --color-teal-soft: #cdf1e9;
   --color-surface: #ffffff;
   --color-ink: #293746;
-  --color-muted: #89939b;
-  --color-line: #e6dfd2;
-  --color-success: #668b72;
-  --color-danger: #c66b68;
+  --color-muted: #778596;
+  --color-line: #d3e1ed;
+  --color-success: #55b8a5;
+  --color-danger: #d64550;
 
-  /* Darker shades for small text and control edges. */
-  --color-muted-ink: #5f6a73;
-  --color-success-ink: #47684f;
-  --color-danger-ink: #9e4542;
-  --color-line-strong: #968970;
-  --color-coral-ink: #9c4a3e;
-  --color-dusty-ink: #4a6781;
+  /* Text on coral. White on coral is only 2.7:1; this is 5.2:1. */
+  --color-on-coral: #172b3d;
 
-  /* Chart marks: stronger steps of navy and coral, checked for colour blindness. */
-  --color-chart-sale: #3b6ea5;
-  --color-chart-listing: #c4664f;
-  --color-chart-paid: #a9791f;
+  /* Darker shades for small text and control edges, readable on sky and white. */
+  --color-muted-ink: #526174;
+  --color-ocean-ink: #27618a;
+  --color-coral-ink: #b02e3c;
+  --color-teal-ink: #1b6b5e;
+  --color-success-ink: #1b6b5e;
+  --color-danger-ink: #a82a35;
+  --color-line-strong: #6b87a3;
 
-  --radius-card: 16px;
-  --radius-button: 12px;
-  --radius-input: 10px;
+  /* Chart marks. Line styles and dot shapes differ too, never colour alone. */
+  --color-chart-sale: #3478a8;
+  --color-chart-listing: #d64550;
+  --color-chart-paid: #d64550;
+  --color-chart-spend: #2e9482;
 
-  --shadow-card: 0 1px 2px rgb(41 55 70 / 0.05), 0 8px 24px -16px rgb(41 55 70 / 0.25);
-  --shadow-lift: 0 2px 4px rgb(41 55 70 / 0.08), 0 18px 32px -18px rgb(41 55 70 / 0.45);
+  --radius-card: 18px;
+  --radius-button: 999px;
+  --radius-input: 12px;
+
+  --shadow-card: 0 1px 2px rgb(38 68 95 / 0.06), 0 10px 24px -16px rgb(52 120 168 / 0.45);
+  --shadow-lift: 0 2px 4px rgb(38 68 95 / 0.08), 0 20px 32px -18px rgb(52 120 168 / 0.65);
 }
 
 /* `inline` because next/font sets these variables at runtime. */
@@ -51,8 +61,13 @@
 }
 
 @layer base {
+  ::selection {
+    background: var(--color-sun);
+    color: var(--color-ink);
+  }
+
   body {
-    background: var(--color-cream);
+    background: var(--color-sky);
     color: var(--color-ink);
     font-family: var(--font-body);
   }

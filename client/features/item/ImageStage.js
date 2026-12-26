@@ -18,7 +18,7 @@ export default function ImageStage({ item }) {
   if (!selected) {
     return (
       <div className="self-start rounded-card border border-line bg-surface p-4 shadow-card">
-        <div className="rounded-xl bg-cream p-3">
+        <div className="rounded-xl bg-blush p-3">
           <div className="aspect-[2/3]">
             <EmptySleeve />
           </div>

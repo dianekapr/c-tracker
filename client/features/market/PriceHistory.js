@@ -11,7 +11,7 @@ import { PANEL } from '@/lib/styles';
 // The chart library is only downloaded when there is something to draw.
 const Chart = dynamic(() => import('./PriceHistoryChart'), {
   ssr: false,
-  loading: () => <div className="h-64 animate-pulse rounded-xl bg-line" />,
+  loading: () => <div className="h-64 animate-pulse rounded-xl bg-sky" />,
 });
 
 const PERIODS = { '': 'All time', 3: 'Last 3 months', 6: 'Last 6 months', 12: 'Last 12 months' };
@@ -61,7 +61,7 @@ export default function PriceHistory({ itemId, version }) {
           </button>
         </p>
       ) : !data ? (
-        <div className="h-64 animate-pulse rounded-xl bg-line" role="status" aria-label="Loading" />
+        <div className="h-64 animate-pulse rounded-xl bg-sky" role="status" aria-label="Loading" />
       ) : !data.points.length ? (
         <p className="py-6 text-center font-accent italic">
           {filtered ? 'No prices match those filters.' : 'No prices recorded yet, so there is nothing to plot.'}

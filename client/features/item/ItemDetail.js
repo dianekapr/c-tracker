@@ -59,8 +59,8 @@ export default function ItemDetail() {
     }
     return (
       <div className="grid gap-8 md:grid-cols-[minmax(0,22rem)_1fr]" role="status" aria-label="Loading">
-        <div className="aspect-[2/3] animate-pulse rounded-card bg-line" />
-        <div className="h-96 animate-pulse rounded-card bg-line" />
+        <div className="aspect-[2/3] animate-pulse rounded-card bg-surface" />
+        <div className="h-96 animate-pulse rounded-card bg-surface" />
       </div>
     );
   }
@@ -99,15 +99,15 @@ export default function ItemDetail() {
         <div className="min-w-0 space-y-6">
           <header>
             <div className="flex flex-wrap items-center gap-3">
-              <span className="eyebrow rounded border border-dashed border-dusty px-2 py-1 font-display text-dusty-ink">
+              <span className="eyebrow rounded-full bg-surface px-3 py-1 font-display text-ocean-ink">
                 {catalogLabel(item.catalogNo)}
               </span>
-              <CategoryTag category={item.category} className="border border-line" />
+              <CategoryTag category={item.category} />
             </div>
             <h1 className="mt-3 break-words font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-navy sm:text-5xl">
               {item.name}
             </h1>
-            <p className="mt-1.5 font-accent text-lg italic text-dusty-ink">
+            <p className="mt-1.5 font-accent text-lg italic text-ocean-ink">
               {item.group.name} · {item.member?.name ?? item.unitName ?? 'Group'}
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
@@ -127,7 +127,7 @@ export default function ItemDetail() {
           </header>
 
           <section className="grid gap-4 sm:grid-cols-2" aria-label="Cost and value">
-            <div className={`${PANEL} border-t-4 !border-t-butter`}>
+            <div className={`${PANEL} !border-sun !bg-sun [&_p]:!text-on-coral [&>span]:!text-on-coral`}>
               <ArchiveLabel>Paid</ArchiveLabel>
               <p className="font-display text-2xl font-semibold text-navy">
                 {formatIdr(item.costIdr) ?? 'Unknown'}
@@ -136,7 +136,7 @@ export default function ItemDetail() {
                 {item.acquiredOn ? `Bought ${formatDate(item.acquiredOn)}` : 'No purchase recorded'}
               </p>
             </div>
-            <div className={`${PANEL} border-t-4 !border-t-dusty`}>
+            <div className={`${PANEL} !border-teal !bg-teal [&>p]:!text-on-coral [&>span]:!text-on-coral`}>
               <ArchiveLabel>Estimated value</ArchiveLabel>
               <p className="font-display text-2xl font-semibold text-navy">
                 {formatIdr(valueIdr) ?? 'Not enough sales data'}
@@ -154,9 +154,9 @@ export default function ItemDetail() {
 
           <PurchaseLedger itemId={id} onChange={reload} />
 
-          <section className={`${PANEL} relative border-t-4 !border-t-coral`} aria-labelledby="label-heading">
+          <section className={`${PANEL} relative border-t-[6px] !border-t-coral`} aria-labelledby="label-heading">
             {/* The punched hole of a specimen tag. */}
-            <span className="absolute right-4 top-4 size-3.5 rounded-full border border-line-strong/50 bg-cream" aria-hidden="true" />
+            <span className="absolute right-4 top-4 size-3.5 rounded-full border border-line-strong/50 bg-sky" aria-hidden="true" />
             <SectionHeading id="label-heading" title="Specimen label" note="The particulars" className="!mb-2" />
             <dl>
               <Row label="Era">{item.era?.name}</Row>

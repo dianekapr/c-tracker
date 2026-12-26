@@ -1,6 +1,6 @@
 'use client';
 
-import { WISH_STATUS_TAGS } from '@/lib/palette';
+import { WISH_STATUS_ACCENTS, WISH_STATUS_TAGS } from '@/lib/palette';
 import Select from '@/components/ui/Select';
 import PageHeader from '@/components/ui/PageHeader';
 import { HeartIcon, PlusIcon } from '@/components/ui/Icons';
@@ -19,28 +19,31 @@ function Slip({ wish }) {
   return (
     <Link
       href={`/wishlist/${wish.id}`}
-      className="group relative flex gap-4 rounded-card border border-line bg-surface p-4 pt-5 shadow-card transition hover:-translate-y-1 hover:shadow-lift"
+      className="group relative flex gap-4 rounded-card border-2 border-surface bg-surface p-4 pt-5 shadow-card transition hover:-translate-y-1 hover:shadow-lift"
     >
-      <span className="absolute -top-2 left-1/2 h-4 w-16 -translate-x-1/2 -rotate-2 bg-butter/70" aria-hidden="true" />
-      <div className="aspect-[2/3] w-20 shrink-0 self-start overflow-hidden rounded-xl bg-cream p-1">
+      <span
+        className={`absolute -top-2 left-1/2 h-4 w-20 -translate-x-1/2 -rotate-3 ${WISH_STATUS_ACCENTS[wish.status].tape}`}
+        aria-hidden="true"
+      />
+      <div className={`aspect-[2/3] w-20 shrink-0 self-start overflow-hidden rounded-xl p-1.5 ${WISH_STATUS_ACCENTS[wish.status].mat}`}>
         {wish.images[0] ? (
           // eslint-disable-next-line @next/next/no-img-element -- private image
           <img src={wishImageUrl(wish.images[0].id, 'thumb')} alt="" loading="lazy" className="size-full rounded-lg object-cover" />
         ) : (
-          <div className="grid size-full place-items-center rounded-lg border border-dashed border-line-strong/60 text-dusty">
+          <div className="grid size-full place-items-center rounded-lg bg-surface/70 text-coral-ink">
             <HeartIcon />
           </div>
         )}
       </div>
-      <div className="min-w-0 flex-1 border-l border-coral/40 pl-3">
-        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${WISH_STATUS_TAGS[wish.status]}`}>
+      <div className="min-w-0 flex-1 border-l-2 border-line pl-3">
+        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${WISH_STATUS_TAGS[wish.status]}`}>
           {WISH_STATUS_LABELS[wish.status]}
         </span>
         <h3 className="mt-2 line-clamp-2 break-words font-display font-semibold leading-snug text-navy">{wish.name}</h3>
         <p className="truncate text-xs text-muted-ink">
           {wish.group.name} · {wish.member?.name ?? wish.category.name}
         </p>
-        {wish.notes && <p className="mt-1.5 line-clamp-2 font-accent text-sm italic text-dusty-ink">{wish.notes}</p>}
+        {wish.notes && <p className="mt-1.5 line-clamp-2 font-accent text-sm italic text-coral-ink">{wish.notes}</p>}
         {wish.target && (
           <p className="mt-2 border-t border-dashed border-line-strong/40 pt-2 text-xs">
             Target <span className="font-display text-sm font-semibold">{formatIdr(wish.target.amountIdr)}</span>
@@ -93,7 +96,7 @@ export default function WishlistView() {
         </Link>
       </PageHeader>
 
-      <div className="grid grid-cols-2 gap-3 rounded-card border border-line border-t-[3px] border-t-coral bg-surface p-4 shadow-card sm:p-5 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 rounded-card border-t-[6px] border-coral bg-surface p-4 shadow-card sm:p-5 lg:grid-cols-4">
         <label className="block">
           <span className="mb-1 block text-sm font-semibold">Search</span>
           <input
@@ -118,7 +121,7 @@ export default function WishlistView() {
             </button>
           </EmptyState>
         ) : !wishes.data ? (
-          <div className="h-40 animate-pulse rounded-card bg-line" />
+          <div className="h-40 animate-pulse rounded-card bg-surface" />
         ) : wishes.data.length ? (
           <div className="grid gap-x-5 gap-y-6 sm:grid-cols-[repeat(auto-fill,minmax(19rem,1fr))]">
             {wishes.data.map((wish) => (
