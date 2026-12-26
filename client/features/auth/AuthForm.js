@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import EyeIcon from '@/components/ui/EyeIcon';
 import { apiPost } from '@/services/api';
 
 const EMAIL = { name: 'email', label: 'Email', type: 'email', autoComplete: 'username' };
@@ -44,16 +45,16 @@ function Field({ name, label, type, ...input }) {
           // A shown password must not be capitalised or "corrected" by the keyboard.
           autoCapitalize="none"
           spellCheck={false}
-          className={`w-full rounded-input border border-line-strong bg-surface px-3.5 py-2.5 ${secret ? 'pr-16' : ''}`}
+          className={`w-full rounded-input border border-line-strong bg-surface px-3.5 py-2.5 ${secret ? 'pr-12' : ''}`}
         />
         {secret && (
           <button
             type="button"
             onClick={() => setShown(!shown)}
             aria-label={`${shown ? 'Hide' : 'Show'} ${name === 'confirm' ? 'repeated password' : 'password'}`}
-            className="absolute inset-y-0 right-0 rounded-input px-3.5 text-sm font-semibold text-muted-ink hover:text-ink"
+            className="absolute inset-y-0 right-0 rounded-input px-3.5 text-muted-ink hover:text-ink"
           >
-            {shown ? 'Hide' : 'Show'}
+            <EyeIcon off={shown} className="size-5" />
           </button>
         )}
       </div>
