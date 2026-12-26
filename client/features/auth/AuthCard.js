@@ -1,15 +1,16 @@
 import Link from 'next/link';
-import StarMark from '@/components/ui/StarMark';
 import AuthForm from './AuthForm';
 import GoogleButton from './GoogleButton';
 
 export default function AuthCard({ mode, title, question, link, notice }) {
   return (
     <main className="grid min-h-screen place-items-center px-6 py-12">
-      <div className="grid w-full max-w-3xl overflow-hidden rounded-card bg-surface/70 shadow-card backdrop-blur-xl md:grid-cols-[1fr_1.1fr]">
-        <div className="flex flex-col justify-between gap-10 bg-ocean p-8 text-white">
-          <StarMark className="size-12 rotate-12 text-sun" />
-          <p className="font-display text-4xl leading-tight">
+      <div className="grid w-full max-w-3xl overflow-hidden rounded-card bg-surface/80 shadow-lift backdrop-blur-xl md:grid-cols-[1fr_1.1fr]">
+        <div className="relative flex items-end overflow-hidden bg-ocean p-8 text-white">
+          <span className="absolute -right-10 -top-10 size-40 rounded-full bg-coral" aria-hidden="true" />
+          <span className="absolute left-8 top-10 size-12 rounded-full bg-sun" aria-hidden="true" />
+          <span className="absolute left-24 top-32 size-6 rounded-full bg-teal" aria-hidden="true" />
+          <p className="relative font-display text-4xl leading-tight">
             Collection
             <br />
             Archive

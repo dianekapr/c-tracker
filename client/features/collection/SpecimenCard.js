@@ -12,8 +12,8 @@ import { imageUrl } from '@/services/api';
 export function CardImage({ src, alt, category }) {
   const photocard = category === 'photocard';
   return (
-    <div className={`rounded-xl p-2 ${categoryColor(category).mat}`}>
-      <div className="aspect-[2/3] overflow-hidden rounded-lg">
+    <div className={`overflow-hidden rounded-3xl ${categoryColor(category).mat}`}>
+      <div className="aspect-[2/3]">
         {src ? (
           // Plain <img>: the optimizer cannot send the session cookie, and the
           // API already serves resized WebP.
@@ -56,14 +56,14 @@ export default function SpecimenCard({ item }) {
         category={item.category.slug}
       />
       </div>
-      {/* Tags overlap the bottom edge of the mat. */}
-      <div className="relative -mt-2.5 ml-1 flex flex-wrap gap-1 self-start">
-        <CategoryTag category={item.category} className="shadow-card ring-2 ring-surface" />
-        <ActivityTag activity={item.activity} className="shadow-card ring-2 ring-surface" />
+      {/* Tags rest on the foot of the picture. */}
+      <div className="relative -mt-8 ml-2.5 flex flex-wrap gap-1 self-start">
+        <CategoryTag category={item.category} className="shadow-card" />
+        <ActivityTag activity={item.activity} className="shadow-card" />
       </div>
 
-      <div className="flex flex-1 flex-col px-1 pt-2">
-        <h3 className="line-clamp-2 break-words font-display text-base font-semibold leading-snug text-navy">
+      <div className="flex flex-1 flex-col px-1 pt-4">
+        <h3 className="line-clamp-2 break-words text-base font-extrabold leading-snug text-navy">
           {item.name}
         </h3>
         <p className="mt-0.5 truncate text-xs text-muted-ink">

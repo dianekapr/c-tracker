@@ -34,16 +34,11 @@ function initialValues(item) {
   };
 }
 
-// A numbered part of the catalogue card.
-const SECTION_COLORS = { '01': 'bg-coral', '02': 'bg-sun', '03': 'bg-teal' };
-
-function Section({ number, title, children }) {
+// A titled part of the form.
+function Section({ title, children }) {
   return (
     <fieldset className={PANEL}>
       <legend className="float-left mb-4 flex w-full items-baseline gap-3 font-display text-lg font-semibold text-navy">
-        <span className={`grid size-8 place-items-center self-center rounded-full text-sm text-on-coral ${SECTION_COLORS[number]}`}>
-          {number}
-        </span>
         {title}
       </legend>
       <div className="clear-both grid grid-cols-1 gap-4 sm:grid-cols-2">{children}</div>
@@ -165,7 +160,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
           note={item && catalogLabel(item.catalogNo)}
         />
 
-        <Section number="01" title="What it is">
+        <Section title="What it is">
           {input('name', 'Item name', { required: true, maxLength: 160 })}
           <Select
             label="Category"
@@ -205,7 +200,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
           {values.activity === 'UNIT' && input('unitName', 'Unit name', { maxLength: 80 })}
         </Section>
 
-        <Section number="02" title="Release">
+        <Section title="Release">
           <TaxonomyPicker
             label="Era"
             addLabel="Find album"
@@ -234,7 +229,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
           {input('itemType', 'Item type', { maxLength: 80, placeholder: 'e.g. Pre-order benefit' })}
         </Section>
 
-        <Section number="03" title="Condition and notes">
+        <Section title="Condition and notes">
           <Select
             label="Condition"
             value={values.condition}
@@ -266,7 +261,6 @@ export default function ItemForm({ item, categories, initialGroups }) {
 
         <fieldset className={PANEL}>
           <legend className="float-left mb-1 flex w-full items-baseline gap-3 font-display text-lg font-semibold text-navy">
-            <span className="grid size-8 place-items-center self-center rounded-full bg-ocean text-sm text-white">04</span>
             Photos
           </legend>
           <p className="clear-both mb-4 text-sm text-muted-ink">
@@ -297,9 +291,9 @@ export default function ItemForm({ item, categories, initialGroups }) {
       </div>
 
       <aside className="hidden lg:block" aria-hidden="true">
-        <div className="sticky top-8 rotate-2 rounded-card bg-surface/70 p-2.5">
+        <div className="sticky top-8 rounded-card bg-surface/70 p-2.5">
           <CardImage src={preview} alt="" category={category?.slug} />
-          <p className="mt-3 truncate font-display font-semibold text-navy">{values.name || 'Untitled'}</p>
+          <p className="mt-3 truncate font-extrabold text-navy">{values.name || 'Untitled'}</p>
           <p className="truncate text-sm text-muted-ink">{group?.name ?? 'No group yet'}</p>
         </div>
       </aside>

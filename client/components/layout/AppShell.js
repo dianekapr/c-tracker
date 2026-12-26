@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { BinderIcon, ChartIcon, HeartIcon, HomeIcon, SignOutIcon } from '@/components/ui/Icons';
-import StarMark from '@/components/ui/StarMark';
 import { useApi } from '@/hooks/useApi';
 import { apiPost } from '@/services/api';
 
@@ -11,17 +10,17 @@ import { apiPost } from '@/services/api';
 // Dashboard and Collection pages, not a destination of its own.
 // `short` is used in the bottom bar on phones.
 const LINKS = [
-  { href: '/dashboard', tint: 'text-sun', label: 'Dashboard', short: 'Home', icon: HomeIcon, match: (path) => path === '/dashboard' },
+  { href: '/dashboard', tint: 'bg-sun text-ink', label: 'Dashboard', short: 'Home', icon: HomeIcon, match: (path) => path === '/dashboard' },
   {
     href: '/collection',
-    tint: 'text-coral',
+    tint: 'bg-coral text-on-coral',
     label: 'Collection',
     short: 'Items',
     icon: BinderIcon,
     match: (path) => path === '/collection' || path.startsWith('/items/'),
   },
-  { href: '/wishlist', tint: 'text-blush', label: 'Wishlist', short: 'Wishes', icon: HeartIcon, match: (path) => path.startsWith('/wishlist') },
-  { href: '/reports', tint: 'text-teal', label: 'Reports', short: 'Reports', icon: ChartIcon, match: (path) => path === '/reports' },
+  { href: '/wishlist', tint: 'bg-blush text-coral-ink', label: 'Wishlist', short: 'Wishes', icon: HeartIcon, match: (path) => path.startsWith('/wishlist') },
+  { href: '/reports', tint: 'bg-teal text-on-coral', label: 'Reports', short: 'Reports', icon: ChartIcon, match: (path) => path === '/reports' },
 ];
 
 export default function AppShell({ children }) {
@@ -53,22 +52,24 @@ export default function AppShell({ children }) {
         <Link href="/dashboard" className="mx-6 mb-8 block font-display text-[1.7rem] leading-tight text-navy">
           Collection
           <br />
-          Archive <StarMark className="inline size-3.5 align-top text-coral" />
+          Archive
         </Link>
 
         <nav aria-label="Main" className="flex flex-col gap-1.5 px-3">
-          {LINKS.map(({ href, label, icon: Icon, match }) => {
+          {LINKS.map(({ href, label, icon: Icon, tint, match }) => {
             const current = match(pathname);
             return (
               <Link
                 key={href}
                 href={href}
                 aria-current={current ? 'page' : undefined}
-                className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${
-                  current ? 'bg-sun text-ink' : 'text-navy hover:bg-surface'
+                className={`flex items-center gap-3 rounded-full p-1.5 pr-4 text-sm font-bold transition-colors ${
+                  current ? 'bg-surface text-navy shadow-card' : 'text-navy hover:bg-surface/70'
                 }`}
               >
-                <Icon className="size-5" />
+                <span className={`grid size-9 place-items-center rounded-full ${tint}`}>
+                  <Icon className="size-5" />
+                </span>
                 {label}
               </Link>
             );
@@ -76,7 +77,7 @@ export default function AppShell({ children }) {
         </nav>
 
         <div className="mt-auto flex items-center gap-2 px-4">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush font-display uppercase text-navy" aria-hidden="true">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sun font-display uppercase text-ink" aria-hidden="true">
             {user.email[0]}
           </span>
           <p className="min-w-0 flex-1 truncate text-xs" title={user.email}>
@@ -90,7 +91,7 @@ export default function AppShell({ children }) {
 
       <header className="flex items-center justify-between bg-surface/55 px-4 py-3 text-navy backdrop-blur-xl md:hidden">
         <span className="font-display text-lg">
-          Collection Archive <StarMark className="inline size-3 align-top text-coral" />
+          Collection Archive
         </span>
         <button type="button" onClick={signOut} className="rounded-button p-2" aria-label="Sign out">
           <SignOutIcon />

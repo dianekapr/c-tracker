@@ -36,7 +36,7 @@ function Slip({ wish }) {
           {WISH_STATUS_LABELS[wish.status]}
         </span>
         <ActivityTag activity={wish.activity} className="ml-1" />
-        <h3 className="mt-2 line-clamp-2 break-words font-display font-semibold leading-snug text-navy">{wish.name}</h3>
+        <h3 className="mt-2 line-clamp-2 break-words font-extrabold leading-snug text-navy">{wish.name}</h3>
         <p className="truncate text-xs text-muted-ink">
           {wish.group.name} · {wish.member?.name ?? wish.category.name}
         </p>

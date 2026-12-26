@@ -11,7 +11,7 @@ export default function ItemList({ title, rows, empty }) {
           {rows.map((row) => (
             <li key={row.key} className="border-b border-dashed border-line last:border-0">
               <Link href={`/items/${row.itemId}`} className="group flex items-center gap-3 rounded-lg px-1 py-2.5 transition-colors hover:bg-blush">
-                <span className="size-2.5 shrink-0 rotate-45 bg-coral group-hover:bg-sun" aria-hidden="true" />
+                <span className="size-2.5 shrink-0 rounded-full bg-coral group-hover:bg-sun" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{row.name}</span>
                   <span className="block truncate text-xs text-muted-ink">{row.note}</span>

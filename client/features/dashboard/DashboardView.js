@@ -9,25 +9,24 @@ import Breakdown from '@/components/ui/Breakdown';
 import Delta from '@/components/ui/Delta';
 import EmptyState from '@/components/ui/EmptyState';
 import ItemList from '@/components/ui/ItemList';
-import StarMark from '@/components/ui/StarMark';
 import { CardImage } from '@/features/collection/SpecimenCard';
 import { useApi } from '@/hooks/useApi';
 import { formatDate, formatIdr } from '@/lib/format';
 import { BUTTON, PANEL } from '@/lib/styles';
 import { imageUrl } from '@/services/api';
 
-// Solid colour blocks, one accent each.
+// Solid colour tiles, one accent each.
 function Tile({ label, value, note, href, color }) {
-  const card = `flex h-full min-w-0 flex-col justify-center rounded-card p-5 text-on-coral sm:p-6 ${color}`;
+  const card = `flex h-full min-w-0 flex-col justify-center rounded-card p-5 text-on-coral shadow-card sm:p-6 ${color}`;
   const body = (
     <>
       <ArchiveLabel className="!text-on-coral">{label}</ArchiveLabel>
-      <p className="mt-1 break-words font-display text-4xl font-bold tracking-tight">{value}</p>
-      <p className="text-sm">{note}</p>
+      <p className="mt-1 break-words font-display text-4xl">{value}</p>
+      <p className="text-sm font-semibold">{note}</p>
     </>
   );
   return href ? (
-    <Link href={href} className={`${card} transition hover:-translate-y-1 hover:-rotate-1 hover:shadow-lift`}>
+    <Link href={href} className={`${card} transition hover:-translate-y-1 hover:shadow-lift`}>
       {body}
     </Link>
   ) : (
@@ -39,19 +38,18 @@ function Hero({ totals }) {
   const { valueIdr, valued, items, gainIdr, gainPercent, matched, low, stale } = totals;
   const caveats = [low && `${low} low confidence`, stale && `${stale} stale`].filter(Boolean);
   return (
-    <section className="relative rounded-card bg-ocean p-6 text-white sm:col-span-2 lg:row-span-2 lg:p-8">
-      <StarMark className="absolute right-6 top-6 size-10 rotate-12 text-sun" />
-      <p className="eyebrow inline-block rounded-full bg-sun px-3 py-1 text-ink">Estimated value</p>
-      <p className="mt-2 font-display text-4xl font-bold sm:text-5xl">
+    <section className="relative rounded-card bg-ocean p-6 text-white shadow-card sm:col-span-2 lg:row-span-2 lg:p-8">
+      <p className="eyebrow relative text-white">Estimated value</p>
+      <p className="relative mt-2 font-display text-4xl sm:text-5xl">
         {formatIdr(valueIdr) ?? 'Not enough sales data'}
       </p>
-      <p className="mt-1 text-sm text-white">
+      <p className="relative mt-1 text-sm font-semibold text-white">
         {valued
           ? `From ${valued} of ${items} ${items === 1 ? 'piece' : 'pieces'}${caveats.length ? `, ${caveats.join(', ')}` : ''}`
           : 'Add completed sales to see it.'}
       </p>
-      <div className="relative mt-6 rounded-xl bg-surface p-4 text-ink">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-ink">Unrealised profit or loss</p>
+      <div className="relative mt-6 rounded-3xl bg-surface/85 p-4 text-ink backdrop-blur-xl">
+        <p className="eyebrow text-muted-ink">Unrealised profit or loss</p>
         {gainIdr === null ? (
           <p className="mt-1 text-sm">Needs a purchase and a value.</p>
         ) : (
@@ -126,8 +124,8 @@ export default function DashboardView() {
           <section aria-labelledby="recent-heading">
             <SectionHeading id="recent-heading" title="Just filed" />
             <ul className="flex gap-4 overflow-x-auto px-2 pb-4 pt-2">
-              {recentItems.map((item, index) => (
-                <li key={item.id} className={`w-36 shrink-0 ${index % 2 ? 'rotate-1' : '-rotate-1'}`}>
+              {recentItems.map((item) => (
+                <li key={item.id} className="w-36 shrink-0">
                   <Link
                     href={`/items/${item.id}`}
                     className="group block rounded-3xl p-1 transition hover:bg-surface/70 hover:-translate-y-1"
@@ -137,7 +135,7 @@ export default function DashboardView() {
                       alt=""
                       category={item.category.slug}
                     />
-                    <p className="mt-2 truncate font-display text-sm font-semibold text-navy">{item.name}</p>
+                    <p className="mt-2 truncate text-sm font-extrabold text-navy">{item.name}</p>
                   </Link>
                 </li>
               ))}

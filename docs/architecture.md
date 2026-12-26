@@ -189,7 +189,7 @@ A separate worker process runs one BullMQ queue, `maintenance`. Times are in `AP
 
 ## 6. Design system: Retro Pop Collector
 
-Cheerful Retro Pop, kept light: a sky blue page with soft colour blobs, see-through surfaces without borders, frosted glass on navigation and overlays, and little text. Type is Bagel Fat One for headings and figures, Shantell Sans for everything else. Tokens live in `client/app/globals.css`.
+Colourful and soft: a flat sky page with solid colour tiles and category colours, no gradients, see-through surfaces without borders, frosted glass on navigation and overlays, coral pill buttons, and little text. Type is Bagel Fat One for titles and big figures only, Nunito for everything else.
 
 | Token | Hex | Use |
 |---|---|---|
@@ -212,7 +212,7 @@ Text rules:
 - Gain and loss always show a sign and an arrow as well as colour.
 - Category and wish-status colours live in `client/lib/palette.js`; the name is always written too.
 
-Fonts: Bagel Fat One (titles, figures; one weight), Shantell Sans (everything else). Radius: cards 28px, pill buttons, inputs 12px. Surfaces have no borders; inputs keep an edge so they can be found.
+Fonts: Bagel Fat One (titles, big figures; one weight), Nunito (everything else). Radius: cards 28px, pill buttons, inputs 12px. Surfaces have no borders; inputs keep an edge so they can be found.
 
 | Component | Behaviour |
 |---|---|

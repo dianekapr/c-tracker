@@ -62,10 +62,12 @@ export default function CollectionView() {
               aria-pressed={current}
               onClick={() => update({ category: tab.slug })}
               className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:-outline-offset-4 ${
-                current ? 'bg-sun' : 'bg-surface/70 hover:bg-surface'
+                current
+                  ? tab.slug ? `${categoryColor(tab.slug).tag} shadow-card` : 'bg-navy text-white shadow-card'
+                  : `${tab.slug ? categoryColor(tab.slug).mat : 'bg-surface'} hover:shadow-card`
               }`}
             >
-              <span className={`size-2.5 rounded-full ${current ? 'bg-navy' : tab.slug ? categoryColor(tab.slug).dot : 'bg-coral'}`} aria-hidden="true" />
+              <span className={`size-2.5 rounded-full ${current ? 'bg-current' : tab.slug ? categoryColor(tab.slug).dot : 'bg-coral'}`} aria-hidden="true" />
               {tab.name}
             </button>
           );

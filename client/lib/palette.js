@@ -3,11 +3,11 @@
 // out in full for Tailwind to find them.
 const CATEGORY = {
   photocard: { dot: 'bg-coral', tag: 'bg-coral text-on-coral', mat: 'bg-blush' },
-  album: { dot: 'bg-ocean', tag: 'bg-ocean text-white', mat: 'bg-sky' },
+  album: { dot: 'bg-ocean', tag: 'bg-ocean text-white', mat: 'bg-ocean/25' },
   photobook: { dot: 'bg-sun', tag: 'bg-sun text-ink', mat: 'bg-sun-soft' },
   merchandise: { dot: 'bg-teal', tag: 'bg-teal text-on-coral', mat: 'bg-teal-soft' },
   doll: { dot: 'bg-coral', tag: 'bg-blush text-ink', mat: 'bg-blush' },
-  other: { dot: 'bg-navy', tag: 'bg-navy text-white', mat: 'bg-line/60' },
+  other: { dot: 'bg-navy', tag: 'bg-navy text-white', mat: 'bg-line' },
 };
 
 export const categoryColor = (slug) => CATEGORY[slug] ?? CATEGORY.other;

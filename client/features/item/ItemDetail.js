@@ -138,7 +138,7 @@ export default function ItemDetail() {
                 {item.acquiredOn ? `Bought ${formatDate(item.acquiredOn)}` : 'No purchase recorded'}
               </p>
             </div>
-            <div className={`${PANEL} !bg-teal [&>p]:!text-on-coral [&>span]:!text-on-coral`}>
+            <div className={`${PANEL} !bg-teal [&_p]:!text-on-coral [&>span]:!text-on-coral`}>
               <ArchiveLabel>Estimated value</ArchiveLabel>
               <p className="font-display text-2xl font-semibold text-navy">
                 {formatIdr(valueIdr) ?? 'Not enough sales data'}
