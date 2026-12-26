@@ -90,6 +90,23 @@ export function createWishlistService({ db, files, items, purchases }) {
     }
   }
 
+  // The wish's photos as new item images with files of their own, oldest first.
+  async function copyImages(wishlistId) {
+    const images = await db.wishlistImage.findMany({ where: { wishlistId }, orderBy: { createdAt: 'asc' } });
+    const copies = [];
+    try {
+      for (const { role, storageKey, mimeType, width, height, byteSize } of images) {
+        const key = await files.copy(storageKey, 'items/from-wishlist');
+        if (!key) continue;
+        copies.push({ role, storageKey: key, mimeType, width, height, byteSize, sortOrder: copies.length });
+      }
+    } catch (error) {
+      await Promise.all(copies.map((copy) => files.discard(copy.storageKey)));
+      throw error;
+    }
+    return copies;
+  }
+
   async function findImage(userId, id) {
     const image = await db.wishlistImage.findFirst({
       where: { id, wishlistItem: { userId } },
@@ -172,7 +189,8 @@ export function createWishlistService({ db, files, items, purchases }) {
         attributes: {},
       });
 
-      const item = await db.$transaction(async (tx) => {
+      const copies = await copyImages(id);
+      const move = async (tx) => {
         // Claim the entry first, so two requests cannot both create an item.
         const { count } = await tx.wishlistItem.updateMany({
           where: { id, userId, status: { not: 'ACQUIRED' } },
@@ -181,9 +199,21 @@ export function createWishlistService({ db, files, items, purchases }) {
         if (!count) throw alreadyAcquired();
         const created = await items.insert(tx, userId, data);
         if (purchase) await purchases.insert(tx, created.id, purchase);
+        if (copies.length) {
+          await tx.collectionItemImage.createMany({
+            data: copies.map((copy) => ({ ...copy, itemId: created.id })),
+          });
+        }
         await tx.wishlistItem.update({ where: { id }, data: { acquiredItemId: created.id } });
         return created;
-      });
+      };
+      let item;
+      try {
+        item = await db.$transaction(move);
+      } catch (error) {
+        await Promise.all(copies.map((copy) => files.discard(copy.storageKey)));
+        throw error;
+      }
       return items.get(userId, item.id);
     },
     async addImage(userId, id, { buffer, role }) {

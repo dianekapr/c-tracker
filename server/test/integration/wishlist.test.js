@@ -91,6 +91,25 @@ describe('wishlist', () => {
     expect((await a.agent.get(`/api/v1/wishlist/${made.id}`)).body.data.status).toBe('WANTED');
   });
 
+  it('takes its photos along into the collection, as separate files', async () => {
+    const png = await sharp({ create: { width: 20, height: 30, channels: 3, background: '#000000' } })
+      .png()
+      .toBuffer();
+    const album = (await a.agent.get('/api/v1/categories')).body.data.find((c) => c.slug === 'album');
+    const made = await wish({ categoryId: album.id });
+    const url = `/api/v1/wishlist/${made.id}`;
+    for (const role of ['MAIN', 'ADDITIONAL']) {
+      await a.agent.post(`${url}/images`).field('role', role).attach('file', png, 'p.png').expect(201);
+    }
+    const item = (await acquire(made.id).expect(201)).body.data;
+    const full = (await a.agent.get(`/api/v1/items/${item.id}`).expect(200)).body.data;
+    expect(full.images.map((i) => i.role)).toEqual(['MAIN', 'ADDITIONAL']);
+
+    // Removing the wish and its files leaves the item's photos.
+    await a.agent.delete(url).expect(204);
+    await a.agent.get(`/api/v1/images/${full.images[0].id}/file?size=thumb`).expect(200);
+  });
+
   it('gives a photocard only a front and a back, and anything else many photos', async () => {
     const png = await sharp({ create: { width: 20, height: 30, channels: 3, background: '#000000' } })
       .png()

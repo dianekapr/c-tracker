@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { ImageError, processImage } from '@archive/shared/images';
+import { buffer as toBuffer } from 'node:stream/consumers';
+import { IMAGE_SIZES, ImageError, processImage } from '@archive/shared/images';
 import { AppError } from '../utils/app-error.js';
 
 // The files behind one image record: three sizes under a random key.
@@ -30,6 +31,25 @@ export function createImageFiles({ storage, logger }) {
       }
       const { width, height, size } = variants.full.info;
       return { storageKey, mimeType: 'image/webp', width, height, byteSize: size };
+    },
+    // A second set of the same files, so either record can be removed on its own.
+    // Resolves to null when the originals are missing.
+    async copy(from, prefix) {
+      const storageKey = `${prefix}/${randomUUID()}`;
+      try {
+        for (const size of Object.keys(IMAGE_SIZES)) {
+          const stream = await storage.read(`${from}/${size}.webp`);
+          if (!stream) {
+            await discard(storageKey);
+            return null;
+          }
+          await storage.write(`${storageKey}/${size}.webp`, await toBuffer(stream));
+        }
+      } catch (error) {
+        await discard(storageKey);
+        throw error;
+      }
+      return storageKey;
     },
     async open(storageKey, size) {
       const stream = await storage.read(`${storageKey}/${size}.webp`);
