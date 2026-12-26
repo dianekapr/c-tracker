@@ -6,7 +6,7 @@ A review of this project's own code and configuration, done by its author. It is
 
 | Area | Measure | How it was checked |
 |---|---|---|
-| Passwords | argon2id, 12 characters minimum, open sign-up, limited to 10 attempts per hour per address; changing a password ends all sessions | tests |
+| Passwords | argon2id, 7 characters minimum with an uppercase letter, a lowercase letter and a number, open sign-up, limited to 10 attempts per hour per address; changing a password ends all sessions | tests |
 | Sessions | Random token, only its hash stored; `__Host-` cookie, HttpOnly, Secure, SameSite=Lax | tests, production stack |
 | CSRF | SameSite plus a required `Origin` on changes | tests, production stack |
 | Access control | Every query is limited to the signed-in user | tests with a second user |

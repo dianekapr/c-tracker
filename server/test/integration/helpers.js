@@ -9,7 +9,7 @@ import request from 'supertest';
 import { createApp } from '../../src/app.js';
 
 export const ORIGIN = 'http://localhost:3000';
-export const PASSWORD = 'test-password-123';
+export const PASSWORD = 'Test-password-123';
 
 // These tests erase data, so refuse anything that is not a test database.
 if (!new URL(process.env.DATABASE_URL).pathname.endsWith('_test')) {

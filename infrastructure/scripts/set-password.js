@@ -8,7 +8,7 @@ const { ask, close } = createPrompt();
 const db = createDb(process.env.DATABASE_URL);
 try {
   const email = await ask('Email: ');
-  const password = await ask('New password (12+ characters, hidden): ', { hidden: true });
+  const password = await ask('New password (7+ characters with A-Z, a-z, 0-9; hidden): ', { hidden: true });
   if (password !== (await ask('Repeat password: ', { hidden: true }))) {
     throw new Error('Passwords do not match');
   }

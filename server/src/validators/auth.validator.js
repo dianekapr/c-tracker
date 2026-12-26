@@ -1,4 +1,4 @@
-import { MIN_PASSWORD_LENGTH } from '@archive/shared/password';
+import { isStrongPassword, PASSWORD_RULE } from '@archive/shared/password';
 import { z } from 'zod';
 
 const email = z.string().trim().toLowerCase().pipe(z.email());
@@ -10,8 +10,5 @@ export const loginSchema = z.object({
 
 export const registerSchema = z.object({
   email,
-  password: z
-    .string()
-    .min(MIN_PASSWORD_LENGTH, `Password needs at least ${MIN_PASSWORD_LENGTH} characters`)
-    .max(200),
+  password: z.string().max(200).refine(isStrongPassword, PASSWORD_RULE),
 });

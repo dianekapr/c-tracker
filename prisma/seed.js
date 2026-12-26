@@ -20,7 +20,7 @@ try {
   if (await db.user.findUnique({ where: { email: EMAIL } })) {
     console.log(`Demo account already exists (${EMAIL}); nothing changed.`);
   } else {
-    const password = process.env.DEMO_PASSWORD || randomBytes(12).toString('base64url');
+    const password = process.env.DEMO_PASSWORD || `Aa1-${randomBytes(12).toString('base64url')}`;
     const user = await createUser(db, { email: EMAIL, password });
 
     await db.$transaction(async (tx) => {

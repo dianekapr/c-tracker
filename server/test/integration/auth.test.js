@@ -78,10 +78,13 @@ describe('sign up', () => {
     expect(await db.session.count()).toBe(0);
   });
 
-  it('rejects a short password', async () => {
-    const res = await register(buildApp(), { email, password: 'short' });
-    expect(res.status).toBe(422);
+  it('wants 7 characters with upper case, lower case and a number', async () => {
+    const app = buildApp();
+    for (const password of ['Abc123', 'abcdef1', 'ABCDEF1', 'Abcdefg']) {
+      expect((await register(app, { email, password })).status).toBe(422);
+    }
     expect(await db.user.count()).toBe(0);
+    expect((await register(app, { email, password: 'Abcde12' })).status).toBe(201);
   });
 
   it('limits attempts from one address', async () => {
@@ -116,7 +119,7 @@ describe('setPassword', () => {
     await resetDb();
     const app = buildApp();
     const { agent } = await signedIn(app, 'reset@example.test');
-    const password = 'a-new-long-password';
+    const password = 'New-pass1';
     expect(await setPassword(db, { email: ' Reset@Example.test ', password })).toEqual({
       email: 'reset@example.test',
       sessionsEnded: 1,

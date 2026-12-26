@@ -20,7 +20,7 @@ const MODES = {
     busy: 'Creating…',
     fields: [
       EMAIL,
-      { ...PASSWORD, label: 'Password (12+ characters)', autoComplete: 'new-password', minLength: 12 },
+      { ...PASSWORD, label: 'Password (7+ characters: A-Z, a-z, 0-9)', autoComplete: 'new-password', minLength: 7 },
       { ...PASSWORD, name: 'confirm', label: 'Repeat password', autoComplete: 'new-password' },
     ],
   },
