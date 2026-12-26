@@ -220,13 +220,14 @@ Fonts: Bagel Fat One (titles, big figures; one weight), Nunito (everything else)
 | `Select` | The only dropdown: ARIA select-only combobox, keyboard and type-ahead, with a hidden native control for `required` |
 | `CategoryTag` | Paper tag with the category colour and name |
 | `Icons` | One family of hand-written line icons |
+| `FlipCard` | Photocards turn over by tap, sideways drag or keyboard; a plain reverse stands in for a missing side |
 | `Money` | IDR first; original amount and rate below in small muted-ink, e.g. "KRW 15,000 at 11.50" |
 | `MoneyInput` | Amount and currency; for non-IDR, a rate or rupiah-paid switch with a live preview |
 | `ValuationStamp` | `GOOD`, `LOW`, `STALE`, or a "Not enough sales" stamp. Never shows 0 for unknown |
 | `AskingPricePanel` | Dashed paper tag headed "Asking prices: reference only, not counted" |
 | `PriceHistoryChart` | Sales: solid dots and median line. Listings: hollow dots, can be hidden |
 
-Page compositions: editorial spread for the dashboard; folder-tab filters and a 2:3 photocard grid (optional 9-pocket binder view) for the collection; flip image, specimen label and purchase ledger for item detail; catalogue-card forms; "wanted" slips for the wishlist. Bottom tab bar on mobile. Motion is disabled under reduced-motion preferences.
+Page compositions: editorial spread for the dashboard; folder-tab filters and a 2:3 photocard grid (optional 9-pocket binder view) for the collection; a photocard that flips by hand, specimen label and purchase ledger for item detail; catalogue-card forms; "wanted" slips for the wishlist. Bottom tab bar on mobile. Motion is disabled under reduced-motion preferences.
 
 ## 7. Development log
 

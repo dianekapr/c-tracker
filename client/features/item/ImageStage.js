@@ -3,73 +3,56 @@
 /* eslint-disable @next/next/no-img-element -- private images need the session cookie */
 import { useState } from 'react';
 import EmptySleeve from '@/components/ui/EmptySleeve';
-import { BUTTON } from '@/lib/styles';
 import { imageUrl } from '@/services/api';
+import FlipCard from './FlipCard';
 
 const LABELS = { MAIN: 'Main', FRONT: 'Front', BACK: 'Back', ADDITIONAL: 'Extra' };
 
 export default function ImageStage({ item }) {
+  const card = item.category.slug === 'photocard';
   const front = item.images.find((image) => image.role === 'FRONT');
   const back = item.images.find((image) => image.role === 'BACK');
-  const [selectedId, setSelectedId] = useState(item.coverImageId);
-  const selected = item.images.find((image) => image.id === selectedId) ?? item.images[0];
-  const canFlip = front && back && (selected?.id === front.id || selected?.id === back.id);
+  // A photocard shows either the card or one of its extra photos.
+  const [selectedId, setSelectedId] = useState(card ? null : item.coverImageId);
+  const [turns, setTurns] = useState(0);
+  const picked = item.images.find((image) => image.id === selectedId);
+  const selected = card ? picked : (picked ?? item.images[0]);
+  const side = Math.abs(turns % 2) === 1 ? back : front;
+  const current = selected ?? (card ? side : null);
 
-  if (!selected) {
-    return (
-      <div className="self-start rounded-card bg-surface/70 p-4">
-        <div className="rounded-xl bg-blush p-3">
-          <div className="aspect-[2/3]">
-            <EmptySleeve />
-          </div>
-        </div>
-      </div>
-    );
+  function show(image) {
+    if (card && (image.role === 'FRONT' || image.role === 'BACK')) {
+      setSelectedId(null);
+      // Turn only if the other side is up.
+      if ((image.role === 'BACK') !== (Math.abs(turns % 2) === 1)) setTurns(turns + 1);
+    } else setSelectedId(image.id);
   }
 
-  const face = (image, className) => (
-    <img
-      src={imageUrl(image.id, 'full')}
-      alt={`${item.name}, ${LABELS[image.role].toLowerCase()}`}
-      className={`size-full object-contain ${className}`}
-    />
-  );
+  const full = (image) => image && imageUrl(image.id, 'full');
 
   return (
-    <div>
+    <div className="self-start">
       <div className="rounded-card bg-surface/70 p-4">
-        {canFlip ? (
-          <div className="aspect-[2/3] [perspective:1200px]">
-            <div
-              className={`relative size-full transition-transform duration-500 [transform-style:preserve-3d] ${
-                selected.id === back.id ? '[transform:rotateY(180deg)]' : ''
-              }`}
-            >
-              <div className="absolute inset-0 [backface-visibility:hidden]" aria-hidden={selected.id !== front.id}>
-                {face(front, '')}
-              </div>
-              <div
-                className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]"
-                aria-hidden={selected.id !== back.id}
-              >
-                {face(back, '')}
-              </div>
-            </div>
+        {card && !selected ? (
+          <FlipCard name={item.name} front={full(front)} back={full(back)} turns={turns} onTurn={setTurns} />
+        ) : selected ? (
+          <div className="aspect-[2/3]">
+            <img
+              src={full(selected)}
+              alt={`${item.name}, ${LABELS[selected.role].toLowerCase()}`}
+              className="size-full object-contain"
+            />
           </div>
         ) : (
-          <div className="aspect-[2/3]">{face(selected, '')}</div>
+          <div className="overflow-hidden rounded-3xl bg-blush">
+            <div className="aspect-[2/3]">
+              <EmptySleeve />
+            </div>
+          </div>
         )}
       </div>
 
-      {canFlip && (
-        <button
-          type="button"
-          className={`${BUTTON.secondary} mt-3 w-full`}
-          onClick={() => setSelectedId(selected.id === front.id ? back.id : front.id)}
-        >
-          Turn over to the {selected.id === front.id ? 'back' : 'front'}
-        </button>
-      )}
+      {card && !selected && <p className="mt-3 text-center text-xs text-muted-ink">Tap or swipe to flip</p>}
 
       {item.images.length > 1 && (
         <ul className="mt-3 flex flex-wrap gap-2">
@@ -77,10 +60,10 @@ export default function ImageStage({ item }) {
             <li key={image.id}>
               <button
                 type="button"
-                onClick={() => setSelectedId(image.id)}
-                aria-pressed={image.id === selected.id}
+                onClick={() => show(image)}
+                aria-pressed={image.id === current?.id}
                 className={`block overflow-hidden rounded-lg border-2 ${
-                  image.id === selected.id ? 'border-navy' : 'border-line'
+                  image.id === current?.id ? 'border-navy' : 'border-line'
                 }`}
               >
                 <img src={imageUrl(image.id, 'thumb')} alt={LABELS[image.role]} className="size-16 object-cover" />
