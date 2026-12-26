@@ -26,6 +26,41 @@ const MODES = {
   },
 };
 
+function Field({ name, label, type, ...input }) {
+  const [shown, setShown] = useState(false);
+  const secret = type === 'password';
+  return (
+    <div>
+      <label htmlFor={name} className="text-sm font-semibold">
+        {label}
+      </label>
+      <div className="relative mt-1.5">
+        <input
+          {...input}
+          id={name}
+          name={name}
+          type={secret && shown ? 'text' : type}
+          required
+          // A shown password must not be capitalised or "corrected" by the keyboard.
+          autoCapitalize="none"
+          spellCheck={false}
+          className={`w-full rounded-input border border-line-strong bg-surface px-3.5 py-2.5 ${secret ? 'pr-16' : ''}`}
+        />
+        {secret && (
+          <button
+            type="button"
+            onClick={() => setShown(!shown)}
+            aria-label={`${shown ? 'Hide' : 'Show'} ${name === 'confirm' ? 'repeated password' : 'password'}`}
+            className="absolute inset-y-0 right-0 rounded-input px-3.5 text-sm font-semibold text-muted-ink hover:text-ink"
+          >
+            {shown ? 'Hide' : 'Show'}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function AuthForm({ mode }) {
   const { path, submit, busy: busyLabel, fields } = MODES[mode];
   const router = useRouter();
@@ -46,16 +81,8 @@ export default function AuthForm({ mode }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      {fields.map(({ name, label, ...input }) => (
-        <label key={name} className="block">
-          <span className="text-sm font-semibold">{label}</span>
-          <input
-            {...input}
-            name={name}
-            required
-            className="mt-1.5 w-full rounded-input border border-line-strong bg-surface px-3.5 py-2.5"
-          />
-        </label>
+      {fields.map((field) => (
+        <Field key={field.name} {...field} />
       ))}
       <p role="alert" className="min-h-5 text-sm font-semibold text-danger-ink">
         {error}
