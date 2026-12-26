@@ -9,9 +9,9 @@ import { useApi } from '@/hooks/useApi';
 import { CONDITION_LABELS, LISTING_STATUS_LABELS, formatDate } from '@/lib/format';
 import { BUTTON, PANEL } from '@/lib/styles';
 import { apiPost } from '@/services/api';
-import AskingPricePanel from './AskingPricePanel';
 import MarketSearch from './MarketSearch';
 import ObservationForm from './ObservationForm';
+import PriceComparison from './PriceComparison';
 import PriceHistory from './PriceHistory';
 
 const PAGE = 8;
@@ -62,7 +62,11 @@ export default function MarketSection({ item, onChange }) {
 
   return (
     <div className="mt-8 space-y-6">
-      <AskingPricePanel reference={valuation.data?.askingReference} />
+      <PriceComparison
+        costIdr={item.costIdr}
+        sold={valuation.data?.soldReference}
+        asking={valuation.data?.askingReference}
+      />
       <PriceHistory itemId={itemId} version={version} />
       <MarketSearch item={item} />
 

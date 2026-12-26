@@ -95,6 +95,7 @@ The value is the median `priceIdr` of the chosen sales:
 
 - Implemented once, as the SQL function `item_valuation(user, as_of)`. Dashboard, sorting, filtering and value-over-time all use it.
 - Profit or loss covers only items with both a cost and a value, and states the coverage. Percentage is omitted when cost is 0.
+- The item page compares what was paid with the average sale and the average asking price of the last 90 days.
 - **Asking price reference** is separate: count, median, minimum and maximum of `ACTIVE` listings in the last 90 days, one per listing URL (latest). It is never added to any total.
 - Value over time applies the function at each month end to items acquired by then. Backdated entries change past points.
 - Price increase and decrease compare the first and last monthly sale medians in the selected range, and need two different months.
@@ -148,7 +149,8 @@ Valuation response:
     "confidence": "LOW",
     "sampleSize": 2,
     "newestSaleOn": "2026-12-10",
-    "askingReference": { "count": 1, "medianIdr": "900000.00" }
+    "askingReference": { "count": 1, "medianIdr": "900000.00", "averageIdr": "900000.00" },
+    "soldReference": { "count": 2, "averageIdr": "250000.00" }
   }
 }
 ```

@@ -52,7 +52,8 @@ describe('market observations', () => {
       basis: 'COMPLETED_SALES',
       confidence: 'LOW',
       sampleSize: 2,
-      askingReference: { count: 1, medianIdr: '900000.00' },
+      askingReference: { count: 1, medianIdr: '900000.00', averageIdr: '900000.00' },
+      soldReference: { count: 2, averageIdr: '150000.00' },
     });
     await record('SALE', 600000);
     expect(await get('/valuation')).toMatchObject({ valueIdr: '200000.00', confidence: 'GOOD' });

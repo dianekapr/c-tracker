@@ -54,9 +54,19 @@ export function createObservationService({ db, items, today, cache }) {
         ORDER BY ${listingKey}, "observedOn" DESC, "createdAt" DESC
       )
       SELECT count(*)::int AS count,
+        round(avg("priceIdr"), 2)::text AS "averageIdr",
         round(percentile_cont(0.5) WITHIN GROUP (ORDER BY "priceIdr")::numeric, 2)::text AS "medianIdr",
         min("priceIdr")::text AS "minIdr", max("priceIdr")::text AS "maxIdr"
       FROM latest WHERE status = 'ACTIVE'`;
+    return row;
+  }
+
+  async function soldReference(itemId) {
+    const [row] = await db.$queryRaw`
+      SELECT count(*)::int AS count, round(avg("priceIdr"), 2)::text AS "averageIdr"
+      FROM "MarketObservation"
+      WHERE "itemId" = ${itemId}::uuid AND type = 'SALE' AND "voidedAt" IS NULL
+        AND "observedOn" BETWEEN ${today()}::date - ${ASKING_WINDOW_DAYS}::int AND ${today()}::date`;
     return row;
   }
 
@@ -66,6 +76,7 @@ export function createObservationService({ db, items, today, cache }) {
       ...valuation,
       basis: valuation.valueIdr ? 'COMPLETED_SALES' : null,
       askingReference: await askingReference(itemId),
+      soldReference: await soldReference(itemId),
     };
   }
 
@@ -153,7 +164,7 @@ export function createObservationService({ db, items, today, cache }) {
     },
     // Cached per day, because the valuation windows move with the date.
     valuation: (userId, itemId) =>
-      cache.wrap(userId, `valuation:${itemId}:${today()}`, () => valuation(userId, itemId)),
+      cache.wrap(userId, `valuation-v2:${itemId}:${today()}`, () => valuation(userId, itemId)),
     priceStats: (userId, itemId, filters) =>
       cache.wrap(userId, `price-stats:${itemId}:${today()}:${JSON.stringify(filters)}`, () =>
         priceStats(userId, itemId, filters),
