@@ -182,7 +182,7 @@ export default function ItemDetail() {
         </div>
       </div>
 
-      <MarketSection key={id} itemId={id} onChange={reload} />
+      <MarketSection key={id} item={item} onChange={reload} />
 
       <ConfirmDialog
         open={confirming}

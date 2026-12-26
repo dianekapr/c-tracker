@@ -10,12 +10,14 @@ import { CONDITION_LABELS, LISTING_STATUS_LABELS, formatDate } from '@/lib/forma
 import { BUTTON, PANEL } from '@/lib/styles';
 import { apiPost } from '@/services/api';
 import AskingPricePanel from './AskingPricePanel';
+import MarketSearch from './MarketSearch';
 import ObservationForm from './ObservationForm';
 import PriceHistory from './PriceHistory';
 
 const PAGE = 8;
 
-export default function MarketSection({ itemId, onChange }) {
+export default function MarketSection({ item, onChange }) {
+  const itemId = item.id;
   const toast = useToast();
   const list = useApi(`/items/${itemId}/observations`);
   const valuation = useApi(`/items/${itemId}/valuation`);
@@ -62,6 +64,7 @@ export default function MarketSection({ itemId, onChange }) {
     <div className="mt-8 space-y-6">
       <AskingPricePanel reference={valuation.data?.askingReference} />
       <PriceHistory itemId={itemId} version={version} />
+      <MarketSearch item={item} />
 
       <section className={PANEL} aria-labelledby="prices-heading">
         <div className="flex flex-wrap items-center justify-between gap-3">
