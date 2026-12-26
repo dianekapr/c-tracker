@@ -22,6 +22,8 @@ function present(row) {
     member: row.memberId ? { id: row.memberId, name: row.memberName } : null,
     era: row.eraId ? { id: row.eraId, name: row.eraName } : null,
     coverImageId: row.coverImageId,
+    frontImageId: row.frontImageId,
+    backImageId: row.backImageId,
     costIdr: row.costIdr,
     acquiredOn: row.acquiredOn,
     valuation: {

@@ -67,7 +67,7 @@ export default function FlipCard({ name, front, back, turns, onTurn }) {
   return (
     <button
       type="button"
-      aria-label={`Turn the card over. Showing the ${showingBack ? 'back' : 'front'}.`}
+      aria-label={`Turn ${name} over. Showing the ${showingBack ? 'back' : 'front'}.`}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={() => release(true)}

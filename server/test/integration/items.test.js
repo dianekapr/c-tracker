@@ -174,6 +174,8 @@ describe('images', () => {
     expect(detail.images.map((i) => i.role).sort()).toEqual(['BACK', 'FRONT']);
     expect(folders(item.id)).toHaveLength(2);
     expect(detail.coverImageId).toBe(detail.images.find((i) => i.role === 'FRONT').id);
+    expect(detail.frontImageId).toBe(detail.coverImageId);
+    expect(detail.backImageId).toBe(detail.images.find((i) => i.role === 'BACK')?.id ?? null);
   });
 
   it('serves a file to its owner only', async () => {

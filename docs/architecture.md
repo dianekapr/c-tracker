@@ -220,7 +220,7 @@ Fonts: Bagel Fat One (titles, big figures; one weight), Nunito (everything else)
 | `Select` | The only dropdown: ARIA select-only combobox, keyboard and type-ahead, with a hidden native control for `required` |
 | `CategoryTag` | Paper tag with the category colour and name |
 | `Icons` | One family of hand-written line icons |
-| `FlipCard` | Photocards turn over by tap, sideways drag or keyboard; a plain reverse stands in for a missing side |
+| `FlipCard` | Photocards turn over by tap, sideways drag or keyboard, on the item page and in the collection grid (where the caption opens the item); a plain reverse stands in for a missing side |
 | `Money` | IDR first; original amount and rate below in small muted-ink, e.g. "KRW 15,000 at 11.50" |
 | `MoneyInput` | Amount and currency; for non-IDR, a rate or rupiah-paid switch with a live preview |
 | `ValuationStamp` | `GOOD`, `LOW`, `STALE`, or a "Not enough sales" stamp. Never shows 0 for unknown |

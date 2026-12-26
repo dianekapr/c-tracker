@@ -30,6 +30,8 @@ const columns = Prisma.sql`
   i."createdAt", c.id AS "categoryId", c.slug AS "categorySlug", c.name AS "categoryName",
   g.id AS "groupId", g.name AS "groupName", m.id AS "memberId", m.name AS "memberName",
   e.id AS "eraId", e.name AS "eraName", cover.id AS "coverImageId",
+  (SELECT img.id FROM "CollectionItemImage" img WHERE img."itemId" = i.id AND img.role = 'FRONT' LIMIT 1) AS "frontImageId",
+  (SELECT img.id FROM "CollectionItemImage" img WHERE img."itemId" = i.id AND img.role = 'BACK' LIMIT 1) AS "backImageId",
   spent.cost::numeric(18,2)::text AS "costIdr", spent.acquired::text AS "acquiredOn",
   v.value_idr::text AS "valueIdr", v.confidence, v.sample_size AS "sampleSize",
   v.newest_sale::text AS "newestSaleOn"`;
