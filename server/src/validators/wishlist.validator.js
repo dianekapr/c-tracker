@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CONDITIONS } from './item.validator.js';
+import { ACTIVITIES, CONDITIONS } from './item.validator.js';
 import { convert, moneyShape } from './money.validator.js';
 import { createPurchaseSchema } from './purchase.validator.js';
 
@@ -21,6 +21,7 @@ const fields = {
   groupId: z.uuid(),
   memberId: z.preprocess(blankToNull, z.uuid().nullable()).optional(),
   target: target.optional(),
+  activity: z.enum(ACTIVITIES),
   preferredSeller: optionalText(160),
   notes: optionalText(4000),
   // ACQUIRED is only reached by moving the entry into the collection.
@@ -31,6 +32,7 @@ const STATUSES = ['WANTED', 'SEARCHING', 'ORDERED', 'ACQUIRED', 'DROPPED'];
 export const createWishlistSchema = z.object({
   ...fields,
   status: fields.status.default('WANTED'),
+  activity: fields.activity.default('GROUP'),
 });
 export const updateWishlistSchema = z.object(fields).partial();
 

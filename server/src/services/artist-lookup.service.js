@@ -49,6 +49,19 @@ export function membersOf(artist) {
   );
 }
 
+// Studio releases, newest first. Compilations, live albums and remixes are left out.
+export function releasesOf(body) {
+  return (body['release-groups'] ?? [])
+    .filter((release) => !release['secondary-types']?.length)
+    .map((release) => ({
+      id: release.id,
+      title: release.title,
+      type: release['primary-type'] ?? null,
+      date: release['first-release-date'] || null,
+    }))
+    .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+}
+
 export function createArtistLookup({
   redis,
   logger,
@@ -121,5 +134,9 @@ export function createArtistLookup({
         const artist = await inTurn(`artist/${id}?fmt=json&inc=artist-rels`);
         return { ...describe(artist), members: membersOf(artist) };
       }),
+    releases: (id) =>
+      cached(`releases:${id}`, async () =>
+        releasesOf(await inTurn(`release-group?fmt=json&limit=100&type=album|ep|single&artist=${id}`)),
+      ),
   };
 }

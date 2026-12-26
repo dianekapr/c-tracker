@@ -38,7 +38,7 @@ try {
 
       const items = [
         { name: 'DEMO photocard (member)', category: 'photocard', memberId: group.members[0].id },
-        { name: 'DEMO photocard (unit)', category: 'photocard', unitName: 'DEMO Unit' },
+        { name: 'DEMO photocard (unit)', category: 'photocard', unitName: 'DEMO Unit', activity: 'UNIT' },
         { name: 'DEMO album', category: 'album' },
       ];
       for (const [index, { category, ...item }] of items.entries()) {

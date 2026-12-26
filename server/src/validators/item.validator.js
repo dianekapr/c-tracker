@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+export const ACTIVITIES = ['GROUP', 'UNIT', 'SOLO'];
 export const CONDITIONS = ['MINT', 'NEAR_MINT', 'GOOD', 'FAIR', 'POOR', 'UNSPECIFIED'];
 
 // Empty form fields arrive as "" and mean "no value".
@@ -18,6 +19,7 @@ const fields = {
   version: optionalText(80),
   itemType: optionalText(80),
   condition: z.enum(CONDITIONS),
+  activity: z.enum(ACTIVITIES),
   notes: optionalText(4000),
   isFavorite: z.boolean(),
   attributes: z.record(z.string(), z.union([z.string().max(500), z.number(), z.null()])),
@@ -26,6 +28,7 @@ const fields = {
 export const createItemSchema = z.object({
   ...fields,
   condition: fields.condition.default('UNSPECIFIED'),
+  activity: fields.activity.default('GROUP'),
   isFavorite: fields.isFavorite.default(false),
   attributes: fields.attributes.default({}),
 });
@@ -43,6 +46,7 @@ export const listItemsSchema = z.object({
   member: optional(z.uuid()),
   era: optional(z.uuid()),
   condition: optional(z.enum(CONDITIONS)),
+  activity: optional(z.enum(ACTIVITIES)),
   acquiredFrom: optional(date),
   acquiredTo: optional(date),
   priceMin: optional(money),

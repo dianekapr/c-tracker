@@ -1,6 +1,6 @@
 import pino from 'pino';
 import { describe, expect, it, vi } from 'vitest';
-import { createArtistLookup, latinName, membersOf } from '../src/services/artist-lookup.service.js';
+import { createArtistLookup, latinName, membersOf, releasesOf } from '../src/services/artist-lookup.service.js';
 
 const ok = (body) => ({ ok: true, status: 200, json: async () => body });
 const busy = { ok: false, status: 503 };
@@ -95,5 +95,18 @@ describe('lookup requests', () => {
     await lookup.search('Abc');
     await lookup.search('abc');
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('releases', () => {
+  it('lists studio releases newest first', () => {
+    const releases = releasesOf({
+      'release-groups': [
+        { id: '1', title: 'Old', 'primary-type': 'Album', 'first-release-date': '2019-01-01' },
+        { id: '2', title: 'Best of', 'primary-type': 'Album', 'secondary-types': ['Compilation'] },
+        { id: '3', title: 'New', 'primary-type': 'EP', 'first-release-date': '2024-05' },
+      ],
+    });
+    expect(releases.map((r) => r.title)).toEqual(['New', 'Old']);
   });
 });

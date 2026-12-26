@@ -11,13 +11,15 @@ import { CONDITION_LABELS, catalogLabel } from '@/lib/format';
 import { BUTTON, INPUT, PANEL } from '@/lib/styles';
 import { apiDelete, apiPatch, apiPost, apiUpload, imageUrl } from '@/services/api';
 import ImageFields, { slotsFor } from './ImageFields';
+import ActivityPicker from './ActivityPicker';
 import GroupFinder from './GroupFinder';
+import ReleaseFinder from './ReleaseFinder';
 import TaxonomyPicker from './TaxonomyPicker';
 import { useTaxonomy } from './useTaxonomy';
 
 const BLANK = {
   name: '', categoryId: '', groupId: '', memberId: '', eraId: '', unitName: '', releaseName: '',
-  version: '', itemType: '', condition: 'UNSPECIFIED', notes: '', isFavorite: false, attributes: {},
+  version: '', itemType: '', activity: 'GROUP', condition: 'UNSPECIFIED', notes: '', isFavorite: false, attributes: {},
 };
 
 function initialValues(item) {
@@ -44,7 +46,7 @@ function Section({ number, title, children }) {
         </span>
         {title}
       </legend>
-      <div className="clear-both grid gap-4 sm:grid-cols-2">{children}</div>
+      <div className="clear-both grid grid-cols-1 gap-4 sm:grid-cols-2">{children}</div>
     </fieldset>
   );
 }
@@ -53,7 +55,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
   const router = useRouter();
   const toast = useToast();
   const [values, setValues] = useState(() => initialValues(item));
-  const { groups, group, addGroup, createMember, createEra } = useTaxonomy(initialGroups, values, setValues);
+  const { groups, group, addGroup, addEra, link, createMember } = useTaxonomy(initialGroups, values, setValues);
   const [added, setAdded] = useState([]); // { role, file, url }
   const [removed, setRemoved] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -75,6 +77,24 @@ export default function ItemForm({ item, categories, initialGroups }) {
   );
 
   const category = categories.find((c) => c.id === values.categoryId);
+  const member = group?.members.find((m) => m.id === values.memberId);
+  const solo = values.activity === 'SOLO' && !group?.isSoloist;
+  // A member's solo releases are listed apart from the group's.
+  const eraOwner = (v) => (v.activity === 'SOLO' && !group?.isSoloist ? v.memberId || null : null);
+  const eras = group?.eras.filter((e) => e.memberId === eraOwner(values) || e.id === values.eraId) ?? [];
+  const artist = solo
+    ? member && { kind: 'member', record: member }
+    : values.activity === 'UNIT'
+      ? { kind: 'unit', record: { name: values.unitName } }
+      : group && { kind: 'group', record: group };
+
+  // Changing the member or activity drops an era that belongs to someone else.
+  const setWho = (changes) =>
+    setValues((current) => {
+      const next = { ...current, ...changes };
+      const era = group?.eras.find((e) => e.id === next.eraId);
+      return era && era.memberId !== eraOwner(next) ? { ...next, eraId: '' } : next;
+    });
   const existing = item?.images ?? [];
 
   function addImages(role, files) {
@@ -111,9 +131,8 @@ export default function ItemForm({ item, categories, initialGroups }) {
     event.preventDefault();
     setBusy(true);
     setError('');
-    const result = item
-      ? await apiPatch(`/items/${item.id}`, values)
-      : await apiPost('/items', values);
+    const body = { ...values, unitName: values.activity === 'UNIT' ? values.unitName : '' };
+    const result = item ? await apiPatch(`/items/${item.id}`, body) : await apiPost('/items', body);
     if (!result.ok) {
       setError(result.message);
       setBusy(false);
@@ -139,7 +158,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
   const back = item ? `/items/${item.id}` : '/collection';
 
   return (
-    <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[1fr_14rem]">
+    <form onSubmit={submit} className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_14rem]">
       <div className="min-w-0 space-y-6">
         <PageHeader
           label="Catalogue card"
@@ -162,30 +181,54 @@ export default function ItemForm({ item, categories, initialGroups }) {
             value={values.groupId}
             options={groups}
             emptyLabel="Choose a group"
-            onChange={(groupId) => setValues((v) => ({ ...v, groupId, memberId: '', eraId: '' }))}
+            onChange={(groupId) =>
+              setValues((v) => ({
+                ...v,
+                groupId,
+                memberId: '',
+                eraId: '',
+                activity: groups.find((g) => g.id === groupId)?.isSoloist ? 'SOLO' : 'GROUP',
+              }))
+            }
             renderAdder={(close) => <GroupFinder onSave={addGroup} onDone={close} />}
           />
           <TaxonomyPicker
             label="Member"
             disabled={!group}
+            required={solo && Boolean(group?.members.length)}
             value={values.memberId}
             options={group?.members ?? []}
             emptyLabel="No single member (group or unit)"
-            onChange={(memberId) => set('memberId', memberId)}
+            onChange={(memberId) => setWho({ memberId })}
             onCreate={createMember}
           />
-          {!values.memberId && input('unitName', 'Unit name (optional)', { maxLength: 80 })}
+          <ActivityPicker className="sm:col-span-2" value={values.activity} onChange={(activity) => setWho({ activity })} />
+          {values.activity === 'UNIT' && input('unitName', 'Unit name', { maxLength: 80 })}
         </Section>
 
         <Section number="02" title="Release">
           <TaxonomyPicker
             label="Era"
+            addLabel="Find album"
             disabled={!group}
             value={values.eraId}
-            options={group?.eras ?? []}
+            options={eras}
             emptyLabel="No era"
             onChange={(eraId) => set('eraId', eraId)}
-            onCreate={createEra}
+            renderAdder={(close) =>
+              artist ? (
+                <ReleaseFinder
+                  // Starts over when the person it is about changes.
+                  key={`${artist.kind}:${artist.record.id ?? ''}`}
+                  artist={artist.record}
+                  onLink={artist.kind === 'unit' ? undefined : (mbid) => link(artist.kind, artist.record, mbid)}
+                  onPick={(title) => addEra(title, solo ? member : null)}
+                  onDone={close}
+                />
+              ) : (
+                <p className="mt-2 text-sm">Choose the member first.</p>
+              )
+            }
           />
           {input('releaseName', 'Album or release', { maxLength: 160 })}
           {input('version', 'Version', { maxLength: 80 })}

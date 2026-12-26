@@ -22,6 +22,7 @@ export const CONDITION_LABELS = {
   POOR: 'Poor',
   UNSPECIFIED: 'Not graded',
 };
+export const ACTIVITY_LABELS = { GROUP: 'Group', UNIT: 'Unit', SOLO: 'Solo' };
 export const CONFIDENCE_LABELS = { GOOD: 'Good confidence', LOW: 'Low confidence', STALE: 'Stale' };
 
 const plain = new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 });

@@ -13,6 +13,10 @@ export function lookupRoutes({ lookup, authenticate }) {
   router.get('/lookup/artists/:id', authenticate, validate(idSchema, 'params'), async (req, res) => {
     res.json({ data: await lookup.artist(req.valid.params.id) });
   });
+  router.get('/lookup/artists/:id/releases', authenticate, validate(idSchema, 'params'), async (req, res) => {
+    const data = await lookup.releases(req.valid.params.id);
+    res.json({ data, meta: { total: data.length } });
+  });
 
   return router;
 }

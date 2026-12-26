@@ -48,6 +48,12 @@ enum ItemCondition {
   UNSPECIFIED
 }
 
+enum ActivityType {
+  GROUP
+  UNIT
+  SOLO
+}
+
 enum WishlistStatus {
   WANTED
   SEARCHING
@@ -94,6 +100,8 @@ model Group {
   id        String           @id @default(uuid()) @db.Uuid
   userId    String           @db.Uuid
   name      String
+  mbid      String?          @db.Uuid // MusicBrainz artist
+  isSoloist Boolean          @default(false)
   createdAt DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt DateTime         @updatedAt @db.Timestamptz(3)
   user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -109,9 +117,11 @@ model Member {
   id       String           @id @default(uuid()) @db.Uuid
   groupId  String           @db.Uuid
   name     String
+  mbid     String?          @db.Uuid
   group    Group            @relation(fields: [groupId], references: [id], onDelete: Cascade)
   items    CollectionItem[]
   wishlist WishlistItem[]
+  eras     Era[]
 
   @@unique([groupId, name])
   @@unique([id, groupId])
@@ -120,9 +130,11 @@ model Member {
 model Era {
   id      String           @id @default(uuid()) @db.Uuid
   groupId String           @db.Uuid
-  name    String
-  group   Group            @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  items   CollectionItem[]
+  name     String
+  memberId String?          @db.Uuid // set for a member's solo release
+  group    Group            @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  member   Member?          @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  items    CollectionItem[]
 
   @@unique([groupId, name])
   @@unique([id, groupId])
@@ -136,6 +148,7 @@ model CollectionItem {
   groupId      String        @db.Uuid
   memberId     String?       @db.Uuid // null for group and unit items
   unitName     String?
+  activity     ActivityType  @default(GROUP)
   eraId        String?       @db.Uuid
   name         String
   releaseName  String?
@@ -243,6 +256,7 @@ model WishlistItem {
   categoryId      String          @db.Uuid
   groupId         String          @db.Uuid
   memberId        String?         @db.Uuid
+  activity        ActivityType    @default(GROUP)
   name            String
   targetAmount    Decimal?        @db.Decimal(18, 2)
   targetCurrency  String?         @db.Char(3)

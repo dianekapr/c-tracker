@@ -106,6 +106,10 @@ The value is the median `priceIdr` of the chosen sales:
 - Voided observations stay listed and count nowhere. They cannot be edited or restored.
 - Chart colours `#3b6ea5` (sales) and `#c4664f` (listings) are stronger steps of navy and coral, checked for colour blindness; dots are also filled or hollow.
 
+### Activity and releases
+
+`activity` (`GROUP`, `UNIT`, `SOLO`) is on items and wishes. Solo work needs a member unless the artist is a soloist or has no members on file. `Era.memberId` marks a member's solo release, so it is listed only for that member; a trigger keeps it inside the group. `mbid` on groups and members records which MusicBrainz artist they are.
+
 ## 5. API
 
 Base path `/api/v1`. Route, validator, controller, service. Responses are `{ data, meta }` or `{ error: { code, message, details } }`.
@@ -122,7 +126,7 @@ Base path `/api/v1`. Route, validator, controller, service. Responses are `{ dat
 | wishlist | CRUD, `POST /wishlist/:id/acquire` (one transaction) |
 | wishlist images | `POST /wishlist/:id/images`, `DELETE /wishlist-images/:id`, `GET /wishlist-images/:id/file` |
 | taxonomy | categories, groups, members, eras |
-| lookup | `GET /lookup/artists?q=` (optional `region=kr|cn|th|jp`, matched on the artist's country) and `/lookup/artists/:id`: group and member suggestions from MusicBrainz, one request a second, cached for a day. Nothing is saved until the user confirms |
+| lookup | `GET /lookup/artists?q=` (optional `region=kr|cn|th|jp`, matched on the artist's country) and `/lookup/artists/:id`: group and member suggestions from MusicBrainz, one request a second, cached for a day. `/lookup/artists/:id/releases` lists studio releases. Nothing is saved until the user confirms |
 | dashboard, reports | read-only, cached |
 | health | `/health/live`, `/health/ready` |
 

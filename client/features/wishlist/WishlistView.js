@@ -6,6 +6,7 @@ import PageHeader from '@/components/ui/PageHeader';
 import { HeartIcon, PlusIcon } from '@/components/ui/Icons';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import ActivityTag from '@/components/ui/ActivityTag';
 import EmptyState from '@/components/ui/EmptyState';
 import { useApi } from '@/hooks/useApi';
 import { WISH_STATUS_LABELS, formatIdr } from '@/lib/format';
@@ -39,6 +40,7 @@ function Slip({ wish }) {
         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${WISH_STATUS_TAGS[wish.status]}`}>
           {WISH_STATUS_LABELS[wish.status]}
         </span>
+        <ActivityTag activity={wish.activity} className="ml-1" />
         <h3 className="mt-2 line-clamp-2 break-words font-display font-semibold leading-snug text-navy">{wish.name}</h3>
         <p className="truncate text-xs text-muted-ink">
           {wish.group.name} · {wish.member?.name ?? wish.category.name}

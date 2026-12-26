@@ -1,4 +1,5 @@
 import { AppError } from '../utils/app-error.js';
+import { activityProblem } from './activity.js';
 
 const MAX_IMAGES = 4;
 const notFound = () => new AppError(404, 'NOT_FOUND', 'Wishlist entry not found');
@@ -18,6 +19,7 @@ function present(row) {
     id: row.id,
     name: row.name,
     status: row.status,
+    activity: row.activity,
     preferredSeller: row.preferredSeller,
     notes: row.notes,
     createdAt: row.createdAt,
@@ -63,12 +65,14 @@ export function createWishlistService({ db, files, items, purchases }) {
     if (!category) throw invalid('categoryId', 'Choose a category');
     const group = await db.group.findFirst({
       where: { id: data.groupId, userId },
-      select: { members: { select: { id: true } } },
+      select: { members: { select: { id: true } }, isSoloist: true, _count: { select: { members: true } } },
     });
     if (!group) throw invalid('groupId', 'Choose a group');
     if (data.memberId && !group.members.some((member) => member.id === data.memberId)) {
       throw invalid('memberId', 'That member is not in this group');
     }
+    const problem = activityProblem(data, group);
+    if (problem) throw invalid(...problem);
   }
 
   async function findImage(userId, id) {
@@ -146,6 +150,7 @@ export function createWishlistService({ db, files, items, purchases }) {
         categoryId: wish.categoryId,
         groupId: wish.groupId,
         memberId: wish.memberId,
+        activity: wish.activity,
         attributes: {},
       });
 

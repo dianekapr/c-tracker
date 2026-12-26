@@ -1,4 +1,10 @@
 import { z } from 'zod';
 
-export const nameSchema = z.object({ name: z.string().trim().min(1).max(80) });
+const name = z.string().trim().min(1).max(80);
+const mbid = z.uuid().nullable().optional();
+
+export const groupSchema = z.object({ name, mbid, isSoloist: z.boolean().optional() });
+export const memberSchema = z.object({ name, mbid });
+// memberId marks a release from that member's solo work.
+export const eraSchema = z.object({ name, memberId: z.uuid().nullable().optional() });
 export const idSchema = z.object({ id: z.uuid() });

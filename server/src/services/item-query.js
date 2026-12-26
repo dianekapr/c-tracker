@@ -26,7 +26,7 @@ export const itemSource = (userId, today) => Prisma.sql`
   ) cover ON true`;
 
 const columns = Prisma.sql`
-  i.id, i."catalogNo", i.name, i."unitName", i.condition::text AS condition, i."isFavorite",
+  i.id, i."catalogNo", i.name, i."unitName", i.condition::text AS condition, i.activity::text AS activity, i."isFavorite",
   i."createdAt", c.id AS "categoryId", c.slug AS "categorySlug", c.name AS "categoryName",
   g.id AS "groupId", g.name AS "groupName", m.id AS "memberId", m.name AS "memberName",
   e.id AS "eraId", e.name AS "eraName", cover.id AS "coverImageId",
@@ -58,6 +58,7 @@ function conditions(userId, filters) {
   add(filters.member, (id) => Prisma.sql`i."memberId" = ${id}::uuid`);
   add(filters.era, (id) => Prisma.sql`i."eraId" = ${id}::uuid`);
   add(filters.condition, (value) => Prisma.sql`i.condition::text = ${value}`);
+  add(filters.activity, (value) => Prisma.sql`i.activity::text = ${value}`);
   add(filters.favorite, (value) => Prisma.sql`i."isFavorite" = ${value === 'true'}`);
   add(filters.acquiredFrom, (day) => Prisma.sql`spent.acquired >= ${day}::date`);
   add(filters.acquiredTo, (day) => Prisma.sql`spent.acquired <= ${day}::date`);

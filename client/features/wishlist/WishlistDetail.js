@@ -13,7 +13,7 @@ import Money from '@/components/ui/Money';
 import { useToast } from '@/components/ui/Toast';
 import { Picker, Tile } from '@/features/item/ImageFields';
 import { useApi } from '@/hooks/useApi';
-import { WISH_STATUS_LABELS } from '@/lib/format';
+import { ACTIVITY_LABELS, WISH_STATUS_LABELS } from '@/lib/format';
 import { BUTTON, PANEL } from '@/lib/styles';
 import { apiDelete, apiUpload } from '@/services/api';
 import { wishImageUrl } from './WishlistView';
@@ -76,6 +76,7 @@ export default function WishlistDetail() {
 
   const rows = [
     ['Category', wish.category.name],
+    ['Activity', ACTIVITY_LABELS[wish.activity]],
     ['Preferred seller', wish.preferredSeller],
     ['Notes', wish.notes && <span className="whitespace-pre-wrap">{wish.notes}</span>],
   ];

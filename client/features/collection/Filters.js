@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CloseIcon, SearchIcon, SlidersIcon } from '@/components/ui/Icons';
 import Select from '@/components/ui/Select';
-import { CONDITION_LABELS } from '@/lib/format';
+import { ACTIVITY_LABELS, CONDITION_LABELS } from '@/lib/format';
 import { INPUT } from '@/lib/styles';
 
 const SORTS = [
@@ -54,6 +54,7 @@ export default function Filters({ params, groups, onChange }) {
   const chips = [
     get('q') && ['q', `“${get('q')}”`, { q: '' }],
     group && ['group', group.name, { group: '', member: '', era: '' }],
+    get('activity') && ['activity', `${ACTIVITY_LABELS[get('activity')]} activity`, { activity: '' }],
     get('member') && ['member', name(group?.members, get('member')), { member: '' }],
     get('era') && ['era', name(group?.eras, get('era')), { era: '' }],
     get('condition') && ['condition', CONDITION_LABELS[get('condition')], { condition: '' }],
@@ -98,13 +99,20 @@ export default function Filters({ params, groups, onChange }) {
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1fr_auto]">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1fr_1fr_auto]">
         <Select
           label="Group"
           hideLabel
           value={get('group')}
           onChange={(value) => onChange({ group: value, member: '', era: '' })}
           options={names('All groups', groups)}
+        />
+        <Select
+          label="Activity"
+          hideLabel
+          value={get('activity')}
+          onChange={(activity) => onChange({ activity })}
+          options={[['', 'All activities'], ...Object.entries(ACTIVITY_LABELS).map(([value, text]) => [value, `${text} activity`])]}
         />
         <Select
           label="Member"
@@ -127,7 +135,7 @@ export default function Filters({ params, groups, onChange }) {
           aria-expanded={open}
           aria-controls="more-filters"
           onClick={() => setOpen((v) => !v)}
-          className="flex min-h-11 items-center justify-center gap-2 rounded-input border-2 border-ocean px-4 text-sm font-semibold text-ocean-ink transition-colors hover:bg-sky aria-expanded:bg-ocean aria-expanded:text-white"
+          className="col-span-2 flex min-h-11 items-center justify-center lg:col-span-1 gap-2 rounded-input border-2 border-ocean px-4 text-sm font-semibold text-ocean-ink transition-colors hover:bg-sky aria-expanded:bg-ocean aria-expanded:text-white"
         >
           <SlidersIcon className="size-4" />
           More filters

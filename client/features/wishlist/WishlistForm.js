@@ -8,6 +8,7 @@ import { useState } from 'react';
 import EmptyState from '@/components/ui/EmptyState';
 import MoneyInput, { BLANK_MONEY, moneyFrom, moneyPayload } from '@/components/ui/MoneyInput';
 import { useToast } from '@/components/ui/Toast';
+import ActivityPicker from '@/features/item/ActivityPicker';
 import GroupFinder from '@/features/item/GroupFinder';
 import TaxonomyPicker from '@/features/item/TaxonomyPicker';
 import { useTaxonomy } from '@/features/item/useTaxonomy';
@@ -25,6 +26,7 @@ function Form({ wish, categories, initialGroups }) {
     groupId: wish?.group.id ?? '',
     memberId: wish?.member?.id ?? '',
     status: wish?.status ?? 'WANTED',
+    activity: wish?.activity ?? 'GROUP',
     preferredSeller: wish?.preferredSeller ?? '',
     notes: wish?.notes ?? '',
   }));
@@ -56,7 +58,7 @@ function Form({ wish, categories, initialGroups }) {
         title={wish ? 'Edit wish' : 'Add a wish'}
         note="Write it down so you know it when you see it."
       />
-      <div className={`${PANEL} grid gap-4 sm:grid-cols-2`}>
+      <div className={`${PANEL} grid grid-cols-1 gap-4 sm:grid-cols-2`}>
         <label className="block">
           <span className="mb-1 block text-sm font-semibold">Name</span>
           <input className={INPUT} required maxLength={160} value={values.name} onChange={(e) => set('name', e.target.value)} />
@@ -74,18 +76,27 @@ function Form({ wish, categories, initialGroups }) {
           value={values.groupId}
           options={groups}
           emptyLabel="Choose a group"
-          onChange={(groupId) => setValues((v) => ({ ...v, groupId, memberId: '' }))}
+          onChange={(groupId) =>
+            setValues((v) => ({
+              ...v,
+              groupId,
+              memberId: '',
+              activity: groups.find((g) => g.id === groupId)?.isSoloist ? 'SOLO' : 'GROUP',
+            }))
+          }
           renderAdder={(close) => <GroupFinder onSave={addGroup} onDone={close} />}
         />
         <TaxonomyPicker
           label="Member"
           disabled={!group}
+          required={values.activity === 'SOLO' && !group?.isSoloist && Boolean(group?.members.length)}
           value={values.memberId}
           options={group?.members ?? []}
           emptyLabel="No single member (group or unit)"
           onChange={(memberId) => set('memberId', memberId)}
           onCreate={createMember}
         />
+        <ActivityPicker className="sm:col-span-2" value={values.activity} onChange={(activity) => set('activity', activity)} />
         <MoneyInput label="Target price (optional)" allowPaid={false} value={target} onChange={setTarget} />
         <label className="block">
           <span className="mb-1 block text-sm font-semibold">Preferred seller</span>

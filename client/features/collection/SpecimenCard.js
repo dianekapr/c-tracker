@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import ActivityTag from '@/components/ui/ActivityTag';
 import CategoryTag from '@/components/ui/CategoryTag';
 import EmptySleeve from '@/components/ui/EmptySleeve';
 import { HeartIcon } from '@/components/ui/Icons';
@@ -57,7 +58,10 @@ export default function SpecimenCard({ item }) {
         category={item.category.slug}
       />
       {/* The tag is stuck across the bottom edge of the mat. */}
-      <CategoryTag category={item.category} className="relative -mt-2.5 ml-1 self-start shadow-card ring-2 ring-surface" />
+      <div className="relative -mt-2.5 ml-1 flex flex-wrap gap-1 self-start">
+        <CategoryTag category={item.category} className="shadow-card ring-2 ring-surface" />
+        <ActivityTag activity={item.activity} className="shadow-card ring-2 ring-surface" />
+      </div>
 
       <div className="flex flex-1 flex-col px-1 pt-2">
         <h3 className="line-clamp-2 break-words font-display text-base font-semibold leading-snug text-navy">

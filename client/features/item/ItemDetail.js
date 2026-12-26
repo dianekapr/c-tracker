@@ -2,6 +2,7 @@
 
 import SectionHeading from '@/components/ui/SectionHeading';
 import { BackIcon, HeartIcon } from '@/components/ui/Icons';
+import ActivityTag from '@/components/ui/ActivityTag';
 import CategoryTag from '@/components/ui/CategoryTag';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -14,7 +15,7 @@ import ValuationStamp from '@/components/ui/ValuationStamp';
 import MarketSection from '@/features/market/MarketSection';
 import PurchaseLedger from '@/features/purchase/PurchaseLedger';
 import { useApi } from '@/hooks/useApi';
-import { CONDITION_LABELS, catalogLabel, formatDate, formatIdr } from '@/lib/format';
+import { ACTIVITY_LABELS, CONDITION_LABELS, catalogLabel, formatDate, formatIdr } from '@/lib/format';
 import { BUTTON, PANEL } from '@/lib/styles';
 import { apiDelete, apiPatch } from '@/services/api';
 import ImageStage from './ImageStage';
@@ -103,6 +104,7 @@ export default function ItemDetail() {
                 {catalogLabel(item.catalogNo)}
               </span>
               <CategoryTag category={item.category} />
+              <ActivityTag activity={item.activity} />
             </div>
             <h1 className="mt-3 break-words font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-navy sm:text-5xl">
               {item.name}
@@ -159,6 +161,7 @@ export default function ItemDetail() {
             <span className="absolute right-4 top-4 size-3.5 rounded-full border border-line-strong/50 bg-sky" aria-hidden="true" />
             <SectionHeading id="label-heading" title="Specimen label" note="The particulars" className="!mb-2" />
             <dl>
+              <Row label="Activity">{ACTIVITY_LABELS[item.activity]}</Row>
               <Row label="Era">{item.era?.name}</Row>
               <Row label="Release">{item.releaseName}</Row>
               <Row label="Version">{item.version}</Row>

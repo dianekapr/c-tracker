@@ -3,7 +3,11 @@ import { AppError } from '../utils/app-error.js';
 
 const notFound = () => new AppError(404, 'NOT_FOUND', 'Resource not found');
 const byName = { orderBy: { name: 'asc' } };
-const child = { select: { id: true, name: true } };
+const groupFields = { id: true, name: true, mbid: true, isSoloist: true };
+const FIELDS = {
+  member: { id: true, name: true, mbid: true },
+  era: { id: true, name: true, memberId: true },
+};
 
 // Turn database constraint errors into answers the client can act on.
 async function guard(query) {
@@ -31,12 +35,26 @@ export function createTaxonomyService({ db }) {
   }
 
   function childOperations(model) {
+    const child = { select: FIELDS[model] };
+    // An album can only be a solo release of someone in the same group.
+    async function ownMember(groupId, memberId) {
+      if (!memberId) return;
+      const found = await db.member.findFirst({ where: { id: memberId, groupId }, select: { id: true } });
+      if (!found) throw new AppError(422, 'VALIDATION_FAILED', 'That member is not in this group');
+    }
+
     return {
       async create(userId, groupId, data) {
         await ownGroup(userId, groupId);
+        await ownMember(groupId, data.memberId);
         return guard(db[model].create({ data: { ...data, groupId }, ...child }));
       },
-      rename(userId, id, data) {
+      async rename(userId, id, data) {
+        if (data.memberId) {
+          const era = await db.era.findFirst({ where: { id, group: { userId } }, select: { groupId: true } });
+          if (!era) throw notFound();
+          await ownMember(era.groupId, data.memberId);
+        }
         return guard(db[model].update({ where: { id, group: { userId } }, data, ...child }));
       },
       async remove(userId, id) {
@@ -59,16 +77,15 @@ export function createTaxonomyService({ db }) {
         where: { userId },
         ...byName,
         select: {
-          id: true,
-          name: true,
-          members: { ...byName, ...child },
-          eras: { ...byName, ...child },
+          ...groupFields,
+          members: { ...byName, select: FIELDS.member },
+          eras: { ...byName, select: FIELDS.era },
         },
       }),
     createGroup: (userId, data) =>
-      guard(db.group.create({ data: { ...data, userId }, ...child })),
+      guard(db.group.create({ data: { ...data, userId }, select: groupFields })),
     renameGroup: (userId, id, data) =>
-      guard(db.group.update({ where: { id, userId }, data, ...child })),
+      guard(db.group.update({ where: { id, userId }, data, select: groupFields })),
     async removeGroup(userId, id) {
       await guard(db.group.delete({ where: { id, userId } }));
     },

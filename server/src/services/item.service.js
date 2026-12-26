@@ -1,5 +1,6 @@
 import { CATEGORY_FIELDS } from '@archive/shared/categories';
 import { AppError } from '../utils/app-error.js';
+import { activityProblem } from './activity.js';
 import { queryItems } from './item-query.js';
 
 const notFound = () => new AppError(404, 'NOT_FOUND', 'Item not found');
@@ -13,6 +14,7 @@ function present(row) {
     name: row.name,
     unitName: row.unitName,
     condition: row.condition,
+    activity: row.activity,
     isFavorite: row.isFavorite,
     createdAt: row.createdAt,
     category: { id: row.categoryId, slug: row.categorySlug, name: row.categoryName },
@@ -59,7 +61,9 @@ export function createItemService({ db, today }) {
       where: { id: data.groupId, userId },
       select: {
         members: { where: { id: data.memberId ?? undefined }, select: { id: true } },
-        eras: { where: { id: data.eraId ?? undefined }, select: { id: true } },
+        eras: { where: { id: data.eraId ?? undefined }, select: { id: true, memberId: true } },
+        isSoloist: true,
+        _count: { select: { members: true } },
       },
     });
     if (!group) throw invalid('groupId', 'Choose a group');
@@ -67,6 +71,12 @@ export function createItemService({ db, today }) {
       throw invalid('memberId', 'That member is not in this group');
     }
     if (data.eraId && !group.eras.length) throw invalid('eraId', 'That era is not in this group');
+    const solo = data.eraId ? group.eras[0].memberId : null;
+    if (solo && solo !== data.memberId) {
+      throw invalid('eraId', 'That release is another member’s solo');
+    }
+    const problem = activityProblem(data, group);
+    if (problem) throw invalid(...problem);
     return category;
   }
 
