@@ -11,7 +11,6 @@ import { BUTTON, PANEL } from '@/lib/styles';
 import { apiPost } from '@/services/api';
 import MarketSearch from './MarketSearch';
 import ObservationForm from './ObservationForm';
-import PriceComparison from './PriceComparison';
 import PriceHistory from './PriceHistory';
 
 const PAGE = 8;
@@ -20,7 +19,6 @@ export default function MarketSection({ item, onChange }) {
   const itemId = item.id;
   const toast = useToast();
   const list = useApi(`/items/${itemId}/observations`);
-  const valuation = useApi(`/items/${itemId}/valuation`);
   const [version, setVersion] = useState(0);
   const [editing, setEditing] = useState(null); // 'new' or an observation id
   const [voiding, setVoiding] = useState(null);
@@ -36,7 +34,6 @@ export default function MarketSection({ item, onChange }) {
     setEditing(null);
     setVersion((v) => v + 1);
     list.reload();
-    valuation.reload();
     onChange();
   }
 
@@ -62,11 +59,6 @@ export default function MarketSection({ item, onChange }) {
 
   return (
     <div className="mt-8 space-y-6">
-      <PriceComparison
-        costIdr={item.costIdr}
-        sold={valuation.data?.soldReference}
-        asking={valuation.data?.askingReference}
-      />
       <PriceHistory itemId={itemId} version={version} />
       <MarketSearch item={item} />
 

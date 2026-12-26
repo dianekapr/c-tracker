@@ -13,6 +13,7 @@ import EmptyState from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/Toast';
 import ValuationStamp from '@/components/ui/ValuationStamp';
 import MarketSection from '@/features/market/MarketSection';
+import PriceComparison from '@/features/market/PriceComparison';
 import PurchaseLedger from '@/features/purchase/PurchaseLedger';
 import { useApi } from '@/hooks/useApi';
 import { ACTIVITY_LABELS, CONDITION_LABELS, catalogLabel, formatDate, formatIdr } from '@/lib/format';
@@ -36,6 +37,7 @@ export default function ItemDetail() {
   const toast = useToast();
   const { data: item, error, status, reload } = useApi(`/items/${id}`);
   const categories = useApi('/categories');
+  const prices = useApi(`/items/${id}/valuation`);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -154,6 +156,11 @@ export default function ItemDetail() {
                   : 'Needs sales from the last 180 days.'}
               </p>
             </div>
+            <PriceComparison
+              costIdr={item.costIdr}
+              sold={prices.data?.soldReference}
+              asking={prices.data?.askingReference}
+            />
           </section>
 
           <PurchaseLedger itemId={id} onChange={reload} />
@@ -182,7 +189,14 @@ export default function ItemDetail() {
         </div>
       </div>
 
-      <MarketSection key={id} item={item} onChange={reload} />
+      <MarketSection
+        key={id}
+        item={item}
+        onChange={() => {
+          reload();
+          prices.reload();
+        }}
+      />
 
       <ConfirmDialog
         open={confirming}
