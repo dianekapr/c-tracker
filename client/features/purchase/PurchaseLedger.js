@@ -64,6 +64,7 @@ export default function PurchaseLedger({ itemId, onChange }) {
 
   const voided = data?.filter((p) => p.voidedAt).length ?? 0;
   const rows = data?.filter((p) => showVoided || !p.voidedAt) ?? [];
+  const recorded = data?.some((p) => !p.voidedAt);
 
   function saved() {
     setEditing(null);
@@ -85,7 +86,8 @@ export default function PurchaseLedger({ itemId, onChange }) {
     <section className={PANEL} aria-labelledby="ledger-heading">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionHeading id="ledger-heading" title="Purchase ledger" className="!mb-0" />
-        {editing !== 'new' && (
+        {/* Once something is recorded, editing it is the usual next step. */}
+        {data && !recorded && editing !== 'new' && (
           <button type="button" className={BUTTON.secondary} onClick={() => setEditing('new')}>
             Record a purchase
           </button>
@@ -144,8 +146,8 @@ export default function PurchaseLedger({ itemId, onChange }) {
                   </dl>
                   {purchase.notes && <p className="mt-2 whitespace-pre-wrap text-sm">{purchase.notes}</p>}
                   {!purchase.voidedAt && (
-                    <div className="mt-2 flex gap-4 text-xs font-semibold">
-                      <button type="button" className="text-navy underline" onClick={() => setEditing(purchase.id)}>
+                    <div className="mt-3 flex flex-wrap items-center gap-4 text-xs font-semibold">
+                      <button type="button" className={BUTTON.secondary} onClick={() => setEditing(purchase.id)}>
                         Edit
                       </button>
                       <button type="button" className="text-danger-ink underline" onClick={() => setVoiding(purchase)}>
@@ -160,6 +162,11 @@ export default function PurchaseLedger({ itemId, onChange }) {
         </ul>
       )}
 
+      {recorded && editing !== 'new' && (
+        <button type="button" className="mr-4 mt-2 text-xs font-semibold underline" onClick={() => setEditing('new')}>
+          Add another purchase
+        </button>
+      )}
       {voided > 0 && (
         <button type="button" className="mt-2 text-xs font-semibold underline" onClick={() => setShowVoided((v) => !v)}>
           {showVoided ? 'Hide' : 'Show'} {voided} voided
