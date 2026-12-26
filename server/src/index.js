@@ -1,9 +1,8 @@
 import { fileURLToPath } from 'node:url';
-import path from 'node:path';
 import { createDb } from '@archive/shared/db';
 import { createLogger } from '@archive/shared/logger';
 import { createRedis } from '@archive/shared/redis';
-import { createLocalStorage } from '@archive/shared/storage';
+import { createStorage } from '@archive/shared/storage';
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 
@@ -13,7 +12,7 @@ const db = createDb(env.DATABASE_URL);
 const redis = createRedis(env.REDIS_URL, logger);
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
-const storage = createLocalStorage(path.resolve(root, env.STORAGE_DIR));
+const storage = await createStorage(env, root);
 
 const app = createApp({
   logger,

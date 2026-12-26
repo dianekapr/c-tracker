@@ -2,8 +2,8 @@ import { createReadStream } from 'node:fs';
 import { access, mkdir, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-// Storage adapter: write, read, remove, list and move. An S3 version with the
-// same methods can replace this.
+// Storage adapter: write, read, remove, list and move. storage-s3.js has the same
+// methods; createStorage() picks one from the settings.
 export function createLocalStorage(root) {
   const base = path.resolve(root);
   const resolve = (key) => {
@@ -57,4 +57,21 @@ export function createLocalStorage(root) {
       await rename(resolve(from), target);
     },
   };
+}
+
+// STORAGE_DRIVER=local (default) or s3. Relative folders start at `root`.
+export async function createStorage(env, root) {
+  if (env.STORAGE_DRIVER !== 's3') {
+    return createLocalStorage(path.resolve(root, env.STORAGE_DIR));
+  }
+  // Loaded only when used; the SDK is large.
+  const { createS3Storage } = await import('./storage-s3.js');
+  return createS3Storage({
+    bucket: env.S3_BUCKET,
+    region: env.S3_REGION,
+    endpoint: env.S3_ENDPOINT,
+    accessKeyId: env.S3_ACCESS_KEY_ID,
+    secretAccessKey: env.S3_SECRET_ACCESS_KEY,
+    forcePathStyle: env.S3_FORCE_PATH_STYLE === 'true',
+  });
 }

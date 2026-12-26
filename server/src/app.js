@@ -2,11 +2,13 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
 import { pinoHttp } from 'pino-http';
 import { requireAuth } from './middleware/auth.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { invalidateOnWrite } from './middleware/invalidate.js';
 import { checkOrigin } from './middleware/origin.js';
+import { AppError } from './utils/app-error.js';
 import { analyticsRoutes } from './routes/analytics.routes.js';
 import { authRoutes } from './routes/auth.routes.js';
 import { healthRoutes } from './routes/health.routes.js';
@@ -27,6 +29,14 @@ import { createTaxonomyService } from './services/taxonomy.service.js';
 import { createWishlistService } from './services/wishlist.service.js';
 import { todayIn } from './utils/today.js';
 
+const stripNul = (key, value) =>
+  typeof value === 'string' ? value.replaceAll('\u0000', '') : value;
+
+function rejectNulInUrl(req, res, next) {
+  if (req.url.includes('%00')) return next(new AppError(400, 'BAD_REQUEST', 'Invalid request'));
+  next();
+}
+
 // Dependencies are passed in so tests can run without real services.
 export function createApp({
   logger,
@@ -38,6 +48,7 @@ export function createApp({
   timeZone = 'Asia/Jakarta',
   production = false,
   trustProxy = 0,
+  requestsPerMinute = 600,
 }) {
   const app = express();
   // Behind a proxy, rate limiting needs the visitor's address, not the proxy's.
@@ -47,7 +58,9 @@ export function createApp({
   app.use(helmet());
   app.use(cors({ origin: clientOrigin, credentials: true }));
   app.use(checkOrigin(clientOrigin));
-  app.use(express.json({ limit: '100kb' }));
+  // PostgreSQL cannot store NUL characters; refuse them before they reach a query.
+  app.use(rejectNulInUrl);
+  app.use(express.json({ limit: '100kb', reviver: stripNul }));
   app.use(cookieParser());
 
   const auth = createAuthService({ db });
@@ -57,6 +70,16 @@ export function createApp({
   const authenticate = [requireAuth({ auth, cookieName }), invalidateOnWrite(cache)];
 
   app.use('/api/v1/health', healthRoutes({ checks }));
+  // A ceiling per address, far above normal use. Sign-in has its own stricter one.
+  app.use(
+    rateLimit({
+      windowMs: 60_000,
+      limit: requestsPerMinute,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      message: { error: { code: 'RATE_LIMITED', message: 'Too many requests. Slow down.' } },
+    }),
+  );
   app.use(
     '/api/v1/auth',
     authRoutes({ auth, cookieName, secureCookies: production, authenticate }),

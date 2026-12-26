@@ -13,9 +13,11 @@
     "./images": "./src/images.js",
     "./categories": "./src/categories.js",
     "./queues": "./src/queues.js",
+    "./storage-s3": "./src/storage-s3.js",
     "./money": "./src/money.js"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1197.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "argon2": "0.45.3",

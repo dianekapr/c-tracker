@@ -24,6 +24,7 @@ Open http://localhost:3000 and sign in to reach your collection. There is no pub
 | `npm test` | API tests (no database needed) |
 | `npm run test:integration` | Database tests, in a separate `_test` database |
 | `npm run lint` | ESLint |
+| `npm run user:password` | Change a password and sign out everywhere |
 | `npm run jobs -- status` | Background job schedules and recent failures |
 | `npm run jobs -- run sweep-files --dry-run` | Show unused photo folders without moving them |
 | `npm run build` | Production build of the web app |
@@ -34,6 +35,10 @@ Uploaded photos are kept in `storage/`. It is not in Git, so back it up along wi
 
 ## Layout
 
-`client/` Next.js, `server/` Express, `worker/` background process, `shared/` code used by server and worker, `prisma/` schema and migrations, `infrastructure/` deployment files (Phase 8).
+`client/` Next.js, `server/` Express, `worker/` background process, `shared/` code used by server and worker, `prisma/` schema and migrations, `infrastructure/` deployment files.
+
+## Deployment
+
+See [docs/deployment.md](docs/deployment.md).
 
 Design and decisions, including the development log: [docs/architecture.md](docs/architecture.md).

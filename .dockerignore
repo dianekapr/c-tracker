@@ -1,0 +1,13 @@
+# Nothing private or machine-specific may enter an image.
+.git
+.env
+.env.*
+**/.env
+**/.env.*
+**/node_modules
+**/.next
+storage
+backups
+**/coverage
+**/*.log
+.DS_Store

@@ -1,23 +1,10 @@
 // Creates an account. There is no public sign-up.
 // Usage: npm run user:create
-import { createInterface } from 'node:readline';
 import { createDb } from '@archive/shared/db';
 import { createUser } from '@archive/shared/users';
+import { createPrompt } from './prompt.js';
 
-let muted = false;
-const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: process.stdin.isTTY });
-const write = rl._writeToOutput?.bind(rl);
-if (write) rl._writeToOutput = (text) => !muted && write(text);
-
-const lines = rl[Symbol.asyncIterator]();
-async function ask(question, { hidden = false } = {}) {
-  process.stdout.write(question);
-  muted = hidden;
-  const { value = '' } = await lines.next();
-  muted = false;
-  if (hidden) process.stdout.write('\n');
-  return value;
-}
+const { ask, close } = createPrompt();
 
 const db = createDb(process.env.DATABASE_URL);
 try {
@@ -32,6 +19,6 @@ try {
   console.error(error.code === 'P2002' ? 'That email already has an account' : error.message);
   process.exitCode = 1;
 } finally {
-  rl.close();
+  close();
   await db.$disconnect();
 }

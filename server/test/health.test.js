@@ -63,3 +63,24 @@ describe('environment', () => {
     expect(() => loadEnv({})).toThrow(/DATABASE_URL/);
   });
 });
+
+describe('request limits', () => {
+  const limited = () =>
+    createApp({
+      logger: pino({ level: 'silent' }),
+      clientOrigin: 'http://localhost:3000',
+      checks: { database: async () => {}, cache: async () => {} },
+      requestsPerMinute: 3,
+    });
+
+  it('caps requests per address but not health checks', async () => {
+    const app = limited();
+    for (let i = 0; i < 3; i++) await request(app).get('/api/v1/nope').expect(404);
+    await request(app).get('/api/v1/nope').expect(429);
+    await request(app).get('/api/v1/health/live').expect(200);
+  });
+
+  it('refuses a NUL character in the address', async () => {
+    await request(limited()).get('/api/v1/items?q=a%00b').expect(400);
+  });
+});

@@ -1,3 +1,4 @@
+import { setPassword } from '@archive/shared/users';
 import { createUser } from '@archive/shared/users';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
@@ -71,5 +72,26 @@ describe('sessions', () => {
     const { agent } = await signedIn(buildApp(), email);
     await db.session.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } });
     expect((await agent.get('/api/v1/auth/me')).status).toBe(401);
+  });
+});
+
+describe('setPassword', () => {
+  it('changes the password and ends every session', async () => {
+    await resetDb();
+    const app = buildApp();
+    const { agent } = await signedIn(app, 'reset@example.test');
+    const password = 'a-new-long-password';
+    expect(await setPassword(db, { email: ' Reset@Example.test ', password })).toEqual({
+      email: 'reset@example.test',
+      sessionsEnded: 1,
+    });
+    await agent.get('/api/v1/auth/me').expect(401);
+    const login = (value) =>
+      agent.post('/api/v1/auth/login').send({ email: 'reset@example.test', password: value });
+    await login(PASSWORD).expect(401);
+    await login(password).expect(200);
+    await expect(setPassword(db, { email: 'nobody@example.test', password })).rejects.toThrow(
+      'No account',
+    );
   });
 });

@@ -6,4 +6,6 @@ storage/
 .env
 .env.*
 !.env.example
+!.env.production.example
+backups/
 .DS_Store

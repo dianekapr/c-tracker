@@ -17,7 +17,8 @@ async function status() {
   try {
     await connection.ping();
     for (const job of await queue.getJobSchedulers()) {
-      console.log(`${job.key}: next run ${new Date(job.next).toLocaleString()}`);
+      const next = new Date(job.next).toLocaleString('en-GB', { timeZone: env.APP_TIMEZONE });
+      console.log(`${job.key}: next run ${next} (${env.APP_TIMEZONE})`);
     }
     console.log(await queue.getJobCounts('waiting', 'active', 'delayed', 'completed', 'failed'));
     for (const job of await queue.getFailed(0, 4)) {

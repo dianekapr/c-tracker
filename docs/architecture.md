@@ -1,6 +1,6 @@
 # Collection Archive: Architecture
 
-Status: Phase 7 (background jobs) is done. Phase 8 is next.
+Status: all planned phases (0 to 8) are done. Operations: [deployment](deployment.md), [security](security.md).
 
 Schema: [prisma/schema.prisma](../prisma/schema.prisma). Rules Prisma cannot express (triggers, checks, partial indexes, the valuation function) are in the [core migration](../prisma/migrations/20261224010000_core_schema/migration.sql).
 
@@ -231,3 +231,6 @@ Page compositions: editorial spread for the dashboard; folder-tab filters and a 
 - Debt: dashboard and report queries scan the whole collection, which suits a personal collection; value over time runs the valuation once per month shown.
 - **Phase 7:** BullMQ worker with two scheduled jobs, retries, logging and a command-line tool; storage adapter gained `list` and `move`. No schema change. 32 unit and 67 database tests passed. With the development worker running, both schedules were registered; a worker with Redis unreachable logged once and shut down.
 - Debt: no health check for the worker yet, and nothing alerts on a failed job (Phase 8).
+- **Phase 8:** production images and Compose stack with Caddy, health checks, S3 storage adapter, backup and restore scripts, password command, request limit, security review and deployment guide. 35 unit and 68 database tests passed; both storage adapters passed the same checks. The stack was run locally over HTTPS with a self-signed certificate: walkthrough, backup, restore and isolation checks.
+- Not verified: a real VPS, x86, a public certificate, cron, and the S3 adapter against a commercial provider.
+- Debt: API and worker images are about 940 MB, partly the Prisma command-line tool pulled in as a peer dependency.

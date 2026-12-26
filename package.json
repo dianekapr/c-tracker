@@ -23,6 +23,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:status": "prisma migrate status",
     "user:create": "node --env-file-if-exists=.env infrastructure/scripts/create-user.js",
+    "user:password": "node --env-file-if-exists=.env infrastructure/scripts/set-password.js",
     "db:seed": "node --env-file-if-exists=.env prisma/seed.js",
     "test:integration": "node --env-file-if-exists=.env infrastructure/scripts/test-integration.js",
     "jobs": "node --env-file-if-exists=.env worker/src/cli.js"
