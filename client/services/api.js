@@ -19,7 +19,7 @@ async function request(path, { method = 'GET', data, form, signal } = {}) {
   const body = await response.json().catch(() => null);
 
   // An expired session sends the visitor back to sign in.
-  if (response.status === 401 && window.location.pathname !== '/login') {
+  if (response.status === 401 && !['/login', '/register'].includes(window.location.pathname)) {
     // A full reload on purpose: it drops everything held from the old session.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign('/login');

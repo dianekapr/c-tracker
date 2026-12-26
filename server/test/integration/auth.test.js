@@ -56,6 +56,42 @@ describe('login', () => {
   });
 });
 
+describe('sign up', () => {
+  const register = (app, body) =>
+    request(app).post('/api/v1/auth/register').set('Origin', ORIGIN).send(body);
+
+  it('creates the account and signs in', async () => {
+    const app = buildApp();
+    const res = await register(app, { email: ' New@Example.test ', password: PASSWORD });
+    expect(res.status).toBe(201);
+    expect(res.body.data.email).toBe('new@example.test');
+    expect(res.text).not.toContain('passwordHash');
+    const me = await request(app).get('/api/v1/auth/me').set('Cookie', res.headers['set-cookie']);
+    expect(me.body.data.id).toBe(res.body.data.id);
+  });
+
+  it('refuses an email that is taken, without a session', async () => {
+    await createUser(db, { email, password: PASSWORD });
+    const res = await register(buildApp(), { email: 'A@example.test', password: PASSWORD });
+    expect(res.status).toBe(409);
+    expect(res.headers['set-cookie']).toBeUndefined();
+    expect(await db.session.count()).toBe(0);
+  });
+
+  it('rejects a short password', async () => {
+    const res = await register(buildApp(), { email, password: 'short' });
+    expect(res.status).toBe(422);
+    expect(await db.user.count()).toBe(0);
+  });
+
+  it('limits attempts from one address', async () => {
+    const app = buildApp();
+    let res;
+    for (let i = 0; i < 11; i += 1) res = await register(app, { email, password: 'short' });
+    expect(res.status).toBe(429);
+  });
+});
+
 describe('sessions', () => {
   it('ends on logout, also for a copied cookie', async () => {
     const app = buildApp();

@@ -17,7 +17,7 @@ npm run db:seed          # optional: demo account with invented data
 npm run dev              # web on 3000, API on 4000, worker
 ```
 
-Open http://localhost:3000 and sign in to reach your collection. There is no public sign-up.
+Open http://localhost:3000 and sign in to reach your collection. Anyone who can reach the app can also create their own account from the sign-in page; each account sees only its own collection.
 
 | Command | Does |
 |---|---|

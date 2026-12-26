@@ -36,7 +36,7 @@ infrastructure/scripts/prod.sh up -d --build --wait
 infrastructure/scripts/prod.sh run --rm --no-deps api node infrastructure/scripts/create-user.js
 ```
 
-Open `https://your-domain` and sign in. There is no public sign-up. Do not run the demo seed on a server; it refuses anyway.
+Open `https://your-domain` and sign in. Sign-up is open: anyone who knows the address can create an account and use your storage. Do not run the demo seed on a server; it refuses anyway.
 
 The database password is set when the database volume is first created. Changing it later in `.env.production` alone will not work.
 

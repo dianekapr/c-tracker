@@ -66,7 +66,7 @@ Base currency is IDR. Every amount stores:
 
 ### Authentication
 
-- Accounts are created with `npm run user:create`. There is no public sign-up.
+- Accounts are created with `npm run user:create`. Sign-up is also open at `/register` (owner decision, 2026-12-26): each account sees only its own data, and attempts are limited per address.
 - A session is a random token in an HttpOnly, SameSite=Lax cookie (`__Host-` and Secure in production), valid for 30 days. The database stores only its SHA-256 hash.
 - State-changing requests must carry our own `Origin`.
 - Ten failed sign-ins per 15 minutes per address. The counter is in memory, so it resets on restart.
