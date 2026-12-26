@@ -21,12 +21,12 @@ function Slip({ wish }) {
       href={`/wishlist/${wish.id}`}
       className="group relative flex gap-4 rounded-card bg-surface/70 p-4 transition hover:-translate-y-1 hover:bg-surface"
     >
-      <div className={`aspect-[2/3] w-20 shrink-0 self-start overflow-hidden rounded-xl p-1.5 ${WISH_STATUS_ACCENTS[wish.status].mat}`}>
+      <div className={`aspect-[2/3] w-28 shrink-0 self-start overflow-hidden rounded-2xl ${WISH_STATUS_ACCENTS[wish.status].mat}`}>
         {wish.images[0] ? (
           // eslint-disable-next-line @next/next/no-img-element -- private image
-          <img src={wishImageUrl(wish.images[0].id, 'thumb')} alt="" loading="lazy" className="size-full rounded-lg object-cover" />
+          <img src={wishImageUrl(wish.images[0].id, 'card')} alt="" loading="lazy" className="size-full object-cover" />
         ) : (
-          <div className="grid size-full place-items-center rounded-lg bg-surface/70 text-coral-ink">
+          <div className="grid size-full place-items-center text-coral-ink">
             <HeartIcon />
           </div>
         )}
