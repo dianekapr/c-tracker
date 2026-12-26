@@ -57,6 +57,17 @@ describe('lookup requests', () => {
     expect(found[0]).toMatchObject({ name: '(G)I-DLE', latinName: '(G)I-DLE' });
   });
 
+  it('limits a search to the chosen countries, cached apart from the rest', async () => {
+    const store = new Map();
+    const redis = { get: async (k) => store.get(k) ?? null, set: async (k, v) => store.set(k, v) };
+    const fetch = vi.fn(async () => ok({ artists: [] }));
+    const lookup = build(fetch, { redis });
+    await lookup.search('exo', 'cn');
+    await lookup.search('exo');
+    const asked = fetch.mock.calls.map(([url]) => new URL(url).searchParams.get('query'));
+    expect(asked).toEqual(['(exo) AND (country:CN OR country:TW OR country:HK)', 'exo']);
+  });
+
   it('tries again when the directory is busy', async () => {
     const fetch = vi.fn().mockResolvedValueOnce(busy).mockResolvedValue(ok({ artists: [] }));
     await expect(build(fetch).search('abc')).resolves.toEqual([]);

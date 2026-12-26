@@ -7,6 +7,15 @@ import { apiGet } from '@/services/api';
 
 const FAILED = 'The artist directory is not answering. You can still add the name yourself.';
 
+// Where the artist is from. The server knows which countries each one covers.
+const REGIONS = [
+  ['', 'All'],
+  ['kr', 'K-pop'],
+  ['cn', 'C-pop'],
+  ['th', 'T-pop'],
+  ['jp', 'J-pop'],
+];
+
 // Enter acts on this box instead of submitting the whole form.
 const onEnter = (act) => (event) => {
   if (event.key !== 'Enter') return;
@@ -15,24 +24,26 @@ const onEnter = (act) => (event) => {
 };
 
 // Suggestions for the typed name, a moment after typing stops.
-function useSuggestions(text) {
-  const [result, setResult] = useState({ text: '', data: [], error: '' });
+function useSuggestions(text, region) {
+  const [result, setResult] = useState({ key: '', data: [], error: '' });
+  const key = `${region}:${text}`;
 
   useEffect(() => {
     if (text.length < 2) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      apiGet(`/lookup/artists?q=${encodeURIComponent(text)}`, { signal: controller.signal })
-        .then(({ ok, body }) => setResult({ text, data: ok ? body.data : [], error: ok ? '' : FAILED }))
+      const params = new URLSearchParams({ q: text, ...(region && { region }) });
+      apiGet(`/lookup/artists?${params}`, { signal: controller.signal })
+        .then(({ ok, body }) => setResult({ key, data: ok ? body.data : [], error: ok ? '' : FAILED }))
         .catch(() => {}); // aborted
     }, 600);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [text]);
+  }, [text, region, key]);
 
-  const current = result.text === text;
+  const current = result.key === key;
   return { ...result, loading: text.length >= 2 && !current, current };
 }
 
@@ -103,12 +114,13 @@ function Review({ artist, busy, onSave, onBack }) {
 // "New group": type a name, pick a suggestion, or keep exactly what was typed.
 export default function GroupFinder({ onSave, onDone }) {
   const [text, setText] = useState('');
+  const [region, setRegion] = useState('');
   const [picked, setPicked] = useState(null); // the artist being reviewed
   const [opening, setOpening] = useState('');
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const query = text.trim();
-  const { data, error, loading, current } = useSuggestions(query);
+  const { data, error, loading, current } = useSuggestions(query, region);
 
   async function save(name, members = []) {
     setBusy(true);
@@ -132,6 +144,22 @@ export default function GroupFinder({ onSave, onDone }) {
         <Review artist={picked} busy={busy} onSave={save} onBack={() => setPicked(null)} />
       ) : (
         <>
+          <div className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label="Where the artist is from">
+            {REGIONS.map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={region === value}
+                onClick={() => {
+                  setRegion(value);
+                  setProblem('');
+                }}
+                className="rounded-full border-2 border-ocean/40 px-3 py-1 text-xs font-bold text-ocean-ink hover:bg-sky aria-pressed:border-sun aria-pressed:bg-sun aria-pressed:text-ink"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <div className="flex gap-2">
             <div className="relative flex-1">
               <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ocean-ink" />
@@ -155,7 +183,7 @@ export default function GroupFinder({ onSave, onDone }) {
           </div>
 
           <p role="status" className="mt-2 text-xs text-muted-ink">
-            {problem || (current && error) || (loading ? 'Searching…' : query.length >= 2 && current && !data.length ? 'Nothing found. Add it as typed.' : '')}
+            {problem || (current && error) || (loading ? 'Searching…' : query.length >= 2 && current && !data.length ? region ? 'Nothing found here. Try All, or add it as typed.' : 'Nothing found. Add it as typed.' : '')}
           </p>
           {current && data.length > 0 && (
             <ul className="max-h-60 overflow-y-auto">

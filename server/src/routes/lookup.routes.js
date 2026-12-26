@@ -7,7 +7,7 @@ export function lookupRoutes({ lookup, authenticate }) {
   const router = Router();
 
   router.get('/lookup/artists', authenticate, validate(searchSchema, 'query'), async (req, res) => {
-    const data = await lookup.search(req.valid.query.q);
+    const data = await lookup.search(req.valid.query.q, req.valid.query.region);
     res.json({ data, meta: { total: data.length } });
   });
   router.get('/lookup/artists/:id', authenticate, validate(idSchema, 'params'), async (req, res) => {

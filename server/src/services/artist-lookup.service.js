@@ -10,6 +10,10 @@ const MAX_WAITING = 8;
 // It often answers "busy, try again in a second", whoever is asking.
 const ATTEMPTS = 4;
 
+// MusicBrainz knows where an artist is from, not their genre, so "K-pop" means
+// from Korea. Artists with no country recorded only show without a filter.
+export const REGIONS = { kr: ['KR'], cn: ['CN', 'TW', 'HK'], th: ['TH'], jp: ['JP'] };
+
 const unavailable = () =>
   new AppError(502, 'LOOKUP_UNAVAILABLE', 'The artist directory is not answering');
 
@@ -101,12 +105,14 @@ export function createArtistLookup({
   }
 
   return {
-    search(text) {
+    search(text, region) {
       const term = text.toLowerCase();
       // Punctuation such as "(G)I-DLE" must not be read as search syntax.
       const escaped = term.replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, '\\$&');
-      return cached(`search:${term}`, async () => {
-        const body = await inTurn(`artist?fmt=json&limit=8&query=${encodeURIComponent(escaped)}`);
+      const countries = REGIONS[region]?.map((code) => `country:${code}`).join(' OR ');
+      const query = countries ? `(${escaped}) AND (${countries})` : escaped;
+      return cached(`search:${region ?? 'all'}:${term}`, async () => {
+        const body = await inTurn(`artist?fmt=json&limit=8&query=${encodeURIComponent(query)}`);
         return body.artists.map(describe);
       });
     },

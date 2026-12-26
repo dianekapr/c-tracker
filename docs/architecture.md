@@ -122,7 +122,7 @@ Base path `/api/v1`. Route, validator, controller, service. Responses are `{ dat
 | wishlist | CRUD, `POST /wishlist/:id/acquire` (one transaction) |
 | wishlist images | `POST /wishlist/:id/images`, `DELETE /wishlist-images/:id`, `GET /wishlist-images/:id/file` |
 | taxonomy | categories, groups, members, eras |
-| lookup | `GET /lookup/artists?q=` and `/lookup/artists/:id`: group and member suggestions from MusicBrainz, one request a second, cached for a day. Nothing is saved until the user confirms |
+| lookup | `GET /lookup/artists?q=` (optional `region=kr|cn|th|jp`, matched on the artist's country) and `/lookup/artists/:id`: group and member suggestions from MusicBrainz, one request a second, cached for a day. Nothing is saved until the user confirms |
 | dashboard, reports | read-only, cached |
 | health | `/health/live`, `/health/ready` |
 
