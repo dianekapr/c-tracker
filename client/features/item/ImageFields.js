@@ -47,7 +47,7 @@ export function Picker({ label, multiple, onPick }) {
 }
 
 // Nothing is uploaded or deleted until the form is saved.
-export default function ImageFields({ slug, existing, removed, added, onAdd, onDrop, onRemoveExisting }) {
+export default function ImageFields({ slug, existing, removed, added, onAdd, onDrop, onRemoveExisting, urlFor = imageUrl }) {
   const kept = existing.filter((image) => !removed.includes(image.id));
 
   return (
@@ -58,7 +58,7 @@ export default function ImageFields({ slug, existing, removed, added, onAdd, onD
         if (fresh) return <Tile key={role} src={fresh.url} label={label} onRemove={() => onDrop(fresh)} />;
         if (saved) {
           return (
-            <Tile key={role} src={imageUrl(saved.id, 'card')} label={label} onRemove={() => onRemoveExisting(saved.id)} />
+            <Tile key={role} src={urlFor(saved.id, 'card')} label={label} onRemove={() => onRemoveExisting(saved.id)} />
           );
         }
         return <Picker key={role} label={`Add ${label.toLowerCase()}`} onPick={([file]) => onAdd(role, [file])} />;
@@ -66,14 +66,17 @@ export default function ImageFields({ slug, existing, removed, added, onAdd, onD
       {kept
         .filter((image) => image.role === 'ADDITIONAL')
         .map((image) => (
-          <Tile key={image.id} src={imageUrl(image.id, 'card')} label="Extra photo" onRemove={() => onRemoveExisting(image.id)} />
+          <Tile key={image.id} src={urlFor(image.id, 'card')} label="Extra photo" onRemove={() => onRemoveExisting(image.id)} />
         ))}
       {added
         .filter((entry) => entry.role === 'ADDITIONAL')
         .map((entry) => (
           <Tile key={entry.url} src={entry.url} label="Extra photo" onRemove={() => onDrop(entry)} />
         ))}
-      <Picker label="Add extra photos" multiple onPick={(files) => onAdd('ADDITIONAL', files)} />
+      {/* A photocard is its two sides; only other things take extra photos. */}
+      {slug !== 'photocard' && (
+        <Picker label="Add extra photos" multiple onPick={(files) => onAdd('ADDITIONAL', files)} />
+      )}
     </div>
   );
 }

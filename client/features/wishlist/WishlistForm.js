@@ -10,7 +10,7 @@ import MoneyInput, { BLANK_MONEY, moneyFrom, moneyPayload } from '@/components/u
 import { useToast } from '@/components/ui/Toast';
 import ActivityPicker from '@/features/item/ActivityPicker';
 import GroupFinder from '@/features/item/GroupFinder';
-import { Picker, Tile } from '@/features/item/ImageFields';
+import ImageFields from '@/features/item/ImageFields';
 import TaxonomyPicker from '@/features/item/TaxonomyPicker';
 import { useTaxonomy } from '@/features/item/useTaxonomy';
 import { useApi } from '@/hooks/useApi';
@@ -19,7 +19,15 @@ import { BUTTON, INPUT, PANEL } from '@/lib/styles';
 import { apiDelete, apiPatch, apiPost, apiUpload } from '@/services/api';
 import { wishImageUrl } from './WishlistView';
 
-const MAX_PHOTOS = 4;
+// What the server will do to saved photos when the category changes.
+function rolesFor(slug, images) {
+  const card = slug === 'photocard';
+  const move = card ? { MAIN: 'FRONT' } : { FRONT: 'MAIN', BACK: 'ADDITIONAL' };
+  const moved = images.map((image) => ({ ...image, role: move[image.role] ?? image.role }));
+  const extra = moved.find((image) => image.role === 'ADDITIONAL');
+  if (!card || !extra || moved.some((image) => image.role === 'BACK')) return moved;
+  return moved.map((image) => (image === extra ? { ...image, role: 'BACK' } : image));
+}
 
 function Form({ wish, categories, initialGroups }) {
   const router = useRouter();
@@ -38,10 +46,11 @@ function Form({ wish, categories, initialGroups }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   // Nothing is uploaded or deleted until the form is saved.
-  const [added, setAdded] = useState([]); // { file, url }
+  const [added, setAdded] = useState([]); // { role, file, url }
   const [removed, setRemoved] = useState([]);
-  const kept = (wish?.images ?? []).filter((image) => !removed.includes(image.id));
-  const room = MAX_PHOTOS - kept.length - added.length;
+  const slug = categories.find((c) => c.id === values.categoryId)?.slug;
+  const saved = wish?.images ?? [];
+  const existing = wish && slug !== wish.category.slug ? rolesFor(slug, saved) : saved;
 
   // Preview URLs hold memory until revoked.
   const urls = useRef(new Set());
@@ -50,11 +59,22 @@ function Form({ wish, categories, initialGroups }) {
     return () => created.forEach((url) => URL.revokeObjectURL(url));
   }, []);
 
-  function addPhotos(files) {
-    if (files.length > room) toast(`A wish holds ${MAX_PHOTOS} photos`, 'error');
-    const entries = files.slice(0, room).map((file) => ({ file, url: URL.createObjectURL(file) }));
+  function addPhotos(role, files) {
+    const entries = files.map((file) => ({ role, file, url: URL.createObjectURL(file) }));
     entries.forEach((entry) => urls.current.add(entry.url));
     setAdded((list) => [...list, ...entries]);
+  }
+
+  // Photos already chosen move to the slot the new category has.
+  function changeCategory(categoryId) {
+    const next = categories.find((c) => c.id === categoryId)?.slug;
+    const move = next === 'photocard' ? { MAIN: 'FRONT' } : { FRONT: 'MAIN', BACK: 'ADDITIONAL' };
+    setAdded((list) =>
+      list
+        .map((e) => ({ ...e, role: move[e.role] ?? e.role }))
+        .filter((e) => next !== 'photocard' || e.role !== 'ADDITIONAL'),
+    );
+    set('categoryId', categoryId);
   }
 
   // The wish is already saved here, so a failed photo is reported and skipped.
@@ -63,8 +83,8 @@ function Form({ wish, categories, initialGroups }) {
       const result = await apiDelete(`/wishlist-images/${id}`);
       if (!result.ok) toast(result.message, 'error');
     }
-    for (const { file } of added) {
-      const result = await apiUpload(`/wishlist/${wishId}/images`, { file, role: 'ADDITIONAL' });
+    for (const { file, role } of added) {
+      const result = await apiUpload(`/wishlist/${wishId}/images`, { file, role });
       if (!result.ok) toast(`${file.name}: ${result.message}`, 'error');
     }
   }
@@ -101,7 +121,7 @@ function Form({ wish, categories, initialGroups }) {
           label="Category"
           required
           value={values.categoryId}
-          onChange={(categoryId) => set('categoryId', categoryId)}
+          onChange={changeCategory}
           options={[['', 'Choose a category'], ...categories.map((c) => [c.id, c.name])]}
         />
         <TaxonomyPicker
@@ -143,26 +163,17 @@ function Form({ wish, categories, initialGroups }) {
           options={Object.entries(WISH_STATUS_LABELS).filter(([value]) => value !== 'ACQUIRED')}
         />
         <fieldset className="sm:col-span-2">
-          <legend className="mb-1 text-sm font-semibold">Photos (up to {MAX_PHOTOS})</legend>
-          <div className="flex flex-wrap gap-4">
-            {kept.map((image, index) => (
-              <Tile
-                key={image.id}
-                src={wishImageUrl(image.id, 'card')}
-                label={`Photo ${index + 1}`}
-                onRemove={() => setRemoved((list) => [...list, image.id])}
-              />
-            ))}
-            {added.map((entry, index) => (
-              <Tile
-                key={entry.url}
-                src={entry.url}
-                label={`Photo ${kept.length + index + 1}`}
-                onRemove={() => setAdded((list) => list.filter((e) => e !== entry))}
-              />
-            ))}
-            {room > 0 && <Picker label="Add photo" multiple onPick={addPhotos} />}
-          </div>
+          <legend className="mb-1 text-sm font-semibold">Photos</legend>
+          <ImageFields
+            slug={slug}
+            urlFor={wishImageUrl}
+            existing={existing}
+            removed={removed}
+            added={added}
+            onAdd={addPhotos}
+            onDrop={(entry) => setAdded((list) => list.filter((e) => e !== entry))}
+            onRemoveExisting={(id) => setRemoved((list) => [...list, id])}
+          />
         </fieldset>
         <label className="block sm:col-span-2">
           <span className="mb-1 block text-sm font-semibold">Notes</span>

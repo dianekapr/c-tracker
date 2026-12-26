@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { AppError } from '../utils/app-error.js';
+import { checkRole, MAX_IMAGES } from './image-roles.js';
 
-const MAX_IMAGES_PER_ITEM = 12;
 const view = { id: true, role: true, width: true, height: true, sortOrder: true };
 
 export function createImageService({ db, files, items }) {
@@ -11,14 +11,6 @@ export function createImageService({ db, files, items }) {
     });
     if (!image) throw new AppError(404, 'NOT_FOUND', 'Image not found');
     return image;
-  }
-
-  function checkRole(slug, role) {
-    const allowed =
-      slug === 'photocard' ? ['FRONT', 'BACK', 'ADDITIONAL'] : ['MAIN', 'ADDITIONAL'];
-    if (!allowed.includes(role)) {
-      throw new AppError(422, 'VALIDATION_FAILED', `Use one of these roles: ${allowed.join(', ')}`);
-    }
   }
 
   const categoryOf = async (itemId) =>
@@ -37,8 +29,8 @@ export function createImageService({ db, files, items }) {
       const existing = await db.collectionItemImage.findMany({ where: { itemId } });
       // Uploading to a single-image role replaces what is there.
       const replaced = role === 'ADDITIONAL' ? null : existing.find((image) => image.role === role);
-      if (!replaced && existing.length >= MAX_IMAGES_PER_ITEM) {
-        throw new AppError(409, 'TOO_MANY_IMAGES', `An item holds ${MAX_IMAGES_PER_ITEM} images`);
+      if (!replaced && existing.length >= MAX_IMAGES) {
+        throw new AppError(409, 'TOO_MANY_IMAGES', `An item holds ${MAX_IMAGES} images`);
       }
 
       const file = await files.save(`items/${itemId}`, buffer);

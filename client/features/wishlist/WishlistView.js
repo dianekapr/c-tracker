@@ -6,6 +6,8 @@ import PageHeader from '@/components/ui/PageHeader';
 import { HeartIcon, PlusIcon } from '@/components/ui/Icons';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+import FlipCard from '@/features/item/FlipCard';
 import ActivityTag from '@/components/ui/ActivityTag';
 import EmptyState from '@/components/ui/EmptyState';
 import { useApi } from '@/hooks/useApi';
@@ -15,38 +17,69 @@ import { imageUrl } from '@/services/api';
 
 export const wishImageUrl = (id, size) => imageUrl(id, size).replace('/images/', '/wishlist-images/');
 
+const SLIP = 'group flex gap-4 rounded-card bg-surface/70 p-4 transition hover:-translate-y-1 hover:bg-surface';
+
+// A photocard with a photo turns over where it lies, so only its text opens the
+// wish. Everything else opens from anywhere on the card.
 function Slip({ wish }) {
-  return (
-    <Link
-      href={`/wishlist/${wish.id}`}
-      className="group relative flex gap-4 rounded-card bg-surface/70 p-4 transition hover:-translate-y-1 hover:bg-surface"
-    >
-      <div className={`aspect-[2/3] w-28 shrink-0 self-start overflow-hidden rounded-2xl ${WISH_STATUS_ACCENTS[wish.status].mat}`}>
-        {wish.images[0] ? (
-          // eslint-disable-next-line @next/next/no-img-element -- private image
-          <img src={wishImageUrl(wish.images[0].id, 'card')} alt="" loading="lazy" className="size-full object-cover" />
-        ) : (
-          <div className="grid size-full place-items-center text-coral-ink">
-            <HeartIcon />
-          </div>
-        )}
-      </div>
-      <div className="min-w-0 flex-1">
-        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${WISH_STATUS_TAGS[wish.status]}`}>
-          {WISH_STATUS_LABELS[wish.status]}
-        </span>
-        <ActivityTag activity={wish.activity} className="ml-1" />
-        <h3 className="mt-2 line-clamp-2 break-words font-extrabold leading-snug text-navy">{wish.name}</h3>
-        <p className="truncate text-xs text-muted-ink">
-          {wish.group.name} · {wish.member?.name ?? wish.category.name}
+  const [turns, setTurns] = useState(0);
+  const href = `/wishlist/${wish.id}`;
+  const photo = (role) => {
+    const image = wish.images.find((i) => i.role === role);
+    return image && wishImageUrl(image.id, 'card');
+  };
+  const front = photo('FRONT');
+  const back = photo('BACK');
+  const flips = wish.category.slug === 'photocard' && Boolean(front || back);
+  const main = photo('MAIN') ?? (wish.images[0] && wishImageUrl(wish.images[0].id, 'card'));
+
+  const picture = flips ? (
+    <div className="w-28 shrink-0 self-start">
+      <FlipCard name={wish.name} front={front} back={back} turns={turns} onTurn={setTurns} />
+    </div>
+  ) : (
+    <div className={`aspect-[2/3] w-28 shrink-0 self-start overflow-hidden rounded-2xl ${WISH_STATUS_ACCENTS[wish.status].mat}`}>
+      {main ? (
+        // eslint-disable-next-line @next/next/no-img-element -- private image
+        <img src={main} alt="" loading="lazy" className="size-full object-cover" />
+      ) : (
+        <div className="grid size-full place-items-center text-coral-ink">
+          <HeartIcon />
+        </div>
+      )}
+    </div>
+  );
+
+  const caption = (
+    <div className="min-w-0 flex-1">
+      <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${WISH_STATUS_TAGS[wish.status]}`}>
+        {WISH_STATUS_LABELS[wish.status]}
+      </span>
+      <ActivityTag activity={wish.activity} className="ml-1" />
+      <h3 className="mt-2 line-clamp-2 break-words font-extrabold leading-snug text-navy">{wish.name}</h3>
+      <p className="truncate text-xs text-muted-ink">
+        {wish.group.name} · {wish.member?.name ?? wish.category.name}
+      </p>
+      {wish.notes && <p className="mt-1.5 line-clamp-2 text-sm text-coral-ink">{wish.notes}</p>}
+      {wish.target && (
+        <p className="mt-2 text-xs">
+          Target <span className="font-display text-sm font-semibold">{formatIdr(wish.target.amountIdr)}</span>
         </p>
-        {wish.notes && <p className="mt-1.5 line-clamp-2 text-sm text-coral-ink">{wish.notes}</p>}
-        {wish.target && (
-          <p className="mt-2 text-xs">
-            Target <span className="font-display text-sm font-semibold">{formatIdr(wish.target.amountIdr)}</span>
-          </p>
-        )}
-      </div>
+      )}
+    </div>
+  );
+
+  return flips ? (
+    <div className={SLIP}>
+      {picture}
+      <Link href={href} className="min-w-0 flex-1 rounded-2xl">
+        {caption}
+      </Link>
+    </div>
+  ) : (
+    <Link href={href} className={SLIP}>
+      {picture}
+      {caption}
     </Link>
   );
 }

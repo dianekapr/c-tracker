@@ -297,6 +297,7 @@ model WishlistItem {
 model WishlistImage {
   id           String       @id @default(uuid()) @db.Uuid
   wishlistId   String       @db.Uuid
+  role         ImageRole    @default(ADDITIONAL)
   storageKey   String       @unique
   mimeType     String
   width        Int

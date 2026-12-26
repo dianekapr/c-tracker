@@ -91,6 +91,35 @@ describe('wishlist', () => {
     expect((await a.agent.get(`/api/v1/wishlist/${made.id}`)).body.data.status).toBe('WANTED');
   });
 
+  it('gives a photocard only a front and a back, and anything else many photos', async () => {
+    const png = await sharp({ create: { width: 20, height: 30, channels: 3, background: '#000000' } })
+      .png()
+      .toBuffer();
+    const categories = Object.fromEntries(
+      (await a.agent.get('/api/v1/categories')).body.data.map((c) => [c.slug, c.id]),
+    );
+    const card = await wish({ categoryId: categories.photocard });
+    const upload = (id, role) =>
+      a.agent.post(`/api/v1/wishlist/${id}/images`).field('role', role).attach('file', png, 'p.png');
+    const roles = async () =>
+      (await a.agent.get(`/api/v1/wishlist/${card.id}`)).body.data.images.map((i) => i.role).sort();
+
+    await upload(card.id, 'FRONT').expect(201);
+    await upload(card.id, 'BACK').expect(201);
+    await upload(card.id, 'ADDITIONAL').expect(422);
+    await upload(card.id, 'FRONT').expect(201);
+    expect(await roles()).toEqual(['BACK', 'FRONT']);
+
+    const move = (categoryId) => a.agent.patch(`/api/v1/wishlist/${card.id}`).send({ categoryId });
+    await move(categories.album).expect(200);
+    expect(await roles()).toEqual(['ADDITIONAL', 'MAIN']);
+    await upload(card.id, 'ADDITIONAL').expect(201);
+    await upload(card.id, 'ADDITIONAL').expect(201);
+    await upload(card.id, 'FRONT').expect(422);
+    await move(categories.photocard).expect(200);
+    expect((await roles()).filter((role) => role !== 'ADDITIONAL')).toEqual(['BACK', 'FRONT']);
+  });
+
   it('keeps reference images private and deletes their files with the wish', async () => {
     const made = await wish();
     const png = await sharp({
@@ -101,6 +130,7 @@ describe('wishlist', () => {
     const image = (
       await a.agent
         .post(`/api/v1/wishlist/${made.id}/images`)
+        .field('role', made.category.slug === 'photocard' ? 'FRONT' : 'MAIN')
         .attach('file', png, 'ref.png')
         .expect(201)
     ).body.data;

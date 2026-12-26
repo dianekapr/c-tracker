@@ -1,7 +1,7 @@
 import { AppError } from '../utils/app-error.js';
 import { activityProblem } from './activity.js';
+import { checkRole, MAX_IMAGES } from './image-roles.js';
 
-const MAX_IMAGES = 4;
 const notFound = () => new AppError(404, 'NOT_FOUND', 'Wishlist entry not found');
 const alreadyAcquired = () =>
   new AppError(409, 'ALREADY_ACQUIRED', 'This entry is already in your collection');
@@ -11,7 +11,7 @@ const include = {
   group: { select: { id: true, name: true } },
   member: { select: { id: true, name: true } },
   acquiredItem: { select: { id: true, deletedAt: true } },
-  images: { select: { id: true }, orderBy: { createdAt: 'asc' } },
+  images: { select: { id: true, role: true }, orderBy: { createdAt: 'asc' } },
 };
 
 function present(row) {
@@ -75,6 +75,21 @@ export function createWishlistService({ db, files, items, purchases }) {
     if (problem) throw invalid(...problem);
   }
 
+  // Photos follow the wish when it moves to or from the photocard category.
+  async function convertRoles(wishlistId, slug) {
+    const images = await db.wishlistImage.findMany({ where: { wishlistId }, orderBy: { createdAt: 'asc' } });
+    const has = (role) => images.some((image) => image.role === role);
+    const move = (image, role) =>
+      image && db.wishlistImage.update({ where: { id: image.id }, data: { role } });
+    if (slug === 'photocard') {
+      await move(images.find((image) => image.role === 'MAIN'), 'FRONT');
+      if (!has('BACK')) await move(images.find((image) => image.role === 'ADDITIONAL'), 'BACK');
+    } else {
+      await move(images.find((image) => image.role === 'FRONT'), 'MAIN');
+      await move(images.find((image) => image.role === 'BACK'), 'ADDITIONAL');
+    }
+  }
+
   async function findImage(userId, id) {
     const image = await db.wishlistImage.findFirst({
       where: { id, wishlistItem: { userId } },
@@ -132,6 +147,9 @@ export function createWishlistService({ db, files, items, purchases }) {
         data: { ...changes, ...targetColumns(target) },
       });
       if (!count) throw alreadyAcquired();
+      const updated = await findOwned(userId, id);
+      if (updated.category.id === current.category.id) return present(updated);
+      await convertRoles(id, updated.category.slug);
       return present(await findOwned(userId, id));
     },
     // Removes the wish only. An item it became stays in the collection.
@@ -168,17 +186,26 @@ export function createWishlistService({ db, files, items, purchases }) {
       });
       return items.get(userId, item.id);
     },
-    async addImage(userId, id, buffer) {
-      await findOwned(userId, id);
-      if ((await db.wishlistImage.count({ where: { wishlistId: id } })) >= MAX_IMAGES) {
-        throw new AppError(409, 'TOO_MANY_IMAGES', `A wish holds ${MAX_IMAGES} reference images`);
+    async addImage(userId, id, { buffer, role }) {
+      const wish = await findOwned(userId, id);
+      checkRole(wish.category.slug, role);
+      const existing = await db.wishlistImage.findMany({ where: { wishlistId: id } });
+      // Uploading to a single-image role replaces what is there.
+      const replaced = role === 'ADDITIONAL' ? null : existing.find((image) => image.role === role);
+      if (!replaced && existing.length >= MAX_IMAGES) {
+        throw new AppError(409, 'TOO_MANY_IMAGES', `A wish holds ${MAX_IMAGES} images`);
       }
       const file = await files.save(`wishlist/${id}`, buffer);
       try {
-        return await db.wishlistImage.create({
-          data: { ...file, wishlistId: id },
-          select: { id: true },
-        });
+        const [, image] = await db.$transaction([
+          db.wishlistImage.deleteMany({ where: { id: { in: replaced ? [replaced.id] : [] } } }),
+          db.wishlistImage.create({
+            data: { ...file, wishlistId: id, role },
+            select: { id: true, role: true },
+          }),
+        ]);
+        if (replaced) await files.discard(replaced.storageKey);
+        return image;
       } catch (error) {
         await files.discard(file.storageKey);
         throw error;

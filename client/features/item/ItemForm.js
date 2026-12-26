@@ -105,7 +105,11 @@ export default function ItemForm({ item, categories, initialGroups }) {
   function changeCategory(categoryId) {
     const slug = categories.find((c) => c.id === categoryId)?.slug;
     const move = slug === 'photocard' ? { MAIN: 'FRONT' } : { FRONT: 'MAIN', BACK: 'ADDITIONAL' };
-    setAdded((list) => list.map((e) => ({ ...e, role: move[e.role] ?? e.role })));
+    setAdded((list) =>
+      list
+        .map((e) => ({ ...e, role: move[e.role] ?? e.role }))
+        .filter((e) => slug !== 'photocard' || e.role !== 'ADDITIONAL'),
+    );
     set('categoryId', categoryId);
   }
 

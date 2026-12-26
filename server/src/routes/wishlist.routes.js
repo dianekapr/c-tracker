@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { createWishlistController } from '../controllers/wishlist.controller.js';
 import { singleImage } from '../middleware/upload.js';
 import { validate } from '../middleware/validate.js';
-import { imageSizeSchema } from '../validators/item.validator.js';
+import { imageSizeSchema, imageUploadSchema } from '../validators/item.validator.js';
 import { idSchema } from '../validators/taxonomy.validator.js';
 import {
   acquireSchema,
@@ -34,7 +34,14 @@ export function wishlistRoutes({ wishlist, authenticate }) {
     validate(acquireSchema),
     controller.acquire,
   );
-  router.post('/wishlist/:id/images', authenticate, id, singleImage, controller.addImage);
+  router.post(
+    '/wishlist/:id/images',
+    authenticate,
+    id,
+    singleImage,
+    validate(imageUploadSchema),
+    controller.addImage,
+  );
   router.delete('/wishlist-images/:id', authenticate, id, controller.removeImage);
   router.get(
     '/wishlist-images/:id/file',

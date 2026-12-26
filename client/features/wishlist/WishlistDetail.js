@@ -11,7 +11,8 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import EmptyState from '@/components/ui/EmptyState';
 import Money from '@/components/ui/Money';
 import { useToast } from '@/components/ui/Toast';
-import { Picker, Tile } from '@/features/item/ImageFields';
+import FlipCard from '@/features/item/FlipCard';
+import ImageFields from '@/features/item/ImageFields';
 import { useApi } from '@/hooks/useApi';
 import { ACTIVITY_LABELS, WISH_STATUS_LABELS } from '@/lib/format';
 import { BUTTON, PANEL } from '@/lib/styles';
@@ -25,6 +26,7 @@ export default function WishlistDetail() {
   const { data: wish, error, status, reload } = useApi(`/wishlist/${id}`);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [turns, setTurns] = useState(0);
 
   if (!wish) {
     if (!error) return <div className="h-96 animate-pulse rounded-card bg-surface" role="status" aria-label="Loading" />;
@@ -45,10 +47,10 @@ export default function WishlistDetail() {
 
   const acquired = wish.status === 'ACQUIRED';
 
-  async function upload(files) {
+  async function upload(role, files) {
     setBusy(true);
     for (const file of files) {
-      const result = await apiUpload(`/wishlist/${id}/images`, { file, role: 'ADDITIONAL' });
+      const result = await apiUpload(`/wishlist/${id}/images`, { file, role });
       if (!result.ok) toast(`${file.name}: ${result.message}`, 'error');
     }
     setBusy(false);
@@ -73,6 +75,12 @@ export default function WishlistDetail() {
     setConfirming(false);
     toast(message, 'error');
   }
+
+  const card = wish.category.slug === 'photocard';
+  const side = (role) => {
+    const image = wish.images.find((i) => i.role === role);
+    return image && wishImageUrl(image.id, 'full');
+  };
 
   const rows = [
     ['Category', wish.category.name],
@@ -135,20 +143,22 @@ export default function WishlistDetail() {
       </section>
 
       <section className={PANEL} aria-labelledby="refs-heading">
-        <SectionHeading id="refs-heading" title="Reference photos" className="!mb-1" />
-        <p className="mb-4 text-sm text-muted-ink">
-          For recognising it. They are not copied to your collection. Up to 4.
-        </p>
-        <div className="flex flex-wrap gap-4" aria-busy={busy}>
-          {wish.images.map((image, index) => (
-            <Tile
-              key={image.id}
-              src={wishImageUrl(image.id)}
-              label={`Photo ${index + 1}`}
-              onRemove={() => removeImage(image.id)}
-            />
-          ))}
-          {wish.images.length < 4 && <Picker label={busy ? 'Uploading…' : 'Add photo'} onPick={upload} />}
+        <SectionHeading id="refs-heading" title="Photos" />
+        {card && (side('FRONT') || side('BACK')) && (
+          <div className="mx-auto mb-5 max-w-56">
+            <FlipCard name={wish.name} front={side('FRONT')} back={side('BACK')} turns={turns} onTurn={setTurns} />
+          </div>
+        )}
+        <div aria-busy={busy}>
+          <ImageFields
+            slug={wish.category.slug}
+            urlFor={wishImageUrl}
+            existing={wish.images}
+            removed={[]}
+            added={[]}
+            onAdd={upload}
+            onRemoveExisting={removeImage}
+          />
         </div>
       </section>
 

@@ -23,7 +23,10 @@ export function createWishlistController({ wishlist }) {
       res.status(201).json({ data });
     },
     async addImage(req, res) {
-      const data = await wishlist.addImage(req.user.id, req.valid.params.id, req.file.buffer);
+      const data = await wishlist.addImage(req.user.id, req.valid.params.id, {
+        buffer: req.file.buffer,
+        role: req.valid.body.role,
+      });
       res.status(201).json({ data });
     },
     async removeImage(req, res) {

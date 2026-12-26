@@ -60,7 +60,7 @@ Base currency is IDR. Every amount stores:
 - Editing rewrites cost lines only when new ones are sent. A voided purchase stays listed and cannot be edited or restored.
 - Moving a wish into the collection is one transaction: claim the wish, create the item, record the optional purchase. A second attempt gets 409.
 - An acquired wish cannot be edited. Deleting it leaves the item.
-- Reference images (up to 4) are not copied to the item. Deleting a wish deletes them.
+- Wish photos (up to 12, with the same roles as item photos) are not copied to the item. Deleting a wish deletes them.
 
 **Acquisition cost** = sum of `amountIdr` over all cost lines of an item's non-voided purchases. No purchase means unknown cost. A gift is a purchase of 0.
 
@@ -77,7 +77,7 @@ Base currency is IDR. Every amount stores:
 
 - Multer holds one upload in memory (10 MB limit). Sharp checks the real format (JPEG, PNG, WebP; 40 megapixel limit) and writes three WebP sizes without metadata. HEIC is not supported.
 - Files live in `STORAGE_DIR` under random names, behind a `write`/`read`/`remove` adapter in `shared/`. The API serves them only to their owner.
-- Photocards use `FRONT`, `BACK` and `ADDITIONAL`; everything else `MAIN` and `ADDITIONAL`. Changing category converts the roles. An item holds up to 12 images.
+- Photocards take `FRONT` and `BACK` only (extra photos added earlier are kept); everything else `MAIN` and `ADDITIONAL`. Changing category converts the roles. An item holds up to 12 images.
 - Removing an item is a soft delete, so its files stay.
 
 ## 4. Valuation
