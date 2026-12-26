@@ -4,7 +4,8 @@ import './globals.css';
 
 const display = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk' });
 const body = DM_Sans({ subsets: ['latin'], variable: '--font-dm-sans' });
-const accent = Fraunces({ subsets: ['latin'], variable: '--font-fraunces' });
+// Accents are set in italic, so load the true italic rather than a slanted upright.
+const accent = Fraunces({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-fraunces' });
 
 export const metadata = {
   title: 'Collection Archive',

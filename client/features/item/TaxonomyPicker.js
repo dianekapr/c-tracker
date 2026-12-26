@@ -1,9 +1,10 @@
 'use client';
 
+import Select from '@/components/ui/Select';
 import { useState } from 'react';
 import { BUTTON, INPUT } from '@/lib/styles';
 
-// A select with an inline "new" box, so filing never means leaving the form.
+// A dropdown with an inline "new" box, so filing never means leaving the form.
 export default function TaxonomyPicker({ label, value, options, emptyLabel, onChange, onCreate, disabled, required }) {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
@@ -22,34 +23,25 @@ export default function TaxonomyPicker({ label, value, options, emptyLabel, onCh
 
   return (
     <div>
-      <div className="mb-1 flex items-baseline justify-between">
-        <label htmlFor={`pick-${label}`} className="text-sm font-semibold">
-          {label}
-        </label>
+      <div className="relative">
+        <Select
+          id={`pick-${label}`}
+          label={label}
+          value={value}
+          disabled={disabled}
+          required={required}
+          onChange={onChange}
+          options={[['', emptyLabel], ...options.map((option) => [option.id, option.name])]}
+        />
         <button
           type="button"
           disabled={disabled}
           onClick={() => setAdding((open) => !open)}
-          className="text-xs font-semibold text-navy underline disabled:opacity-50"
+          className="absolute right-0 top-0 text-xs font-semibold leading-5 text-navy underline disabled:opacity-50"
         >
           {adding ? 'Cancel' : `New ${label.toLowerCase()}`}
         </button>
       </div>
-      <select
-        id={`pick-${label}`}
-        className={INPUT}
-        value={value}
-        disabled={disabled}
-        required={required}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        <option value="">{emptyLabel}</option>
-        {options.map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.name}
-          </option>
-        ))}
-      </select>
       {adding && (
         <div className="mt-2 flex gap-2">
           <input

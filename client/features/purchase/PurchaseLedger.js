@@ -1,5 +1,6 @@
 'use client';
 
+import SectionHeading from '@/components/ui/SectionHeading';
 import { useState } from 'react';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import Money from '@/components/ui/Money';
@@ -83,9 +84,7 @@ export default function PurchaseLedger({ itemId, onChange }) {
   return (
     <section className={PANEL} aria-labelledby="ledger-heading">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="ledger-heading" className="font-display text-xl font-semibold text-navy">
-          Purchase ledger
-        </h2>
+        <SectionHeading id="ledger-heading" title="Purchase ledger" note="What it cost" className="!mb-0" />
         {editing !== 'new' && (
           <button type="button" className={BUTTON.secondary} onClick={() => setEditing('new')}>
             Record a purchase

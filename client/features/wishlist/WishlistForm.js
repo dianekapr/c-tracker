@@ -1,9 +1,10 @@
 'use client';
 
+import Select from '@/components/ui/Select';
+import PageHeader from '@/components/ui/PageHeader';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import ArchiveLabel from '@/components/ui/ArchiveLabel';
 import EmptyState from '@/components/ui/EmptyState';
 import MoneyInput, { BLANK_MONEY, moneyFrom, moneyPayload } from '@/components/ui/MoneyInput';
 import { useToast } from '@/components/ui/Toast';
@@ -49,28 +50,23 @@ function Form({ wish, categories, initialGroups }) {
 
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6">
-      <header>
-        <ArchiveLabel>Wanted slip</ArchiveLabel>
-        <h1 className="font-display text-4xl font-bold tracking-tight text-navy">
-          {wish ? 'Edit wish' : 'Add a wish'}
-        </h1>
-      </header>
+      <PageHeader
+        label="Wanted slip · Wish journal"
+        title={wish ? 'Edit wish' : 'Add a wish'}
+        note="Write it down so you know it when you see it."
+      />
       <div className={`${PANEL} grid gap-4 sm:grid-cols-2`}>
         <label className="block">
           <span className="mb-1 block text-sm font-semibold">Name</span>
           <input className={INPUT} required maxLength={160} value={values.name} onChange={(e) => set('name', e.target.value)} />
         </label>
-        <label className="block">
-          <span className="mb-1 block text-sm font-semibold">Category</span>
-          <select className={INPUT} required value={values.categoryId} onChange={(e) => set('categoryId', e.target.value)}>
-            <option value="">Choose a category</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          label="Category"
+          required
+          value={values.categoryId}
+          onChange={(categoryId) => set('categoryId', categoryId)}
+          options={[['', 'Choose a category'], ...categories.map((c) => [c.id, c.name])]}
+        />
         <TaxonomyPicker
           label="Group"
           required
@@ -94,18 +90,12 @@ function Form({ wish, categories, initialGroups }) {
           <span className="mb-1 block text-sm font-semibold">Preferred seller</span>
           <input className={INPUT} maxLength={160} value={values.preferredSeller} onChange={(e) => set('preferredSeller', e.target.value)} />
         </label>
-        <label className="block">
-          <span className="mb-1 block text-sm font-semibold">Status</span>
-          <select className={INPUT} value={values.status} onChange={(e) => set('status', e.target.value)}>
-            {Object.entries(WISH_STATUS_LABELS)
-              .filter(([value]) => value !== 'ACQUIRED')
-              .map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-          </select>
-        </label>
+        <Select
+          label="Status"
+          value={values.status}
+          onChange={(status) => set('status', status)}
+          options={Object.entries(WISH_STATUS_LABELS).filter(([value]) => value !== 'ACQUIRED')}
+        />
         <label className="block sm:col-span-2">
           <span className="mb-1 block text-sm font-semibold">Notes</span>
           <textarea className={INPUT} rows={3} maxLength={4000} value={values.notes} onChange={(e) => set('notes', e.target.value)} />

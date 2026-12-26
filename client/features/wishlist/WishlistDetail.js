@@ -1,5 +1,8 @@
 'use client';
 
+import { WISH_STATUS_TAGS } from '@/lib/palette';
+import SectionHeading from '@/components/ui/SectionHeading';
+import { BackIcon } from '@/components/ui/Icons';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -79,13 +82,18 @@ export default function WishlistDetail() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <Link href="/wishlist" className="text-sm font-semibold text-navy underline">
-        ← Back to the wishlist
+      <Link href="/wishlist" className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:underline">
+        <BackIcon className="size-4" />
+        Back to the wishlist
       </Link>
       <header>
-        <ArchiveLabel>{WISH_STATUS_LABELS[wish.status]}</ArchiveLabel>
-        <h1 className="mt-1 break-words font-display text-4xl font-bold tracking-tight text-navy">{wish.name}</h1>
-        <p className="font-accent text-lg italic">
+        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${WISH_STATUS_TAGS[wish.status]}`}>
+          {WISH_STATUS_LABELS[wish.status]}
+        </span>
+        <h1 className="mt-3 break-words font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-navy sm:text-5xl">
+          {wish.name}
+        </h1>
+        <p className="mt-1.5 font-accent text-lg italic text-dusty-ink">
           {wish.group.name} · {wish.member?.name ?? 'Group'}
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
@@ -110,7 +118,7 @@ export default function WishlistDetail() {
         </div>
       </header>
 
-      <section className={PANEL} aria-label="Details">
+      <section className={`${PANEL} border-t-4 !border-t-coral`} aria-label="Details">
         <ArchiveLabel>Target price</ArchiveLabel>
         <p className="text-2xl text-navy">{wish.target ? <Money value={wish.target} /> : 'Not set'}</p>
         <dl className="mt-4">
@@ -126,9 +134,7 @@ export default function WishlistDetail() {
       </section>
 
       <section className={PANEL} aria-labelledby="refs-heading">
-        <h2 id="refs-heading" className="font-display text-xl font-semibold text-navy">
-          Reference photos
-        </h2>
+        <SectionHeading id="refs-heading" title="Reference photos" note="Know it on sight" className="!mb-1" />
         <p className="mb-4 text-sm text-muted-ink">
           For recognising it. They are not copied to your collection. Up to 4.
         </p>

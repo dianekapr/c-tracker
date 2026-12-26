@@ -1,5 +1,8 @@
 'use client';
 
+import SectionHeading from '@/components/ui/SectionHeading';
+import PageHeader from '@/components/ui/PageHeader';
+import { PlusIcon } from '@/components/ui/Icons';
 import Link from 'next/link';
 import ArchiveLabel from '@/components/ui/ArchiveLabel';
 import Breakdown from '@/components/ui/Breakdown';
@@ -13,20 +16,22 @@ import { catalogLabel, formatDate, formatIdr } from '@/lib/format';
 import { BUTTON, PANEL } from '@/lib/styles';
 import { imageUrl } from '@/services/api';
 
-function Tile({ label, value, note, href }) {
+// Index cards with a coloured edge, one accent each.
+function Tile({ label, value, note, href, edge }) {
+  const card = `${PANEL} flex h-full flex-col justify-center border-t-4 ${edge}`;
   const body = (
     <>
       <ArchiveLabel>{label}</ArchiveLabel>
-      <p className="font-display text-3xl font-bold text-navy">{value}</p>
-      <p className="text-sm text-muted-ink">{note}</p>
+      <p className="mt-1 font-display text-3xl font-bold tracking-tight text-navy">{value}</p>
+      <p className="font-accent text-sm italic text-muted-ink">{note}</p>
     </>
   );
   return href ? (
-    <Link href={href} className={`${PANEL} block transition hover:-translate-y-0.5`}>
+    <Link href={href} className={`${card} transition hover:-translate-y-0.5 hover:shadow-lift`}>
       {body}
     </Link>
   ) : (
-    <div className={PANEL}>{body}</div>
+    <div className={card}>{body}</div>
   );
 }
 
@@ -34,9 +39,12 @@ function Hero({ totals }) {
   const { valueIdr, valued, items, gainIdr, gainPercent, matched, low, stale } = totals;
   const caveats = [low && `${low} low confidence`, stale && `${stale} stale`].filter(Boolean);
   return (
-    <section className="relative overflow-hidden rounded-card bg-navy p-6 text-white sm:col-span-2 lg:row-span-2 lg:p-8">
+    <section className="relative rounded-card bg-navy p-6 text-white sm:col-span-2 lg:row-span-2 lg:p-8">
+      {/* A stitched inner edge, like a binder cover. */}
+      <span className="pointer-events-none absolute inset-2 rounded-xl border border-dashed border-white/25" aria-hidden="true" />
       <StarMark className="absolute right-6 top-6 size-8 text-butter" />
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/75">Estimated value</p>
+      <p className="eyebrow text-butter">Estimated value</p>
+      <p className="font-accent text-sm italic text-white/75">what the shelves might fetch</p>
       <p className="mt-2 font-display text-4xl font-bold sm:text-5xl">
         {formatIdr(valueIdr) ?? 'Not enough sales data'}
       </p>
@@ -64,6 +72,7 @@ function Hero({ totals }) {
 
 export default function DashboardView() {
   const { data, error, reload } = useApi('/dashboard');
+  const allCategories = useApi('/categories');
 
   if (error) {
     return (
@@ -88,10 +97,12 @@ export default function DashboardView() {
 
   return (
     <>
-      <header className="mb-6">
-        <ArchiveLabel>At a glance</ArchiveLabel>
-        <h1 className="font-display text-4xl font-bold tracking-tight text-navy sm:text-5xl">Your archive</h1>
-      </header>
+      <PageHeader label="At a glance · Front page" title="Your archive" note="Notes from the shelves, as they stand today.">
+        <Link href="/items/new" className={BUTTON.primary}>
+          <PlusIcon className="size-4" />
+          File an item
+        </Link>
+      </PageHeader>
 
       {!totals.items ? (
         <EmptyState title="Nothing on the shelves yet" line="Figures appear once you file your first piece.">
@@ -100,13 +111,14 @@ export default function DashboardView() {
           </Link>
         </EmptyState>
       ) : (
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Hero totals={totals} />
-            <Tile label="Pieces" value={totals.items} note="on file" href="/collection" />
-            <Tile label="Wishlist" value={totals.wishes} note="still looking" href="/wishlist" />
+            <Tile label="Pieces" value={totals.items} note="on file" href="/collection" edge="!border-t-dusty" />
+            <Tile label="Wishlist" value={totals.wishes} note="still looking" href="/wishlist" edge="!border-t-coral" />
             <div className="sm:col-span-2">
               <Tile
+                edge="!border-t-butter"
                 label="Paid"
                 value={formatIdr(totals.costIdr) ?? 'Unknown'}
                 note={`Purchases recorded for ${totals.costed} of ${totals.items}`}
@@ -115,37 +127,41 @@ export default function DashboardView() {
           </div>
 
           <section aria-labelledby="recent-heading">
-            <h2 id="recent-heading" className="mb-3 font-display text-xl font-semibold text-navy">
-              Just filed
-            </h2>
-            <ul className="flex gap-4 overflow-x-auto pb-2">
+            <SectionHeading id="recent-heading" title="Just filed" note="Fresh from the sleeves" />
+            <ul className="flex gap-4 overflow-x-auto border-b-4 border-line-strong/25 px-2 pb-4 pt-2">
               {recentItems.map((item, index) => (
                 <li key={item.id} className={`w-36 shrink-0 ${index % 2 ? 'rotate-1' : '-rotate-1'}`}>
                   <Link
                     href={`/items/${item.id}`}
-                    className="group block rounded-card border border-line bg-surface p-2 shadow-card"
+                    className="group block rounded-card border border-line bg-surface p-2 shadow-card transition hover:-translate-y-1 hover:shadow-lift"
                   >
                     <CardImage
                       src={item.coverImageId && imageUrl(item.coverImageId, 'thumb')}
                       alt=""
                       photocard={item.category.slug === 'photocard'}
                     />
-                    <p className="mt-2 truncate text-sm font-semibold">{item.name}</p>
-                    <p className="text-xs text-muted-ink">{catalogLabel(item.catalogNo)}</p>
+                    <p className="mt-2 truncate font-display text-sm font-semibold text-navy">{item.name}</p>
+                    <p className="eyebrow text-dusty-ink">{catalogLabel(item.catalogNo)}</p>
                   </Link>
                 </li>
               ))}
             </ul>
           </section>
 
-          <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+          <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] [&>*]:min-w-0">
             <div className={PANEL}>
-              <Breakdown title="By category" rows={categories} />
+              <Breakdown
+                title="By category"
+                note="How it divides"
+                rows={categories}
+                slugs={Object.fromEntries((allCategories.data ?? []).map((c) => [c.name, c.slug]))}
+              />
             </div>
-            <div className="space-y-6">
+            <div className="min-w-0 space-y-6">
               <div className={PANEL}>
                 <ItemList
                   title="Latest prices"
+                  note="Seen in the market"
                   empty="No market prices recorded yet."
                   rows={recentPrices.map((price) => ({
                     key: price.id,
@@ -159,6 +175,7 @@ export default function DashboardView() {
               <div className={PANEL}>
                 <ItemList
                   title="Most valuable"
+                  note="Top shelf"
                   empty="No estimates yet."
                   rows={mostValuable.map((item) => ({
                     key: item.id,

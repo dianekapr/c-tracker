@@ -1,5 +1,8 @@
 'use client';
 
+import SectionHeading from '@/components/ui/SectionHeading';
+import { BackIcon, HeartIcon } from '@/components/ui/Icons';
+import CategoryTag from '@/components/ui/CategoryTag';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -86,21 +89,25 @@ export default function ItemDetail() {
 
   return (
     <>
-      <Link href="/collection" className="text-sm font-semibold text-navy underline">
-        ← Back to the shelves
+      <Link href="/collection" className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:underline">
+        <BackIcon className="size-4" />
+        Back to the shelves
       </Link>
       <div className="mt-4 grid gap-8 md:grid-cols-[minmax(0,22rem)_1fr]">
         <ImageStage key={item.updatedAt} item={item} />
 
         <div className="min-w-0 space-y-6">
           <header>
-            <ArchiveLabel>
-              {catalogLabel(item.catalogNo)} · {item.category.name}
-            </ArchiveLabel>
-            <h1 className="mt-1 break-words font-display text-3xl font-bold tracking-tight text-navy sm:text-4xl">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="eyebrow rounded border border-dashed border-dusty px-2 py-1 font-display text-dusty-ink">
+                {catalogLabel(item.catalogNo)}
+              </span>
+              <CategoryTag category={item.category} className="border border-line" />
+            </div>
+            <h1 className="mt-3 break-words font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-navy sm:text-5xl">
               {item.name}
             </h1>
-            <p className="font-accent text-lg italic">
+            <p className="mt-1.5 font-accent text-lg italic text-dusty-ink">
               {item.group.name} · {item.member?.name ?? item.unitName ?? 'Group'}
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
@@ -108,8 +115,8 @@ export default function ItemDetail() {
                 Edit
               </Link>
               <button type="button" className={BUTTON.secondary} aria-pressed={item.isFavorite} onClick={toggleFavorite}>
-                <span className="mr-2 text-coral" aria-hidden="true">
-                  {item.isFavorite ? '♥' : '♡'}
+                <span className="text-coral">
+                  <HeartIcon filled={item.isFavorite} className="size-4" />
                 </span>
                 Favourite
               </button>
@@ -120,7 +127,7 @@ export default function ItemDetail() {
           </header>
 
           <section className="grid gap-4 sm:grid-cols-2" aria-label="Cost and value">
-            <div className={PANEL}>
+            <div className={`${PANEL} border-t-4 !border-t-butter`}>
               <ArchiveLabel>Paid</ArchiveLabel>
               <p className="font-display text-2xl font-semibold text-navy">
                 {formatIdr(item.costIdr) ?? 'Unknown'}
@@ -129,7 +136,7 @@ export default function ItemDetail() {
                 {item.acquiredOn ? `Bought ${formatDate(item.acquiredOn)}` : 'No purchase recorded'}
               </p>
             </div>
-            <div className={PANEL}>
+            <div className={`${PANEL} border-t-4 !border-t-dusty`}>
               <ArchiveLabel>Estimated value</ArchiveLabel>
               <p className="font-display text-2xl font-semibold text-navy">
                 {formatIdr(valueIdr) ?? 'Not enough sales data'}
@@ -147,10 +154,10 @@ export default function ItemDetail() {
 
           <PurchaseLedger itemId={id} onChange={reload} />
 
-          <section className={PANEL} aria-labelledby="label-heading">
-            <h2 id="label-heading" className="mb-2 font-display text-xl font-semibold text-navy">
-              Specimen label
-            </h2>
+          <section className={`${PANEL} relative border-t-4 !border-t-coral`} aria-labelledby="label-heading">
+            {/* The punched hole of a specimen tag. */}
+            <span className="absolute right-4 top-4 size-3.5 rounded-full border border-line-strong/50 bg-cream" aria-hidden="true" />
+            <SectionHeading id="label-heading" title="Specimen label" note="The particulars" className="!mb-2" />
             <dl>
               <Row label="Era">{item.era?.name}</Row>
               <Row label="Release">{item.releaseName}</Row>

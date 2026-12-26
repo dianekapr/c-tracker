@@ -1,9 +1,10 @@
 'use client';
 
+import Select from '@/components/ui/Select';
+import PageHeader from '@/components/ui/PageHeader';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import ArchiveLabel from '@/components/ui/ArchiveLabel';
 import EmptyState from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/Toast';
 import PurchaseFields, { blankPurchase, purchasePayload } from '@/features/purchase/PurchaseFields';
@@ -44,25 +45,18 @@ function Form({ wish }) {
 
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6">
-      <header>
-        <ArchiveLabel>Wish granted</ArchiveLabel>
-        <h1 className="font-display text-4xl font-bold tracking-tight text-navy">Move to collection</h1>
-      </header>
+      <PageHeader label="Wish granted" title="Move to collection" note="One less thing to look for." />
       <div className={`${PANEL} grid gap-4 sm:grid-cols-2`}>
         <label className="block">
           <span className="mb-1 block text-sm font-semibold">Item name</span>
           <input className={INPUT} required maxLength={160} value={name} onChange={(e) => setName(e.target.value)} />
         </label>
-        <label className="block">
-          <span className="mb-1 block text-sm font-semibold">Condition</span>
-          <select className={INPUT} value={condition} onChange={(e) => setCondition(e.target.value)}>
-            {Object.entries(CONDITION_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          label="Condition"
+          value={condition}
+          onChange={setCondition}
+          options={Object.entries(CONDITION_LABELS)}
+        />
         <label className="block sm:col-span-2">
           <span className="mb-1 block text-sm font-semibold">Notes</span>
           <textarea className={INPUT} rows={3} maxLength={4000} value={notes} onChange={(e) => setNotes(e.target.value)} />

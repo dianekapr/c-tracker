@@ -1,39 +1,51 @@
 'use client';
 
+import { WISH_STATUS_TAGS } from '@/lib/palette';
+import Select from '@/components/ui/Select';
+import PageHeader from '@/components/ui/PageHeader';
+import { HeartIcon, PlusIcon } from '@/components/ui/Icons';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import ArchiveLabel from '@/components/ui/ArchiveLabel';
 import EmptyState from '@/components/ui/EmptyState';
 import { useApi } from '@/hooks/useApi';
 import { WISH_STATUS_LABELS, formatIdr } from '@/lib/format';
-import { BUTTON, INPUT, PANEL } from '@/lib/styles';
+import { BUTTON, INPUT } from '@/lib/styles';
 import { imageUrl } from '@/services/api';
 
 export const wishImageUrl = (id, size) => imageUrl(id, size).replace('/images/', '/wishlist-images/');
 
+// A page from a wish journal, held down with a strip of tape.
 function Slip({ wish }) {
   return (
     <Link
       href={`/wishlist/${wish.id}`}
-      className="flex gap-4 rounded-card border border-dashed border-line-strong bg-surface p-4 shadow-card transition hover:-translate-y-1"
+      className="group relative flex gap-4 rounded-card border border-line bg-surface p-4 pt-5 shadow-card transition hover:-translate-y-1 hover:shadow-lift"
     >
-      <div className="grid aspect-[2/3] w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-cream">
+      <span className="absolute -top-2 left-1/2 h-4 w-16 -translate-x-1/2 -rotate-2 bg-butter/70" aria-hidden="true" />
+      <div className="aspect-[2/3] w-20 shrink-0 self-start overflow-hidden rounded-xl bg-cream p-1">
         {wish.images[0] ? (
           // eslint-disable-next-line @next/next/no-img-element -- private image
-          <img src={wishImageUrl(wish.images[0].id, 'thumb')} alt="" loading="lazy" className="size-full object-cover" />
+          <img src={wishImageUrl(wish.images[0].id, 'thumb')} alt="" loading="lazy" className="size-full rounded-lg object-cover" />
         ) : (
-          <span className="font-accent text-xs italic text-muted-ink">No photo</span>
+          <div className="grid size-full place-items-center rounded-lg border border-dashed border-line-strong/60 text-dusty">
+            <HeartIcon />
+          </div>
         )}
       </div>
-      <div className="min-w-0">
-        <span className="rounded bg-butter px-2 py-0.5 text-[11px] font-semibold text-ink">
+      <div className="min-w-0 flex-1 border-l border-coral/40 pl-3">
+        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${WISH_STATUS_TAGS[wish.status]}`}>
           {WISH_STATUS_LABELS[wish.status]}
         </span>
-        <h3 className="mt-2 truncate font-display font-semibold text-navy">{wish.name}</h3>
-        <p className="truncate text-sm text-muted-ink">
+        <h3 className="mt-2 line-clamp-2 break-words font-display font-semibold leading-snug text-navy">{wish.name}</h3>
+        <p className="truncate text-xs text-muted-ink">
           {wish.group.name} · {wish.member?.name ?? wish.category.name}
         </p>
-        {wish.target && <p className="mt-1 text-sm font-medium">Target {formatIdr(wish.target.amountIdr)}</p>}
+        {wish.notes && <p className="mt-1.5 line-clamp-2 font-accent text-sm italic text-dusty-ink">{wish.notes}</p>}
+        {wish.target && (
+          <p className="mt-2 border-t border-dashed border-line-strong/40 pt-2 text-xs">
+            Target <span className="font-display text-sm font-semibold">{formatIdr(wish.target.amountIdr)}</span>
+          </p>
+        )}
       </div>
     </Link>
   );
@@ -58,37 +70,30 @@ export default function WishlistView() {
   }
 
   const select = (key, label, all, options) => (
-    <label className="block">
-      <span className="mb-1 block text-sm font-semibold">{label}</span>
-      <select className={INPUT} value={params.get(key) ?? ''} onChange={(e) => update({ [key]: e.target.value })}>
-        <option value="">{all}</option>
-        {options.map(([value, text]) => (
-          <option key={value} value={value}>
-            {text}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select
+      label={label}
+      value={params.get(key) ?? ''}
+      onChange={(value) => update({ [key]: value })}
+      options={[['', all], ...options]}
+    />
   );
 
   const { page = 1, pageCount = 0, total } = wishes.meta ?? {};
 
   return (
     <>
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <ArchiveLabel>Still looking</ArchiveLabel>
-          <h1 className="font-display text-4xl font-bold tracking-tight text-navy sm:text-5xl">Wishlist</h1>
-          <p className="mt-1 font-accent italic">
-            {total === undefined ? 'Counting…' : `${total} ${total === 1 ? 'wish' : 'wishes'}`}
-          </p>
-        </div>
+      <PageHeader
+        label="Still looking · Wish journal"
+        title="Wishlist"
+        note={total === undefined ? 'Counting…' : `${total} ${total === 1 ? 'wish' : 'wishes'} written down`}
+      >
         <Link href="/wishlist/new" className={BUTTON.primary}>
+          <PlusIcon className="size-4" />
           Add a wish
         </Link>
-      </header>
+      </PageHeader>
 
-      <div className={`${PANEL} grid gap-3 sm:grid-cols-4`}>
+      <div className="grid grid-cols-2 gap-3 rounded-card border border-line border-t-[3px] border-t-coral bg-surface p-4 shadow-card sm:p-5 lg:grid-cols-4">
         <label className="block">
           <span className="mb-1 block text-sm font-semibold">Search</span>
           <input
@@ -105,7 +110,7 @@ export default function WishlistView() {
         {select('group', 'Group', 'Any group', (groups.data ?? []).map((g) => [g.id, g.name]))}
       </div>
 
-      <section className="mt-6" aria-busy={wishes.loading} aria-label="Wishes">
+      <section className="mt-8" aria-busy={wishes.loading} aria-label="Wishes">
         {wishes.error ? (
           <EmptyState title="The wishlist would not open" line={wishes.error}>
             <button type="button" className={BUTTON.primary} onClick={wishes.reload}>
@@ -115,7 +120,7 @@ export default function WishlistView() {
         ) : !wishes.data ? (
           <div className="h-40 animate-pulse rounded-card bg-line" />
         ) : wishes.data.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-5 gap-y-6 sm:grid-cols-[repeat(auto-fill,minmax(19rem,1fr))]">
             {wishes.data.map((wish) => (
               <Slip key={wish.id} wish={wish} />
             ))}

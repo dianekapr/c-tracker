@@ -1,5 +1,6 @@
 'use client';
 
+import Select from '@/components/ui/Select';
 import { toMoney } from '@archive/shared/money';
 import { useId } from 'react';
 import { useApi } from '@/hooks/useApi';
@@ -60,16 +61,14 @@ export default function MoneyInput({ label, value, onChange, required, allowPaid
         {label}
       </label>
       <div className="flex gap-2">
-        <select
-          aria-label={`${label} currency`}
-          className={`${INPUT} !w-24 shrink-0`}
+        <Select
+          label={`${label} currency`}
+          hideLabel
+          className="w-28 shrink-0"
           value={value.currency}
-          onChange={(e) => set({ currency: e.target.value, fxRate: '', amountIdr: '' })}
-        >
-          {[...new Set([...CURRENCIES, value.currency])].map((code) => (
-            <option key={code}>{code}</option>
-          ))}
-        </select>
+          onChange={(currency) => set({ currency, fxRate: '', amountIdr: '' })}
+          options={[...new Set([...CURRENCIES, value.currency])].map((code) => [code, code])}
+        />
         <input
           id={id}
           className={INPUT}

@@ -1,16 +1,18 @@
+import SectionHeading from './SectionHeading';
 import Link from 'next/link';
 
 // Short linked rows used by the dashboard and reports.
-export default function ItemList({ title, rows, empty }) {
+export default function ItemList({ title, note, rows, empty }) {
   return (
     <div>
-      <h2 className="mb-2 font-display text-xl font-semibold text-navy">{title}</h2>
+      <SectionHeading title={title} note={note} className="!mb-2" />
       {rows.length ? (
         <ul>
           {rows.map((row) => (
             <li key={row.key} className="border-b border-dashed border-line last:border-0">
-              <Link href={`/items/${row.itemId}`} className="flex items-center justify-between gap-3 py-2.5 hover:bg-cream">
-                <span className="min-w-0">
+              <Link href={`/items/${row.itemId}`} className="group flex items-center gap-3 rounded-lg px-1 py-2.5 transition-colors hover:bg-cream">
+                <span className="size-1.5 shrink-0 rotate-45 bg-dusty group-hover:bg-coral" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{row.name}</span>
                   <span className="block truncate text-xs text-muted-ink">{row.note}</span>
                 </span>

@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- private images need the session cookie */
 import { useState } from 'react';
+import EmptySleeve from '@/components/ui/EmptySleeve';
 import { BUTTON } from '@/lib/styles';
 import { imageUrl } from '@/services/api';
 
@@ -16,8 +17,12 @@ export default function ImageStage({ item }) {
 
   if (!selected) {
     return (
-      <div className="grid aspect-[2/3] place-items-center rounded-card border-2 border-dashed border-line-strong">
-        <p className="font-accent italic text-muted-ink">No photo yet</p>
+      <div className="self-start rounded-card border border-line bg-surface p-4 shadow-card">
+        <div className="rounded-xl bg-cream p-3">
+          <div className="aspect-[2/3]">
+            <EmptySleeve />
+          </div>
+        </div>
       </div>
     );
   }

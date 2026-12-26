@@ -9,8 +9,8 @@ const DAY = 86_400_000;
 const tick = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' });
 
 // Sales are filled, listings hollow, so colour is never the only difference.
-const SaleDot = ({ cx, cy }) => <circle cx={cx} cy={cy} r={5} fill={SALE} stroke="#fff" strokeWidth={2} />;
-const ListingDot = ({ cx, cy }) => <circle cx={cx} cy={cy} r={4.5} fill="#fff" stroke={LISTING} strokeWidth={2} />;
+const SaleDot = ({ cx, cy }) => <circle cx={cx} cy={cy} r={5} fill={SALE} stroke="var(--color-surface)" strokeWidth={2} />;
+const ListingDot = ({ cx, cy }) => <circle cx={cx} cy={cy} r={4.5} fill="var(--color-surface)" stroke={LISTING} strokeWidth={2} />;
 const MedianMark = ({ cx, cy }) => <rect x={cx - 8} y={cy - 1.5} width={16} height={3} rx={1.5} fill={SALE} />;
 
 function Tip({ active, payload }) {

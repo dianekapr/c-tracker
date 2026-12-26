@@ -1,15 +1,17 @@
 'use client';
 
+import Select from '@/components/ui/Select';
+import SectionHeading from '@/components/ui/SectionHeading';
+import PageHeader from '@/components/ui/PageHeader';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
-import ArchiveLabel from '@/components/ui/ArchiveLabel';
 import Breakdown from '@/components/ui/Breakdown';
 import Delta from '@/components/ui/Delta';
 import EmptyState from '@/components/ui/EmptyState';
 import ItemList from '@/components/ui/ItemList';
 import { useApi } from '@/hooks/useApi';
 import { formatIdr, formatMonth } from '@/lib/format';
-import { BUTTON, INPUT, PANEL } from '@/lib/styles';
+import { BUTTON, PANEL } from '@/lib/styles';
 
 const loading = () => <div className="h-64 animate-pulse rounded-xl bg-line" />;
 const SpendingChart = dynamic(() => import('./ReportCharts').then((m) => m.SpendingChart), { ssr: false, loading });
@@ -61,21 +63,21 @@ const movers = (rows) =>
 
 export default function ReportsView() {
   const [months, setMonths] = useState('12');
+  const categories = useApi('/categories');
   const { data, error, reload, loading: busy } = useApi(`/reports?months=${months}`);
 
   return (
     <>
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <ArchiveLabel>Looking back</ArchiveLabel>
-          <h1 className="font-display text-4xl font-bold tracking-tight text-navy sm:text-5xl">Reports</h1>
-        </div>
-        <select aria-label="Period" className={`${INPUT} !w-auto`} value={months} onChange={(e) => setMonths(e.target.value)}>
-          <option value="6">Last 6 months</option>
-          <option value="12">Last 12 months</option>
-          <option value="24">Last 24 months</option>
-        </select>
-      </header>
+      <PageHeader label="Looking back · Ledger" title="Reports" note="Spending, value and what has moved.">
+        <Select
+          label="Period"
+          hideLabel
+          className="w-48"
+          value={months}
+          onChange={setMonths}
+          options={[['6', 'Last 6 months'], ['12', 'Last 12 months'], ['24', 'Last 24 months']]}
+        />
+      </PageHeader>
 
       {error ? (
         <EmptyState title="The reports would not open" line={error}>
@@ -88,9 +90,7 @@ export default function ReportsView() {
       ) : (
         <div className={`space-y-6 transition-opacity ${busy ? 'opacity-60' : ''}`} aria-busy={busy}>
           <section className={PANEL} aria-labelledby="spending-heading">
-            <h2 id="spending-heading" className="mb-3 font-display text-xl font-semibold text-navy">
-              Spending
-            </h2>
+            <SectionHeading id="spending-heading" title="Spending" note="Fig. 01" />
             {data.spending.some((row) => row.purchases) ? (
               <>
                 <SpendingChart rows={data.spending} />
@@ -105,9 +105,7 @@ export default function ReportsView() {
           </section>
 
           <section className={PANEL} aria-labelledby="value-heading">
-            <h2 id="value-heading" className="font-display text-xl font-semibold text-navy">
-              Value over time
-            </h2>
+            <SectionHeading id="value-heading" title="Value over time" note="Fig. 02" className="!mb-2" />
             <p className="mb-3 text-sm text-muted-ink">
               At each month end: pieces bought by then that had enough recent sales. The number of
               pieces can change from month to month.
@@ -134,24 +132,30 @@ export default function ReportsView() {
             )}
           </section>
 
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-2 [&>*]:min-w-0">
             <div className={PANEL}>
-              <ItemList title="Biggest rises" empty="Needs sales in two different months." rows={movers(data.increases)} />
+              <ItemList title="Biggest rises" note="Fig. 03" empty="Needs sales in two different months." rows={movers(data.increases)} />
             </div>
             <div className={PANEL}>
-              <ItemList title="Biggest falls" empty="No falls in this period." rows={movers(data.decreases)} />
+              <ItemList title="Biggest falls" note="Fig. 04" empty="No falls in this period." rows={movers(data.decreases)} />
             </div>
             <div className={PANEL}>
-              <Breakdown title="By category" rows={data.categories} />
+              <Breakdown
+                title="By category"
+                note="Fig. 05"
+                rows={data.categories}
+                slugs={Object.fromEntries((categories.data ?? []).map((c) => [c.name, c.slug]))}
+              />
               {!data.categories.length && <p className="font-accent text-sm italic">Nothing on file yet.</p>}
             </div>
             <div className={PANEL}>
-              <Breakdown title="By group" rows={data.groups} />
+              <Breakdown title="By group" note="Fig. 06" rows={data.groups} />
               {!data.groups.length && <p className="font-accent text-sm italic">Nothing on file yet.</p>}
             </div>
             <div className={`${PANEL} md:col-span-2`}>
               <ItemList
                 title="Most valuable"
+                note="Fig. 07"
                 empty="No estimates yet."
                 rows={data.mostValuable.map((item) => ({
                   key: item.id,

@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { CloseIcon, SearchIcon, SlidersIcon } from '@/components/ui/Icons';
+import Select from '@/components/ui/Select';
 import { CONDITION_LABELS } from '@/lib/format';
 import { INPUT } from '@/lib/styles';
 
@@ -17,20 +19,13 @@ const SORTS = [
   ['value:asc', 'Lowest value'],
 ];
 
-function Select({ label, value, onChange, options, ...props }) {
-  return (
-    <label className="block">
-      <span className="sr-only">{label}</span>
-      <select className={INPUT} value={value} onChange={(e) => onChange(e.target.value)} {...props}>
-        {options.map(([option, text]) => (
-          <option key={option} value={option}>
-            {text}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
+const RANGES = [
+  ['acquiredFrom', 'Bought from', 'date'],
+  ['acquiredTo', 'Bought until', 'date'],
+  ['priceMin', 'Minimum (IDR)', 'number'],
+  ['priceMax', 'Maximum (IDR)', 'number'],
+];
+const ADVANCED = ['condition', 'favorite', ...RANGES.map(([key]) => key)];
 
 export default function Filters({ params, groups, onChange }) {
   const get = (key) => params.get(key) ?? '';
@@ -51,50 +46,49 @@ export default function Filters({ params, groups, onChange }) {
     timer.current = setTimeout(() => onChange({ q: value.trim() }), 300);
   }
 
+  const advanced = ADVANCED.filter((key) => get(key)).length;
+  const [open, setOpen] = useState(advanced > 0);
+  const name = (list = [], id) => list.find((entry) => entry.id === id)?.name;
+
+  // What is narrowing the view, each removable on its own.
+  const chips = [
+    get('q') && ['q', `“${get('q')}”`, { q: '' }],
+    group && ['group', group.name, { group: '', member: '', era: '' }],
+    get('member') && ['member', name(group?.members, get('member')), { member: '' }],
+    get('era') && ['era', name(group?.eras, get('era')), { era: '' }],
+    get('condition') && ['condition', CONDITION_LABELS[get('condition')], { condition: '' }],
+    ...RANGES.map(([key, label]) => get(key) && [key, `${label}: ${get(key)}`, { [key]: '' }]),
+    get('favorite') === 'true' && ['favorite', 'Favourites only', { favorite: '' }],
+  ].filter(Boolean);
+
+  function clear(changes) {
+    if ('q' in changes) {
+      clearTimeout(timer.current);
+      search.current.value = '';
+    }
+    onChange(changes);
+  }
+
   return (
     <div className="space-y-3">
-      <label className="block">
-        <span className="sr-only">Search the archive</span>
-        <input
-          ref={search}
-          type="search"
-          defaultValue={q}
-          maxLength={100}
-          onChange={(e) => typed(e.target.value)}
-          placeholder="Search name, release, group or member"
-          className={INPUT}
-        />
-      </label>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Select
-          label="Group"
-          value={get('group')}
-          onChange={(value) => onChange({ group: value, member: '', era: '' })}
-          options={names('All groups', groups)}
-        />
-        <Select
-          label="Member"
-          value={get('member')}
-          disabled={!group}
-          onChange={(member) => onChange({ member })}
-          options={names('All members', group?.members)}
-        />
-        <Select
-          label="Era"
-          value={get('era')}
-          disabled={!group}
-          onChange={(era) => onChange({ era })}
-          options={names('All eras', group?.eras)}
-        />
-        <Select
-          label="Condition"
-          value={get('condition')}
-          onChange={(condition) => onChange({ condition })}
-          options={[['', 'Any condition'], ...Object.entries(CONDITION_LABELS)]}
-        />
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <label className="relative block flex-1">
+          <span className="sr-only">Search the archive</span>
+          <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-dusty-ink" />
+          <input
+            ref={search}
+            type="search"
+            defaultValue={q}
+            maxLength={100}
+            onChange={(e) => typed(e.target.value)}
+            placeholder="Search name, release, group or member"
+            className={`${INPUT} !pl-10`}
+          />
+        </label>
         <Select
           label="Sort by"
+          hideLabel
+          className="sm:w-52"
           value={`${get('sort') || 'added'}:${get('order') || 'desc'}`}
           onChange={(value) => {
             const [sort, order] = value.split(':');
@@ -104,17 +98,62 @@ export default function Filters({ params, groups, onChange }) {
         />
       </div>
 
-      <details className="text-sm">
-        <summary className="cursor-pointer font-semibold text-navy">Dates, price and favourites</summary>
-        <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-5">
-          {[
-            ['acquiredFrom', 'Bought from', 'date'],
-            ['acquiredTo', 'Bought until', 'date'],
-            ['priceMin', 'Minimum (IDR)', 'number'],
-            ['priceMax', 'Maximum (IDR)', 'number'],
-          ].map(([key, label, type]) => (
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1fr_auto]">
+        <Select
+          label="Group"
+          hideLabel
+          value={get('group')}
+          onChange={(value) => onChange({ group: value, member: '', era: '' })}
+          options={names('All groups', groups)}
+        />
+        <Select
+          label="Member"
+          hideLabel
+          value={get('member')}
+          disabled={!group}
+          onChange={(member) => onChange({ member })}
+          options={names('All members', group?.members)}
+        />
+        <Select
+          label="Era"
+          hideLabel
+          value={get('era')}
+          disabled={!group}
+          onChange={(era) => onChange({ era })}
+          options={names('All eras', group?.eras)}
+        />
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="more-filters"
+          onClick={() => setOpen((v) => !v)}
+          className="flex min-h-11 items-center justify-center gap-2 rounded-input border border-dashed border-dusty px-4 text-sm font-semibold text-navy transition-colors hover:bg-dusty/10 aria-expanded:border-solid aria-expanded:bg-dusty/15"
+        >
+          <SlidersIcon className="size-4" />
+          More filters
+          {advanced > 0 && (
+            <span className="grid size-5 place-items-center rounded-full bg-coral font-display text-xs text-ink">{advanced}</span>
+          )}
+        </button>
+      </div>
+
+      <div id="more-filters" hidden={!open} className="rounded-xl bg-cream/70 p-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Select
+            label="Condition"
+            value={get('condition')}
+            onChange={(condition) => onChange({ condition })}
+            options={[['', 'Any'], ...Object.entries(CONDITION_LABELS)]}
+          />
+          <Select
+            label="Price means"
+            value={get('priceBasis') || 'cost'}
+            onChange={(priceBasis) => onChange({ priceBasis })}
+            options={[['cost', 'What I paid'], ['value', 'Estimated value']]}
+          />
+          {RANGES.map(([key, label, type]) => (
             <label key={key} className="block">
-              <span className="mb-1 block text-muted-ink">{label}</span>
+              <span className="mb-1 block text-sm font-semibold">{label}</span>
               <input
                 type={type}
                 min={type === 'number' ? 0 : undefined}
@@ -124,17 +163,8 @@ export default function Filters({ params, groups, onChange }) {
               />
             </label>
           ))}
-          <label className="block">
-            <span className="mb-1 block text-muted-ink">Price means</span>
-            <Select
-              label="Price means"
-              value={get('priceBasis') || 'cost'}
-              onChange={(priceBasis) => onChange({ priceBasis })}
-              options={[['cost', 'What I paid'], ['value', 'Estimated value']]}
-            />
-          </label>
         </div>
-        <label className="mt-3 flex items-center gap-2">
+        <label className="mt-3 flex items-center gap-2 text-sm font-semibold">
           <input
             type="checkbox"
             checked={get('favorite') === 'true'}
@@ -142,7 +172,25 @@ export default function Filters({ params, groups, onChange }) {
           />
           Favourites only
         </label>
-      </details>
+      </div>
+
+      {chips.length > 0 && (
+        <ul className="flex flex-wrap items-center gap-2" aria-label="Active filters">
+          {chips.map(([key, text, changes]) => (
+            <li key={key}>
+              <button
+                type="button"
+                onClick={() => clear(changes)}
+                className="flex items-center gap-1.5 rounded-full bg-dusty/20 py-1 pl-3 pr-2 text-xs font-semibold hover:bg-dusty/35"
+              >
+                <span className="sr-only">Remove filter </span>
+                {text}
+                <CloseIcon className="size-3.5" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

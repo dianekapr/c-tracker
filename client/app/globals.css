@@ -19,6 +19,8 @@
   --color-success-ink: #47684f;
   --color-danger-ink: #9e4542;
   --color-line-strong: #968970;
+  --color-coral-ink: #9c4a3e;
+  --color-dusty-ink: #4a6781;
 
   /* Chart marks: stronger steps of navy and coral, checked for colour blindness. */
   --color-chart-sale: #3b6ea5;
@@ -30,6 +32,7 @@
   --radius-input: 10px;
 
   --shadow-card: 0 1px 2px rgb(41 55 70 / 0.05), 0 8px 24px -16px rgb(41 55 70 / 0.25);
+  --shadow-lift: 0 2px 4px rgb(41 55 70 / 0.08), 0 18px 32px -18px rgb(41 55 70 / 0.45);
 }
 
 /* `inline` because next/font sets these variables at runtime. */
@@ -37,6 +40,14 @@
   --font-display: var(--font-space-grotesk), system-ui, sans-serif;
   --font-body: var(--font-dm-sans), system-ui, sans-serif;
   --font-accent: var(--font-fraunces), Georgia, serif;
+}
+
+/* Small capitals used for archive labels and reference numbers. */
+@utility eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
 }
 
 @layer base {
@@ -49,6 +60,101 @@
   :focus-visible {
     outline: 2px solid var(--color-navy);
     outline-offset: 2px;
+  }
+
+  /* Form controls that browsers draw their own way. */
+  input[type='checkbox'],
+  input[type='radio'] {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1.5px solid var(--color-line-strong);
+    border-radius: 0.3rem;
+    background: var(--color-surface);
+    cursor: pointer;
+  }
+
+  input[type='radio'] {
+    border-radius: 999px;
+  }
+
+  input[type='checkbox']:checked,
+  input[type='radio']:checked {
+    border-color: var(--color-navy);
+    background: var(--color-navy);
+  }
+
+  input[type='checkbox']:checked::after {
+    content: '';
+    width: 0.3rem;
+    height: 0.6rem;
+    margin-top: -0.1rem;
+    border: solid var(--color-surface);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  input[type='radio']:checked::after {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: var(--color-surface);
+  }
+
+  input[type='number'] {
+    appearance: textfield;
+  }
+
+  input::-webkit-inner-spin-button,
+  input::-webkit-outer-spin-button,
+  input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
+  input[type='date'] {
+    appearance: none;
+    text-align: left;
+  }
+
+  input::-webkit-date-and-time-value {
+    text-align: left;
+  }
+
+  input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.55;
+  }
+
+  /* The suggestion list of a free-text box needs no arrow. */
+  input[list]::-webkit-calendar-picker-indicator {
+    display: none !important;
+  }
+
+  summary {
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '';
+    display: inline-block;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-left: 0.5rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-0.15rem) rotate(45deg);
+  }
+
+  details[open] > summary::after {
+    transform: translateY(0.05rem) rotate(225deg);
   }
 
   @keyframes rise {

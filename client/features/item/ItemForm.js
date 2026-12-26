@@ -1,12 +1,13 @@
 'use client';
 
+import Select from '@/components/ui/Select';
+import PageHeader from '@/components/ui/PageHeader';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import ArchiveLabel from '@/components/ui/ArchiveLabel';
 import { useToast } from '@/components/ui/Toast';
 import { CardImage } from '@/features/collection/SpecimenCard';
-import { CONDITION_LABELS } from '@/lib/format';
+import { CONDITION_LABELS, catalogLabel } from '@/lib/format';
 import { BUTTON, INPUT, PANEL } from '@/lib/styles';
 import { apiDelete, apiPatch, apiPost, apiUpload, imageUrl } from '@/services/api';
 import ImageFields, { slotsFor } from './ImageFields';
@@ -30,10 +31,14 @@ function initialValues(item) {
   };
 }
 
-function Section({ title, children }) {
+// A numbered part of the catalogue card.
+function Section({ number, title, children }) {
   return (
     <fieldset className={PANEL}>
-      <legend className="float-left mb-4 w-full font-display text-lg font-semibold text-navy">{title}</legend>
+      <legend className="float-left mb-4 flex w-full items-baseline gap-3 border-b border-dashed border-line-strong/40 pb-3 font-display text-lg font-semibold text-navy">
+        <span className="text-sm text-coral-ink">{number}</span>
+        {title}
+      </legend>
       <div className="clear-both grid gap-4 sm:grid-cols-2">{children}</div>
     </fieldset>
   );
@@ -131,26 +136,21 @@ export default function ItemForm({ item, categories, initialGroups }) {
   return (
     <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[1fr_14rem]">
       <div className="min-w-0 space-y-6">
-        <header>
-          <ArchiveLabel>Catalogue card</ArchiveLabel>
-          <h1 className="font-display text-4xl font-bold tracking-tight text-navy">
-            {item ? 'Edit item' : 'File an item'}
-          </h1>
-        </header>
+        <PageHeader
+          label="Catalogue card"
+          title={item ? 'Edit item' : 'File an item'}
+          note={item ? catalogLabel(item.catalogNo) : 'A new entry for the archive.'}
+        />
 
-        <Section title="What it is">
+        <Section number="01" title="What it is">
           {input('name', 'Item name', { required: true, maxLength: 160 })}
-          <label className="block">
-            <span className="mb-1 block text-sm font-semibold">Category</span>
-            <select className={INPUT} required value={values.categoryId} onChange={(e) => changeCategory(e.target.value)}>
-              <option value="">Choose a category</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            label="Category"
+            required
+            value={values.categoryId}
+            onChange={changeCategory}
+            options={[['', 'Choose a category'], ...categories.map((c) => [c.id, c.name])]}
+          />
           <TaxonomyPicker
             label="Group"
             required
@@ -172,7 +172,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
           {!values.memberId && input('unitName', 'Unit name (optional)', { maxLength: 80 })}
         </Section>
 
-        <Section title="Release">
+        <Section number="02" title="Release">
           <TaxonomyPicker
             label="Era"
             disabled={!group}
@@ -187,17 +187,13 @@ export default function ItemForm({ item, categories, initialGroups }) {
           {input('itemType', 'Item type', { maxLength: 80, placeholder: 'e.g. Pre-order benefit' })}
         </Section>
 
-        <Section title="Condition and notes">
-          <label className="block">
-            <span className="mb-1 block text-sm font-semibold">Condition</span>
-            <select className={INPUT} value={values.condition} onChange={(e) => set('condition', e.target.value)}>
-              {Object.entries(CONDITION_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+        <Section number="03" title="Condition and notes">
+          <Select
+            label="Condition"
+            value={values.condition}
+            onChange={(condition) => set('condition', condition)}
+            options={Object.entries(CONDITION_LABELS)}
+          />
           <label className="flex items-center gap-2 self-end py-2 text-sm font-semibold">
             <input type="checkbox" checked={values.isFavorite} onChange={(e) => set('isFavorite', e.target.checked)} />
             Mark as favourite
@@ -222,7 +218,10 @@ export default function ItemForm({ item, categories, initialGroups }) {
         </Section>
 
         <fieldset className={PANEL}>
-          <legend className="float-left mb-1 w-full font-display text-lg font-semibold text-navy">Photos</legend>
+          <legend className="float-left mb-1 flex w-full items-baseline gap-3 font-display text-lg font-semibold text-navy">
+            <span className="text-sm text-coral-ink">04</span>
+            Photos
+          </legend>
           <p className="clear-both mb-4 text-sm text-muted-ink">
             JPEG, PNG or WebP up to 10 MB. Location data is removed.
           </p>
@@ -252,6 +251,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
 
       <aside className="hidden lg:block" aria-hidden="true">
         <div className="sticky top-8 rotate-2 rounded-card border border-line bg-surface p-2.5 shadow-card">
+          <p className="eyebrow mb-2 text-center text-muted-ink">Preview</p>
           <CardImage src={preview} alt="" photocard={category?.slug === 'photocard'} />
           <p className="mt-3 truncate font-display font-semibold text-navy">{values.name || 'Untitled'}</p>
           <p className="truncate text-sm text-muted-ink">{group?.name ?? 'No group yet'}</p>

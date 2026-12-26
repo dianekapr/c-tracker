@@ -201,10 +201,14 @@ Text rules:
 - Dusty secondary buttons are a dusty outline or tint with navy text.
 - Gain and loss always show a sign and an arrow as well as colour.
 
-Fonts: Space Grotesk (titles, numbers), DM Sans (body), Fraunces (sparing accents). Radius: cards 16px, buttons 12px, inputs 10px.
+Fonts: Space Grotesk (titles, numbers), DM Sans (body), Fraunces (sparing accents, upright and italic). Radius: cards 16px, buttons 12px, inputs 10px. Small coloured text uses `coral-ink` `#9C4A3E` or `dusty-ink` `#4A6781`. Category and wish-status colours live in `client/lib/palette.js`.
 
 | Component | Behaviour |
 |---|---|
+| `PageHeader`, `SectionHeading` | Archive label, title and Fraunces note; the same masthead on every page |
+| `Select` | The only dropdown: ARIA select-only combobox, keyboard and type-ahead, with a hidden native control for `required` |
+| `CategoryTag` | Paper tag with the category colour and name |
+| `Icons` | One family of hand-written line icons |
 | `Money` | IDR first; original amount and rate below in small muted-ink, e.g. "KRW 15,000 at 11.50" |
 | `MoneyInput` | Amount and currency; for non-IDR, a rate or rupiah-paid switch with a live preview |
 | `ValuationStamp` | `GOOD`, `LOW`, `STALE`, or a "Not enough sales" stamp. Never shows 0 for unknown |

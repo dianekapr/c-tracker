@@ -1,10 +1,12 @@
 'use client';
 
+import Select from '@/components/ui/Select';
+import SectionHeading from '@/components/ui/SectionHeading';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { useApi } from '@/hooks/useApi';
 import { formatIdr, formatMonth } from '@/lib/format';
-import { INPUT, PANEL } from '@/lib/styles';
+import { PANEL } from '@/lib/styles';
 
 // The chart library is only downloaded when there is something to draw.
 const Chart = dynamic(() => import('./PriceHistoryChart'), {
@@ -33,25 +35,18 @@ export default function PriceHistory({ itemId, version }) {
   const filtered = Object.values(filters).some(Boolean);
 
   const select = (key, label, options) => (
-    <select
-      aria-label={label}
-      className={INPUT}
+    <Select
+      label={label}
+      hideLabel
       value={filters[key]}
-      onChange={(e) => setFilters((f) => ({ ...f, [key]: e.target.value }))}
-    >
-      {options.map(([value, text]) => (
-        <option key={value} value={value}>
-          {text}
-        </option>
-      ))}
-    </select>
+      options={options}
+      onChange={(value) => setFilters((f) => ({ ...f, [key]: value }))}
+    />
   );
 
   return (
     <section className={PANEL} aria-labelledby="history-heading">
-      <h2 id="history-heading" className="mb-3 font-display text-xl font-semibold text-navy">
-        Price history
-      </h2>
+      <SectionHeading id="history-heading" title="Price history" note="How the market has moved" />
       <div className="mb-4 grid gap-2 sm:grid-cols-3">
         {select('period', 'Period', Object.entries(PERIODS).sort(([a], [b]) => Number(a) - Number(b)))}
         {select('type', 'Type', [['', 'Sales and listings'], ['SALE', 'Sales only'], ['LISTING', 'Listings only']])}

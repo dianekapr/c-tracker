@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import EyeIcon from '@/components/ui/EyeIcon';
+import { BUTTON, INPUT } from '@/lib/styles';
 import { apiPost } from '@/services/api';
 
 const EMAIL = { name: 'email', label: 'Email', type: 'email', autoComplete: 'username' };
@@ -45,7 +46,7 @@ function Field({ name, label, type, ...input }) {
           // A shown password must not be capitalised or "corrected" by the keyboard.
           autoCapitalize="none"
           spellCheck={false}
-          className={`w-full rounded-input border border-line-strong bg-surface px-3.5 py-2.5 ${secret ? 'pr-12' : ''}`}
+          className={`${INPUT} !text-base ${secret ? '!pr-12' : ''}`}
         />
         {secret && (
           <button
@@ -88,11 +89,7 @@ export default function AuthForm({ mode }) {
       <p role="alert" className="min-h-5 text-sm font-semibold text-danger-ink">
         {error}
       </p>
-      <button
-        type="submit"
-        disabled={busy}
-        className="w-full rounded-button bg-navy px-5 py-3 text-sm font-semibold text-white transition hover:-translate-y-px hover:shadow-card active:translate-y-0 disabled:opacity-60"
-      >
+      <button type="submit" disabled={busy} className={`${BUTTON.primary} w-full`}>
         {busy ? busyLabel : submit}
       </button>
     </form>

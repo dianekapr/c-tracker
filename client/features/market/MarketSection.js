@@ -1,5 +1,6 @@
 'use client';
 
+import SectionHeading from '@/components/ui/SectionHeading';
 import { useState } from 'react';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import Money from '@/components/ui/Money';
@@ -64,9 +65,7 @@ export default function MarketSection({ itemId, onChange }) {
 
       <section className={PANEL} aria-labelledby="prices-heading">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="prices-heading" className="font-display text-xl font-semibold text-navy">
-            Market log
-          </h2>
+          <SectionHeading id="prices-heading" title="Market log" note="Sales and listings" className="!mb-0" />
           {editing !== 'new' && (
             <button type="button" className={BUTTON.secondary} onClick={() => setEditing('new')}>
               Record a price

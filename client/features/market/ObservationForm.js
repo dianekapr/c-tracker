@@ -1,5 +1,6 @@
 'use client';
 
+import Select from '@/components/ui/Select';
 import { useState } from 'react';
 import MoneyInput, { BLANK_MONEY, moneyFrom, moneyPayload } from '@/components/ui/MoneyInput';
 import { useToast } from '@/components/ui/Toast';
@@ -49,12 +50,9 @@ export default function ObservationForm({ itemId, observation, sources, onDone, 
     </label>
   );
   const bind = (key) => ({ className: INPUT, value: values[key], onChange: (e) => set(key, e.target.value) });
-  const options = (labels) =>
-    Object.entries(labels).map(([value, text]) => (
-      <option key={value} value={value}>
-        {text}
-      </option>
-    ));
+  const picker = (key, label, labels) => (
+    <Select label={label} value={values[key]} options={Object.entries(labels)} onChange={(value) => set(key, value)} />
+  );
 
   return (
     <form onSubmit={submit} className="mt-3 rounded-xl bg-cream p-4">
@@ -80,8 +78,8 @@ export default function ObservationForm({ itemId, observation, sources, onDone, 
         <MoneyInput label={sale ? 'Sold for' : 'Asking price'} required allowPaid={false} value={price} onChange={setPrice} />
         {field(sale ? 'Sale date' : 'Date seen', <input type="date" required max={todayDate()} {...bind('observedOn')} />)}
         {field('Source', <input required maxLength={80} list="price-sources" placeholder="Where you saw it" {...bind('source')} />)}
-        {!sale && field('Listing status', <select {...bind('status')}>{options(LISTING_STATUS_LABELS)}</select>)}
-        {field('Condition', <select {...bind('condition')}>{options(CONDITION_LABELS)}</select>)}
+        {!sale && picker('status', 'Listing status', LISTING_STATUS_LABELS)}
+        {picker('condition', 'Condition', CONDITION_LABELS)}
         {field('Link (optional)', <input type="url" maxLength={2000} placeholder="https://" {...bind('listingUrl')} />, true)}
         {field('Notes', <textarea rows={2} maxLength={2000} {...bind('notes')} />, true)}
       </div>

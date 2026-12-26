@@ -1,13 +1,16 @@
+import { BAR_COLORS, categoryColor } from '@/lib/palette';
+import SectionHeading from './SectionHeading';
 import { formatIdr } from '@/lib/format';
 
 // Item counts as bars of one hue; money figures as text beside them.
-export default function Breakdown({ title, rows }) {
+// `slugs` maps a row name to its category, so bars match the category tags.
+export default function Breakdown({ title, note, rows, slugs = {} }) {
   const most = Math.max(1, ...rows.map((row) => row.items));
   return (
     <div>
-      <h2 className="mb-3 font-display text-xl font-semibold text-navy">{title}</h2>
+      <SectionHeading title={title} note={note} />
       <ul className="space-y-3">
-        {rows.map((row) => (
+        {rows.map((row, index) => (
           <li key={row.name}>
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <span className="min-w-0 truncate font-semibold">{row.name}</span>
@@ -16,7 +19,9 @@ export default function Breakdown({ title, rows }) {
               </span>
             </div>
             <div className="mt-1 h-2 rounded bg-cream" aria-hidden="true">
-              <div className="h-2 rounded bg-navy" style={{ width: `${(row.items / most) * 100}%` }} />
+              <div
+                className={`h-2 rounded ${slugs[row.name] ? categoryColor(slugs[row.name]).dot : BAR_COLORS[index % BAR_COLORS.length]}`}
+                style={{ width: `${(row.items / most) * 100}%` }} />
             </div>
             <p className="mt-1 text-xs text-muted-ink">
               Paid {formatIdr(row.costIdr) ?? 'unknown'} · Value{' '}
