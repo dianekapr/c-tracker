@@ -57,6 +57,15 @@ export default function MarketSection({ item, onChange }) {
     onChange();
   }
 
+  async function setStatus(row, action, done) {
+    setBusy(true);
+    const { ok, message } = await apiPost(`/observations/${row.id}/${action}`);
+    setBusy(false);
+    if (!ok) return toast(message, 'error');
+    toast(done);
+    saved();
+  }
+
   async function voidObservation() {
     setBusy(true);
     const { ok, message } = await apiPost(`/observations/${voiding.id}/void`);
@@ -154,7 +163,27 @@ export default function MarketSection({ item, onChange }) {
                           <button type="button" className={BUTTON.secondary} onClick={() => setSelling(row.id)}>
                             Mark as sold
                           </button>
+                          {row.status !== 'REMOVED' && (
+                            <button
+                              type="button"
+                              className={BUTTON.secondary}
+                              disabled={busy}
+                              onClick={() => setStatus(row, 'removed', 'Marked as no longer listed')}
+                            >
+                              No longer listed
+                            </button>
+                          )}
                         </>
+                      )}
+                      {!row.voidedAt && (row.type === 'SALE' || ['REMOVED', 'UNKNOWN'].includes(row.status)) && (
+                        <button
+                          type="button"
+                          className={BUTTON.secondary}
+                          disabled={busy}
+                          onClick={() => setStatus(row, 'relist', 'Marked as still on sale')}
+                        >
+                          Still on sale
+                        </button>
                       )}
                       {!row.voidedAt && (
                         <>

@@ -14,7 +14,7 @@ export default function ObservationForm({ itemId, observation, listing, sources,
   const toast = useToast();
   const from = observation ?? listing;
   const [values, setValues] = useState(() => ({
-    type: observation?.type ?? 'SALE',
+    type: observation?.type ?? (listing ? 'SALE' : 'LISTING'),
     status: observation?.status ?? 'ACTIVE',
     observedOn: observation?.observedOn ?? todayDate(),
     // Blank when it came from the link, so it follows a changed link.
@@ -77,8 +77,8 @@ export default function ObservationForm({ itemId, observation, listing, sources,
           <legend className="mb-1 text-sm font-semibold">What did you see?</legend>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
             {[
+              ['LISTING', 'A listing', 'still on sale, not counted'],
               ['SALE', 'A completed sale', 'counts towards the value'],
-              ['LISTING', 'A listing', 'asking price, not counted'],
             ].map(([value, title, hint]) => (
               <label key={value} className="flex items-center gap-2">
                 <input type="radio" name="type" checked={values.type === value} onChange={() => set('type', value)} />

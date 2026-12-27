@@ -81,6 +81,36 @@ describe('market observations', () => {
     await a.agent.post(`/api/v1/observations/${sale.id}/sold`).send(sold()).expect(409);
   });
 
+  it('takes a listing off sale and puts it, or a sale, back on sale', async () => {
+    const listingUrl = 'https://example.com/card';
+    const act = (row, action, agent = a.agent) => agent.post(`/api/v1/observations/${row.id}/${action}`);
+    const statuses = async () =>
+      (await get('/observations')).filter((o) => !o.voidedAt).map((o) => `${o.type}:${o.status}`).sort();
+    await record('LISTING', 500000, { listingUrl, observedOn: daysAgo(20) });
+    const listing = await record('LISTING', 400000, { listingUrl });
+
+    await act(listing, 'removed', b.agent).expect(404);
+    await act(listing, 'removed').expect(200);
+    expect(await statuses()).toEqual(['LISTING:REMOVED', 'LISTING:REMOVED']);
+    await act(listing, 'relist').expect(200);
+    expect(await statuses()).toEqual(['LISTING:ACTIVE', 'LISTING:ACTIVE']);
+
+    const data = body('SALE', 350000, { listingUrl });
+    delete data.type;
+    const sale = (await a.agent.post(`/api/v1/observations/${listing.id}/sold`).send(data).expect(201)).body.data;
+    await act(listing, 'removed').expect(409);
+    await act(listing, 'relist').expect(409);
+    await act(sale, 'relist').expect(200);
+    expect(await statuses()).toEqual(['LISTING:ACTIVE', 'LISTING:ACTIVE']);
+    expect(await get('/valuation')).toMatchObject({ valueIdr: null, askingReference: { count: 1 } });
+    await act(sale, 'relist').expect(409);
+
+    // Recorded as a sale by mistake: it becomes the listing it was.
+    const mistake = await record('SALE', 900000, { listingUrl: 'https://example.com/other' });
+    await act(mistake, 'relist').expect(200);
+    expect(await get('/valuation')).toMatchObject({ valueIdr: null, askingReference: { count: 2 } });
+  });
+
   it('counts a repeated listing once, using its latest sighting', async () => {
     const listingUrl = 'https://example.com/card';
     await record('LISTING', 500000, { listingUrl, observedOn: daysAgo(20) });

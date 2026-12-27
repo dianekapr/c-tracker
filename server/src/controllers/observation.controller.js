@@ -16,6 +16,12 @@ export function createObservationController({ observations }) {
       const data = await observations.markSold(req.user.id, req.valid.params.id, req.valid.body);
       res.status(201).json({ data });
     },
+    async removed(req, res) {
+      res.json({ data: await observations.markRemoved(req.user.id, req.valid.params.id) });
+    },
+    async relist(req, res) {
+      res.json({ data: await observations.relist(req.user.id, req.valid.params.id) });
+    },
     async void(req, res) {
       res.json({ data: await observations.void(req.user.id, req.valid.params.id) });
     },

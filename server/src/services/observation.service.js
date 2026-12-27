@@ -189,6 +189,68 @@ export function createObservationService({ db, items, today, cache }) {
       });
       return present(row);
     },
+    // Every sighting of the same address changes together.
+    async markRemoved(userId, id) {
+      const listing = await findOwned(userId, id);
+      if (listing.type !== 'LISTING') {
+        throw new AppError(409, 'NOT_A_LISTING', 'Only a listing can be taken off sale');
+      }
+      if (listing.status === 'SOLD') {
+        throw new AppError(409, 'ALREADY_SOLD', 'This listing is already marked sold');
+      }
+      const same = listing.listingUrl ? { listingUrl: listing.listingUrl } : { id };
+      await db.marketObservation.updateMany({
+        where: {
+          itemId: listing.itemId,
+          type: 'LISTING',
+          voidedAt: null,
+          status: { not: 'SOLD' },
+          ...same,
+        },
+        data: { status: 'REMOVED' },
+      });
+      return present(await db.marketObservation.findUnique({ where: { id } }));
+    },
+    // Undoes "sold" or "removed". A sale recorded for a listing is voided and the
+    // listing reopened; a sale with no listing behind it was one all along.
+    async relist(userId, id) {
+      const row = await findOwned(userId, id);
+      const { itemId, listingUrl } = row;
+      const listings = {
+        itemId,
+        type: 'LISTING',
+        voidedAt: null,
+        ...(listingUrl ? { listingUrl } : { id }),
+      };
+      if (row.type === 'LISTING') {
+        if (row.status === 'SOLD') {
+          throw new AppError(409, 'ALREADY_SOLD', 'Use the sale to put this listing back on sale');
+        }
+        await db.marketObservation.updateMany({
+          where: { ...listings, status: { not: 'SOLD' } },
+          data: { status: 'ACTIVE' },
+        });
+      } else {
+        await db.$transaction(async (tx) => {
+          const sold = listingUrl
+            ? await tx.marketObservation.count({ where: { ...listings, status: 'SOLD' } })
+            : 0;
+          const { count } = await tx.marketObservation.updateMany({
+            where: { id, type: 'SALE', voidedAt: null },
+            data: sold ? { voidedAt: new Date() } : { type: 'LISTING', status: 'ACTIVE' },
+          });
+          if (!count) throw new AppError(409, 'CHANGED', 'This entry has already changed');
+          if (!sold) return;
+          const otherSales = await tx.marketObservation.count({
+            where: { itemId, listingUrl, type: 'SALE', voidedAt: null },
+          });
+          if (!otherSales) {
+            await tx.marketObservation.updateMany({ where: listings, data: { status: 'ACTIVE' } });
+          }
+        });
+      }
+      return present(await db.marketObservation.findUnique({ where: { id } }));
+    },
     async void(userId, id) {
       await findOwned(userId, id);
       return present(

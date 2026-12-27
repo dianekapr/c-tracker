@@ -36,6 +36,8 @@ export function observationRoutes({ observations, authenticate }) {
     validate(listingSoldSchema),
     controller.sold,
   );
+  router.post('/observations/:id/removed', authenticate, id, controller.removed);
+  router.post('/observations/:id/relist', authenticate, id, controller.relist);
   router.post('/observations/:id/void', authenticate, id, controller.void);
   router.get('/items/:id/valuation', authenticate, id, controller.valuation);
   router.get(
