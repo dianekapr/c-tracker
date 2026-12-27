@@ -1,14 +1,16 @@
 'use client';
 
-import { WISH_STATUS_ACCENTS, WISH_STATUS_TAGS } from '@/lib/palette';
+import { WISH_STATUS_TAGS } from '@/lib/palette';
 import Select from '@/components/ui/Select';
 import PageHeader from '@/components/ui/PageHeader';
-import { HeartIcon, PlusIcon } from '@/components/ui/Icons';
+import { PlusIcon } from '@/components/ui/Icons';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import FlipCard from '@/features/item/FlipCard';
 import ActivityTag from '@/components/ui/ActivityTag';
+import CategoryTag from '@/components/ui/CategoryTag';
+import { CARD, CARD_GRID, CardImage } from '@/features/collection/SpecimenCard';
 import EmptyState from '@/components/ui/EmptyState';
 import { useApi } from '@/hooks/useApi';
 import { WISH_STATUS_LABELS, formatIdr } from '@/lib/format';
@@ -18,67 +20,57 @@ import { t } from '@/lib/i18n';
 
 export const wishImageUrl = (id, size) => imageUrl(id, size).replace('/images/', '/wishlist-images/');
 
-const SLIP = 'group flex gap-4 rounded-card bg-surface/70 p-4 transition hover:-translate-y-1 hover:bg-surface';
-
-// A photocard with a photo turns over where it lies, so only its text opens the
-// wish. Everything else opens from anywhere on the card.
+// Laid out like a collection card: the picture, then its caption. A photocard
+// turns over where it lies, so only its caption opens the wish.
 function Slip({ wish }) {
   const [turns, setTurns] = useState(0);
   const href = `/wishlist/${wish.id}`;
-  const photo = (role) => {
-    const image = wish.images.find((i) => i.role === role);
-    return image && wishImageUrl(image.id, 'card');
-  };
-  const front = photo('FRONT');
-  const back = photo('BACK');
-  const flips = wish.category.slug === 'photocard' && Boolean(front || back);
-  const main = photo('MAIN') ?? (wish.images[0] && wishImageUrl(wish.images[0].id, 'card'));
+  const photo = (image) => image && wishImageUrl(image.id, 'card');
+  const role = (name) => photo(wish.images.find((image) => image.role === name));
+  const flips = wish.category.slug === 'photocard';
 
-  const picture = flips ? (
-    <div className="w-28 shrink-0 self-start">
-      <FlipCard name={wish.name} front={front} back={back} turns={turns} onTurn={setTurns} />
-    </div>
-  ) : (
-    <div className={`aspect-[2/3] w-28 shrink-0 self-start overflow-hidden rounded-2xl ${WISH_STATUS_ACCENTS[wish.status].mat}`}>
-      {main ? (
-        // eslint-disable-next-line @next/next/no-img-element -- private image
-        <img src={main} alt="" loading="lazy" className="size-full object-cover" />
+  const picture = (
+    <div className="relative">
+      {flips ? (
+        <FlipCard name={wish.name} front={role('FRONT')} back={role('BACK')} turns={turns} onTurn={setTurns} />
       ) : (
-        <div className="grid size-full place-items-center text-coral-ink">
-          <HeartIcon />
-        </div>
+        <CardImage src={role('MAIN') ?? photo(wish.images[0])} alt="" category={wish.category.slug} />
       )}
+      {/* Tags rest on the foot of the picture. */}
+      <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-10 flex flex-wrap gap-1">
+        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-card ${WISH_STATUS_TAGS[wish.status]}`}>
+          {WISH_STATUS_LABELS[wish.status]}
+        </span>
+        <CategoryTag category={wish.category} className="shadow-card" />
+        <ActivityTag activity={wish.activity} className="shadow-card" />
+      </div>
     </div>
   );
 
   const caption = (
-    <div className="min-w-0 flex-1">
-      <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${WISH_STATUS_TAGS[wish.status]}`}>
-        {WISH_STATUS_LABELS[wish.status]}
-      </span>
-      <ActivityTag activity={wish.activity} className="ml-1" />
-      <h3 className="mt-2 line-clamp-2 break-words font-extrabold leading-snug text-navy">{wish.name}</h3>
-      <p className="truncate text-xs text-muted-ink">
-        {wish.group.name} · {wish.member?.name ?? t(wish.category.name)}
+    <div className="flex flex-1 flex-col px-1 pt-3">
+      <h3 className="line-clamp-2 break-words text-base font-extrabold leading-snug text-navy">{wish.name}</h3>
+      <p className="mt-0.5 truncate text-xs text-muted-ink">
+        {wish.group.name} · {wish.member?.name ?? t('Group')}
       </p>
-      {wish.notes && <p className="mt-1.5 line-clamp-2 text-sm text-coral-ink">{wish.notes}</p>}
       {wish.target && (
-        <p className="mt-2 text-xs">
-          {t('Target')}{' '}<span className="font-display text-sm font-semibold">{formatIdr(wish.target.amountIdr)}</span>
+        <p className="mt-auto pt-2 text-xs text-muted-ink">
+          {t('Target')}{' '}
+          <span className="font-display text-sm text-teal-ink">{formatIdr(wish.target.amountIdr)}</span>
         </p>
       )}
     </div>
   );
 
   return flips ? (
-    <div className={SLIP}>
+    <div className={CARD}>
       {picture}
-      <Link href={href} className="min-w-0 flex-1 rounded-2xl">
+      <Link href={href} className="flex flex-1 flex-col rounded-2xl">
         {caption}
       </Link>
     </div>
   ) : (
-    <Link href={href} className={SLIP}>
+    <Link href={href} className={CARD}>
       {picture}
       {caption}
     </Link>
@@ -153,7 +145,7 @@ export default function WishlistView() {
         ) : !wishes.data ? (
           <div className="h-40 animate-pulse rounded-card bg-surface" />
         ) : wishes.data.length ? (
-          <div className="grid gap-x-5 gap-y-6 sm:grid-cols-[repeat(auto-fill,minmax(19rem,1fr))]">
+          <div className={CARD_GRID}>
             {wishes.data.map((wish) => (
               <Slip key={wish.id} wish={wish} />
             ))}

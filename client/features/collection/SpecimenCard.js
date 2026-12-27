@@ -39,7 +39,9 @@ export function CardImage({ src, alt, category }) {
   );
 }
 
-const CARD = 'group flex flex-col rounded-3xl p-1.5 transition duration-200 hover:-translate-y-1 hover:bg-surface/70';
+// Shared with the wishlist, so both shelves look alike.
+export const CARD_GRID = 'grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] sm:gap-5';
+export const CARD = 'group flex flex-col rounded-3xl p-1.5 transition duration-200 hover:-translate-y-1 hover:bg-surface/70';
 
 // A photocard turns over where it lies, so only its caption opens the item.
 // Everything else opens from anywhere on the card.

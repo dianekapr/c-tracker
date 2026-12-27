@@ -9,12 +9,11 @@ import { useApi } from '@/hooks/useApi';
 import { categoryColor } from '@/lib/palette';
 import { BUTTON } from '@/lib/styles';
 import Filters from './Filters';
-import SpecimenCard from './SpecimenCard';
+import SpecimenCard, { CARD_GRID } from './SpecimenCard';
 import { t } from '@/lib/i18n';
 
 // Cards keep a sensible size however few there are: columns are never stretched
 // to fill a row.
-const GRID = 'grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] sm:gap-5';
 const SORT_ONLY = ['sort', 'order', 'page', 'priceBasis'];
 
 // Filters live in the URL, so a view can be bookmarked and survives "back".
@@ -94,13 +93,13 @@ export default function CollectionView() {
             </button>
           </EmptyState>
         ) : !items.data ? (
-          <div className={GRID}>
+          <div className={CARD_GRID}>
             {Array.from({ length: 8 }, (_, i) => (
               <div key={i} className="aspect-[2/3.9] animate-pulse rounded-card bg-surface" />
             ))}
           </div>
         ) : items.data.length ? (
-          <div className={`${GRID} transition-opacity ${items.loading ? 'opacity-60' : ''}`}>
+          <div className={`${CARD_GRID} transition-opacity ${items.loading ? 'opacity-60' : ''}`}>
             {items.data.map((item) => (
               <SpecimenCard key={item.id} item={item} />
             ))}
