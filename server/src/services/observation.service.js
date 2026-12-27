@@ -70,24 +70,6 @@ export function createObservationService({ db, items, today, cache }) {
     return row;
   }
 
-  // Every price, sold or still on sale. Listings that were sold or removed are
-  // left out: a sold one already counts through its sale.
-  async function marketReference(itemId) {
-    const [row] = await db.$queryRaw`
-      WITH latest AS (
-        SELECT DISTINCT ON (type, ${listingKey}) type::text AS type, status::text AS status, "priceIdr"
-        FROM "MarketObservation"
-        WHERE "itemId" = ${itemId}::uuid AND "voidedAt" IS NULL
-          AND "observedOn" BETWEEN ${today()}::date - ${ASKING_WINDOW_DAYS}::int AND ${today()}::date
-        ORDER BY type, ${listingKey}, "observedOn" DESC, "createdAt" DESC
-      )
-      SELECT count(*)::int AS count,
-        (count(*) FILTER (WHERE type = 'SALE'))::int AS sold,
-        round(avg("priceIdr"), 2)::text AS "averageIdr"
-      FROM latest WHERE type = 'SALE' OR status = 'ACTIVE'`;
-    return row;
-  }
-
   async function valuation(userId, itemId) {
     const { valuation } = await items.get(userId, itemId);
     return {
@@ -95,7 +77,6 @@ export function createObservationService({ db, items, today, cache }) {
       basis: valuation.valueIdr ? 'RECORDED_PRICES' : null,
       askingReference: await askingReference(itemId),
       soldReference: await soldReference(itemId),
-      marketReference: await marketReference(itemId),
     };
   }
 
@@ -286,7 +267,7 @@ export function createObservationService({ db, items, today, cache }) {
     },
     // Cached per day, because the valuation windows move with the date.
     valuation: (userId, itemId) =>
-      cache.wrap(userId, `valuation-v4:${itemId}:${today()}`, () => valuation(userId, itemId)),
+      cache.wrap(userId, `valuation-v5:${itemId}:${today()}`, () => valuation(userId, itemId)),
     priceStats: (userId, itemId, filters) =>
       cache.wrap(userId, `price-stats:${itemId}:${today()}:${JSON.stringify(filters)}`, () =>
         priceStats(userId, itemId, filters),

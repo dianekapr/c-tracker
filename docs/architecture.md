@@ -103,7 +103,7 @@ The value is the median `priceIdr` of the chosen prices:
 
 - Implemented once, as the SQL function `item_valuation(user, as_of)`. Dashboard, sorting, filtering and value-over-time all use it.
 - Profit or loss covers only items with both a cost and a value, and states the coverage. Percentage is omitted when cost is 0.
-- The item page compares what was paid with one average of the last 90 days: sales and `ACTIVE` listings together (`marketReference`), one listing per URL. Recording a sale closes the listings at the same URL.
+- The item page compares what was paid with that same value, so it agrees with the dashboard. Recording a sale closes the listings at the same URL.
 - The UI calls a `SALE` "Sold" and a `LISTING` "On sale".
 - **Asking price reference** is separate: count, median, minimum and maximum of `ACTIVE` listings in the last 90 days, one per listing URL (latest). It is shown for reference only.
 - Value over time applies the function at each month end to items acquired by then. Backdated entries change past points.

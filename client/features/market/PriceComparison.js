@@ -2,16 +2,10 @@ import ArchiveLabel from '@/components/ui/ArchiveLabel';
 import { formatIdr } from '@/lib/format';
 import { PANEL } from '@/lib/styles';
 
-// Positive when the average is above what was paid: a gain for the owner.
-function gapOf(costIdr, reference) {
-  if (costIdr === null || !reference?.count) return null;
-  return Math.round(Number(reference.averageIdr) - Number(costIdr));
-}
-
 const TONES = {
-  gain: ['text-success-ink', 'Profit: you paid less than the average.'],
-  loss: ['text-danger-ink', 'Loss: you paid more than the average.'],
-  even: ['text-navy', 'Break even: you paid the average.'],
+  gain: ['text-success-ink', 'Profit: you paid less than the estimated value.'],
+  loss: ['text-danger-ink', 'Loss: you paid more than the estimated value.'],
+  even: ['text-navy', 'Break even: you paid the estimated value.'],
 };
 
 function signed(gap) {
@@ -19,11 +13,9 @@ function signed(gap) {
   return `${sign}${formatIdr(Math.abs(gap))}`;
 }
 
-// The difference between what was paid and the average of the recorded prices,
-// sold and still on sale alike.
-export default function PriceComparison({ costIdr, market }) {
-  if (!market) return null;
-  const gap = gapOf(costIdr, market);
+// The estimated value against what was paid: the same figures the dashboard uses.
+export default function PriceComparison({ costIdr, valueIdr }) {
+  const gap = costIdr === null || valueIdr === null ? null : Math.round(Number(valueIdr) - Number(costIdr));
   const [tone, verdict] = TONES[gap > 0 ? 'gain' : gap < 0 ? 'loss' : 'even'];
   const percent = gap !== null && Number(costIdr) ? Math.round((gap / Number(costIdr)) * 100) : null;
 
@@ -32,7 +24,7 @@ export default function PriceComparison({ costIdr, market }) {
       <ArchiveLabel>Profit or loss</ArchiveLabel>
       {gap === null ? (
         <p className="text-sm text-muted-ink">
-          {costIdr === null ? 'Add a purchase to see it.' : 'Record a price to see it.'}
+          {costIdr === null ? 'Add a purchase to see it.' : 'Record a recent price to see it.'}
         </p>
       ) : (
         <>
@@ -41,10 +33,6 @@ export default function PriceComparison({ costIdr, market }) {
             {percent !== null && <span className="ml-2 text-lg">({percent > 0 ? '+' : ''}{percent}%)</span>}
           </p>
           <p className="text-sm font-semibold">{verdict}</p>
-          <p className="text-sm text-muted-ink">
-            Average price {formatIdr(market.averageIdr)}, from {market.count} {market.count === 1 ? 'price' : 'prices'} in
-            the last 90 days ({market.sold} sold, {market.count - market.sold} on sale).
-          </p>
         </>
       )}
     </div>

@@ -37,7 +37,6 @@ export default function ItemDetail() {
   const toast = useToast();
   const { data: item, error, status, reload } = useApi(`/items/${id}`);
   const categories = useApi('/categories');
-  const prices = useApi(`/items/${id}/valuation`);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -156,10 +155,7 @@ export default function ItemDetail() {
                   : 'Needs prices from the last 180 days.'}
               </p>
             </div>
-            <PriceComparison
-              costIdr={item.costIdr}
-              market={prices.data?.marketReference}
-            />
+            <PriceComparison costIdr={item.costIdr} valueIdr={valueIdr} />
           </section>
 
           <PurchaseLedger itemId={id} onChange={reload} />
@@ -191,10 +187,7 @@ export default function ItemDetail() {
       <MarketSection
         key={id}
         item={item}
-        onChange={() => {
-          reload();
-          prices.reload();
-        }}
+        onChange={reload}
       />
 
       <ConfirmDialog
