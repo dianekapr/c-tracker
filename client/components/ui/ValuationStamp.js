@@ -13,7 +13,7 @@ export default function ValuationStamp({ confidence }) {
         STYLES[confidence] ?? 'bg-surface/70 text-muted-ink'
       }`}
     >
-      {CONFIDENCE_LABELS[confidence] ?? 'Not enough sales'}
+      {CONFIDENCE_LABELS[confidence] ?? 'Not enough prices'}
     </span>
   );
 }

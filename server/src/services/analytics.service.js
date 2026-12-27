@@ -98,7 +98,7 @@ export function createAnalyticsService({ db, items, today, cache }) {
       ) s ON date_trunc('month', s."purchasedOn"::timestamp) = m
       GROUP BY m ORDER BY m`;
 
-    // Each month end: items bought by then, valued with the sales known by then.
+    // Each month end: items bought by then, valued with the prices known by then.
     // Only items with a value are summed, so "paid" and "value" cover the same ones.
     const history = db.$queryRaw`
       SELECT to_char(m, 'YYYY-MM') AS month, x.*
@@ -122,15 +122,24 @@ export function createAnalyticsService({ db, items, today, cache }) {
       ) x
       ORDER BY m`;
 
-    // First against last monthly sale median in the range; needs two months.
+    // First against last monthly price median in the range; needs two months.
     const movers = db.$queryRaw`
-      WITH monthly AS (
-        SELECT o."itemId" AS item, date_trunc('month', o."observedOn"::timestamp) AS month,
-          round(percentile_cont(0.5) WITHIN GROUP (ORDER BY o."priceIdr")::numeric, 2) AS median
+      WITH latest AS (
+        -- One listing per link in a month, its latest sighting. Every sale counts.
+        SELECT DISTINCT ON (o."itemId", date_trunc('month', o."observedOn"::timestamp), o.type,
+            CASE WHEN o.type = 'LISTING' THEN coalesce(o."listingUrl", o.id::text) ELSE o.id::text END)
+          o."itemId" AS item, date_trunc('month', o."observedOn"::timestamp) AS month,
+          o.type, o.status, o."priceIdr" AS price
         FROM "MarketObservation" o
         JOIN "CollectionItem" i ON i.id = o."itemId"
         WHERE i."userId" = ${userId}::uuid AND i."deletedAt" IS NULL AND o."voidedAt" IS NULL
-          AND o.type = 'SALE' AND o."observedOn" >= ${first}::date AND o."observedOn" <= ${date}::date
+          AND o."observedOn" >= ${first}::date AND o."observedOn" <= ${date}::date
+        ORDER BY o."itemId", date_trunc('month', o."observedOn"::timestamp), o.type,
+          CASE WHEN o.type = 'LISTING' THEN coalesce(o."listingUrl", o.id::text) ELSE o.id::text END,
+          o."observedOn" DESC, o."createdAt" DESC
+      ), monthly AS (
+        SELECT item, month, round(percentile_cont(0.5) WITHIN GROUP (ORDER BY price)::numeric, 2) AS median
+        FROM latest WHERE type = 'SALE' OR status = 'ACTIVE'
         GROUP BY 1, 2
       ), ends AS (
         SELECT item, (array_agg(median ORDER BY month))[1] AS earlier,

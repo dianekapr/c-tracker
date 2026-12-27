@@ -90,24 +90,24 @@ Base currency is IDR. Every amount stores:
 
 ## 4. Valuation
 
-Only observations of type `SALE` count. A `LISTING` never does, even if later marked sold, because its asking price is not the sale price. To count it, record a sale. `POST /observations/:id/sold` does both at once: it marks the listing sold and records a sale with the price and date given.
+Sales and `ACTIVE` listings both count, one listing per URL (its latest sighting). A listing that was sold or removed does not; a sold one counts through its sale. `POST /observations/:id/sold` marks the listing sold and records the sale with the price and date given.
 
-The value is the median `priceIdr` of the chosen sales:
+The value is the median `priceIdr` of the chosen prices:
 
-| Sales available | Confidence |
+| Prices available | Confidence |
 |---|---|
 | 3 or more in the last 90 days | `GOOD` |
 | 1 or 2 in the last 90 days | `LOW` |
 | None in 90 days, some 91 to 180 days old | `STALE` |
-| None in 180 days | No value: "Not enough sales data" |
+| None in 180 days | No value: "Not enough price data" |
 
 - Implemented once, as the SQL function `item_valuation(user, as_of)`. Dashboard, sorting, filtering and value-over-time all use it.
 - Profit or loss covers only items with both a cost and a value, and states the coverage. Percentage is omitted when cost is 0.
 - The item page compares what was paid with one average of the last 90 days: sales and `ACTIVE` listings together (`marketReference`), one listing per URL. Recording a sale closes the listings at the same URL.
 - The UI calls a `SALE` "Sold" and a `LISTING` "On sale".
-- **Asking price reference** is separate: count, median, minimum and maximum of `ACTIVE` listings in the last 90 days, one per listing URL (latest). It is never added to any total.
+- **Asking price reference** is separate: count, median, minimum and maximum of `ACTIVE` listings in the last 90 days, one per listing URL (latest). It is shown for reference only.
 - Value over time applies the function at each month end to items acquired by then. Backdated entries change past points.
-- Price increase and decrease compare the first and last monthly sale medians in the selected range, and need two different months.
+- Price increase and decrease compare the first and last monthly price medians in the selected range, and need two different months.
 - Monthly statistics (average, median, minimum, maximum, count) are always split into sales and listings. A listing URL seen more than once in a month counts once, using the latest sighting.
 
 ### Market observations
@@ -154,7 +154,7 @@ Valuation response:
 {
   "data": {
     "valueIdr": "250000.00",
-    "basis": "COMPLETED_SALES",
+    "basis": "RECORDED_PRICES",
     "confidence": "LOW",
     "sampleSize": 2,
     "newestSaleOn": "2026-12-10",

@@ -107,7 +107,7 @@ export default function ReportsView() {
           <section className={`${PANEL}`} aria-labelledby="value-heading">
             <SectionHeading id="value-heading" title="Value over time" className="!mb-2" />
             <p className="mb-3 text-sm text-muted-ink">
-              Only pieces with recent sales count.
+              Only pieces with recent prices count.
               {data.withoutPurchase > 0 &&
                 ` ${data.withoutPurchase} with no purchase date ${data.withoutPurchase === 1 ? 'is' : 'are'} left out.`}
             </p>
@@ -126,14 +126,14 @@ export default function ReportsView() {
               </>
             ) : (
               <p>
-                Needs items with both a purchase and completed sales.
+                Needs items with both a purchase and recorded prices.
               </p>
             )}
           </section>
 
           <div className="grid gap-6 md:grid-cols-2 [&>*]:min-w-0">
             <div className={`${PANEL}`}>
-              <ItemList title="Biggest rises" empty="Needs sales in two different months." rows={movers(data.increases)} />
+              <ItemList title="Biggest rises" empty="Needs prices in two different months." rows={movers(data.increases)} />
             </div>
             <div className={`${PANEL}`}>
               <ItemList title="Biggest falls" empty="No falls in this period." rows={movers(data.decreases)} />

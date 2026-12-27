@@ -92,7 +92,7 @@ export function createObservationService({ db, items, today, cache }) {
     const { valuation } = await items.get(userId, itemId);
     return {
       ...valuation,
-      basis: valuation.valueIdr ? 'COMPLETED_SALES' : null,
+      basis: valuation.valueIdr ? 'RECORDED_PRICES' : null,
       askingReference: await askingReference(itemId),
       soldReference: await soldReference(itemId),
       marketReference: await marketReference(itemId),
@@ -286,7 +286,7 @@ export function createObservationService({ db, items, today, cache }) {
     },
     // Cached per day, because the valuation windows move with the date.
     valuation: (userId, itemId) =>
-      cache.wrap(userId, `valuation-v3:${itemId}:${today()}`, () => valuation(userId, itemId)),
+      cache.wrap(userId, `valuation-v4:${itemId}:${today()}`, () => valuation(userId, itemId)),
     priceStats: (userId, itemId, filters) =>
       cache.wrap(userId, `price-stats:${itemId}:${today()}:${JSON.stringify(filters)}`, () =>
         priceStats(userId, itemId, filters),

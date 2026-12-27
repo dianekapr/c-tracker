@@ -143,7 +143,7 @@ export default function ItemDetail() {
             <div className={`${PANEL} !bg-teal [&_p]:!text-on-coral [&>span]:!text-on-coral`}>
               <ArchiveLabel>Estimated value</ArchiveLabel>
               <p className="font-display text-2xl font-semibold text-navy">
-                {formatIdr(valueIdr) ?? 'Not enough sales data'}
+                {formatIdr(valueIdr) ?? 'Not enough price data'}
               </p>
               {valueIdr && (
                 <p className="my-1">
@@ -152,8 +152,8 @@ export default function ItemDetail() {
               )}
               <p className="text-sm text-muted-ink">
                 {valueIdr
-                  ? `${sampleSize} ${sampleSize === 1 ? 'sale' : 'sales'}, latest ${formatDate(newestSaleOn)}`
-                  : 'Needs sales from the last 180 days.'}
+                  ? `${sampleSize} ${sampleSize === 1 ? 'price' : 'prices'}, latest ${formatDate(newestSaleOn)}`
+                  : 'Needs prices from the last 180 days.'}
               </p>
             </div>
             <PriceComparison

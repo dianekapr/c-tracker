@@ -40,23 +40,24 @@ const record = async (...args) => (await send(body(...args)).expect(201)).body.d
 const get = async (path) => (await a.agent.get(`/api/v1/items/${item.id}${path}`)).body.data;
 
 describe('market observations', () => {
-  it('never lets asking prices into the value', async () => {
-    await record('LISTING', 900000);
+  it('values an item from what is on sale and what sold', async () => {
     await record('LISTING', 800000, { status: 'SOLD' });
+    await record('LISTING', 700000, { status: 'REMOVED' });
     expect(await get('/valuation')).toMatchObject({ valueIdr: null, basis: null, sampleSize: 0 });
 
+    await record('LISTING', 900000);
     await record('SALE', 100000);
     await record('SALE', 200000);
     expect(await get('/valuation')).toMatchObject({
-      valueIdr: '150000.00',
-      basis: 'COMPLETED_SALES',
-      confidence: 'LOW',
-      sampleSize: 2,
+      valueIdr: '200000.00',
+      basis: 'RECORDED_PRICES',
+      confidence: 'GOOD',
+      sampleSize: 3,
       askingReference: { count: 1, medianIdr: '900000.00', averageIdr: '900000.00' },
       soldReference: { count: 2, averageIdr: '150000.00' },
     });
     await record('SALE', 600000);
-    expect(await get('/valuation')).toMatchObject({ valueIdr: '200000.00', confidence: 'GOOD' });
+    expect(await get('/valuation')).toMatchObject({ valueIdr: '400000.00', sampleSize: 4 });
   });
 
   it('turns a listing into a sale once, leaving the listing as history', async () => {
@@ -102,13 +103,13 @@ describe('market observations', () => {
     await act(listing, 'relist').expect(409);
     await act(sale, 'relist').expect(200);
     expect(await statuses()).toEqual(['LISTING:ACTIVE', 'LISTING:ACTIVE']);
-    expect(await get('/valuation')).toMatchObject({ valueIdr: null, askingReference: { count: 1 } });
+    expect(await get('/valuation')).toMatchObject({ valueIdr: '400000.00', soldReference: { count: 0 } });
     await act(sale, 'relist').expect(409);
 
     // Recorded as a sale by mistake: it becomes the listing it was.
     const mistake = await record('SALE', 900000, { listingUrl: 'https://example.com/other' });
     await act(mistake, 'relist').expect(200);
-    expect(await get('/valuation')).toMatchObject({ valueIdr: null, askingReference: { count: 2 } });
+    expect(await get('/valuation')).toMatchObject({ soldReference: { count: 0 }, askingReference: { count: 2 } });
   });
 
   it('averages sold and on-sale prices together, each link once', async () => {

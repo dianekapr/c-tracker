@@ -162,8 +162,16 @@ describe('money and images', () => {
 });
 
 describe('item_valuation', () => {
-  it('ignores listings, voided sales and sales older than 180 days', async () => {
-    await observe(900000, '2026-12-01', { type: 'LISTING', status: 'ACTIVE' });
+  it('counts what is on sale beside what sold, each link once', async () => {
+    const listing = { type: 'LISTING', status: 'ACTIVE', listingUrl: 'https://example.com/card' };
+    await observe(900000, '2026-12-01', listing);
+    await observe(300000, '2026-12-02', listing);
+    await observe(100000, '2026-12-03');
+    expect(await valuation()).toEqual({ value: '200000.00', confidence: 'LOW', size: 2 });
+  });
+
+  it('ignores sold or removed listings, voided sales and prices older than 180 days', async () => {
+    await observe(900000, '2026-12-01', { type: 'LISTING', status: 'REMOVED' });
     await observe(800000, '2026-12-01', { type: 'LISTING', status: 'SOLD' });
     await observe(700000, '2026-12-01', { voidedAt: new Date() });
     await observe(600000, '2026-01-01');

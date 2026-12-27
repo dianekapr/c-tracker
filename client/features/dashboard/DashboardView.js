@@ -41,12 +41,12 @@ function Hero({ totals }) {
     <section className="relative rounded-card bg-ocean p-6 text-white shadow-card sm:col-span-2 lg:row-span-2 lg:p-8">
       <p className="eyebrow relative text-white">Estimated value</p>
       <p className="relative mt-2 font-display text-4xl sm:text-5xl">
-        {formatIdr(valueIdr) ?? 'Not enough sales data'}
+        {formatIdr(valueIdr) ?? 'Not enough price data'}
       </p>
       <p className="relative mt-1 text-sm font-semibold text-white">
         {valued
           ? `From ${valued} of ${items} ${items === 1 ? 'piece' : 'pieces'}${caveats.length ? `, ${caveats.join(', ')}` : ''}`
-          : 'Add completed sales to see it.'}
+          : 'Record prices to see it.'}
       </p>
       <div className="relative mt-6 rounded-3xl bg-surface/85 p-4 text-ink backdrop-blur-xl">
         <p className="eyebrow text-muted-ink">Unrealised profit or loss</p>
