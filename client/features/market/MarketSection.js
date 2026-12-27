@@ -179,11 +179,6 @@ export default function MarketSection({ item, onChange }) {
                     <div className="mt-1 flex flex-wrap items-center gap-4 text-xs font-semibold">
                       {!row.voidedAt && row.type === 'LISTING' && row.status !== 'SOLD' && (
                         <>
-                          {row.listingUrl && (
-                            <a href={row.listingUrl} target="_blank" rel="noopener noreferrer" className="text-navy underline">
-                              Open &amp; check
-                            </a>
-                          )}
                           <HintButton
                             hint="Someone bought it. The sale price counts towards the estimated value."
                             onClick={() => setSelling(row.id)}
