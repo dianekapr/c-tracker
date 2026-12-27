@@ -11,10 +11,10 @@ export function createImageFiles({ storage, logger }) {
 
   return {
     discard,
-    async save(prefix, buffer) {
+    async save(prefix, buffer, options) {
       let variants;
       try {
-        variants = await processImage(buffer);
+        variants = await processImage(buffer, options);
       } catch (error) {
         if (error instanceof ImageError) throw new AppError(422, 'INVALID_IMAGE', error.message);
         throw error;
@@ -29,7 +29,7 @@ export function createImageFiles({ storage, logger }) {
         await discard(storageKey);
         throw error;
       }
-      const { width, height, size } = variants.full.info;
+      const { width, height, size } = Object.values(variants).at(-1).info;
       return { storageKey, mimeType: 'image/webp', width, height, byteSize: size };
     },
     // A second set of the same files, so either record can be removed on its own.

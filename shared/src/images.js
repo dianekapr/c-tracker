@@ -9,17 +9,22 @@ export class ImageError extends Error {}
 
 // The type is read from the file's bytes; its name and declared type are ignored.
 // Output is re-encoded WebP, which drops EXIF data such as GPS position.
-export async function processImage(buffer) {
+export async function processImage(buffer, { sizes = IMAGE_SIZES, square = false } = {}) {
   const input = () => sharp(buffer, { limitInputPixels: MAX_PIXELS, failOn: 'error' });
   try {
     const { format } = await input().metadata();
     if (!FORMATS.has(format)) throw new ImageError('Use a JPEG, PNG or WebP image');
 
     const variants = {};
-    for (const [name, size] of Object.entries(IMAGE_SIZES)) {
+    for (const [name, size] of Object.entries(sizes)) {
       variants[name] = await input()
         .rotate() // apply the camera orientation before metadata is dropped
-        .resize({ width: size, height: size, fit: 'inside', withoutEnlargement: true })
+        // A square is cropped around the busiest part, and always fills its size.
+        .resize(
+          square
+            ? { width: size, height: size, fit: 'cover', position: 'attention' }
+            : { width: size, height: size, fit: 'inside', withoutEnlargement: true },
+        )
         .webp({ quality: 85 })
         .toBuffer({ resolveWithObject: true });
     }

@@ -265,3 +265,7 @@ Page compositions: editorial spread for the dashboard; folder-tab filters and a 
 ## Language
 
 The UI is in Indonesian (default) or English, chosen with the ID / EN switch and kept in the `lang` cookie. The English text in the code is the key: wrap new text in `t()` from `client/lib/i18n` and add the Indonesian to `id.js`. A missing entry shows the English. The API stays English; the client translates its messages. What users type is never translated.
+
+## Account
+
+`GET`/`PATCH /account` (name and username), `POST /account/password` (needs the current one when there is one; ends other sessions), `POST`/`DELETE /account/avatar` and `GET /account/avatar/file`. Sign-in takes an email or a username in the `email` field. Usernames are stored lowercase and never contain `@`. The photo is cropped square, private to its owner, stored under `avatars/`, which the file sweep also covers.

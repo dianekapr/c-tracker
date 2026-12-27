@@ -68,6 +68,10 @@ model User {
   email         String         @unique
   // Empty for accounts that only sign in with Google.
   passwordHash  String?
+  displayName   String?
+  // Lowercase; also accepted at sign-in.
+  username      String?        @unique
+  avatarKey     String?
   nextCatalogNo Int            @default(1)
   createdAt     DateTime       @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime       @updatedAt @db.Timestamptz(3)

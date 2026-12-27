@@ -9,6 +9,7 @@ import { errorHandler, notFound } from './middleware/errors.js';
 import { invalidateOnWrite } from './middleware/invalidate.js';
 import { checkOrigin } from './middleware/origin.js';
 import { AppError } from './utils/app-error.js';
+import { accountRoutes } from './routes/account.routes.js';
 import { analyticsRoutes } from './routes/analytics.routes.js';
 import { authRoutes } from './routes/auth.routes.js';
 import { healthRoutes } from './routes/health.routes.js';
@@ -18,6 +19,7 @@ import { observationRoutes } from './routes/observation.routes.js';
 import { purchaseRoutes } from './routes/purchase.routes.js';
 import { taxonomyRoutes } from './routes/taxonomy.routes.js';
 import { wishlistRoutes } from './routes/wishlist.routes.js';
+import { createAccountService } from './services/account.service.js';
 import { createAnalyticsService } from './services/analytics.service.js';
 import { createArtistLookup } from './services/artist-lookup.service.js';
 import { createAuthService } from './services/auth.service.js';
@@ -95,6 +97,8 @@ export function createApp({
 
   const today = todayIn(timeZone);
   const files = createImageFiles({ storage, logger });
+  const account = createAccountService({ db, files });
+  app.use('/api/v1', accountRoutes({ account, cookieName, authenticate }));
   const items = createItemService({ db, today });
   const images = createImageService({ db, files, items });
   const purchases = createPurchaseService({ db, items, today });

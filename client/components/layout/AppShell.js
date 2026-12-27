@@ -1,6 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect } from 'react';
+import Avatar from '@/components/ui/Avatar';
+import { ACCOUNT_CHANGED } from '@/features/account/AccountView';
 import { usePathname, useRouter } from 'next/navigation';
 import { BinderIcon, ChartIcon, HeartIcon, HomeIcon, SignOutIcon } from '@/components/ui/Icons';
 import { useApi } from '@/hooks/useApi';
@@ -29,6 +32,11 @@ export default function AppShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
   const { data: user, error, reload } = useApi('/auth/me');
+
+  useEffect(() => {
+    window.addEventListener(ACCOUNT_CHANGED, reload);
+    return () => window.removeEventListener(ACCOUNT_CHANGED, reload);
+  }, [reload]);
 
   async function signOut() {
     const { ok } = await apiPost('/auth/logout');
@@ -80,12 +88,16 @@ export default function AppShell({ children }) {
 
         <LanguageSwitch className="mx-4 mb-3 mt-auto self-start" />
         <div className="flex items-center gap-2 px-4">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sun font-display uppercase text-ink" aria-hidden="true">
-            {user.email[0]}
-          </span>
-          <p className="min-w-0 flex-1 truncate text-xs" title={user.email}>
-            {user.email}
-          </p>
+          <Link
+            href="/account"
+            aria-current={pathname === '/account' ? 'page' : undefined}
+            aria-label={t('Account')}
+            title={user.email}
+            className="flex min-w-0 flex-1 items-center gap-2 rounded-full p-1 hover:bg-surface aria-[current=page]:bg-surface"
+          >
+            <Avatar user={user} />
+            <span className="min-w-0 truncate text-xs font-semibold">{user.displayName ?? user.username ?? user.email}</span>
+          </Link>
           <button type="button" onClick={signOut} className="rounded-full p-2 text-navy hover:bg-surface" aria-label={t('Sign out')} title={t('Sign out')}>
             <SignOutIcon className="size-4" />
           </button>
@@ -98,6 +110,9 @@ export default function AppShell({ children }) {
         </span>
         <div className="flex items-center gap-2">
           <LanguageSwitch />
+          <Link href="/account" aria-label={t('Account')} className="rounded-full">
+            <Avatar user={user} className="size-8" />
+          </Link>
           <button type="button" onClick={signOut} className="rounded-button p-2" aria-label={t('Sign out')}>
             <SignOutIcon />
           </button>

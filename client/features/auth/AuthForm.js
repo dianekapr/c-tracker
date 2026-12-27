@@ -8,6 +8,8 @@ import { apiPost } from '@/services/api';
 import { t } from '@/lib/i18n';
 
 const EMAIL = { name: 'email', label: 'Email', type: 'email', autoComplete: 'username' };
+// Sign-in also takes a username.
+const IDENTIFIER = { name: 'email', label: 'Email or username', type: 'text', autoComplete: 'username', autoCapitalize: 'none' };
 const PASSWORD = { name: 'password', label: 'Password', type: 'password' };
 
 const MODES = {
@@ -15,7 +17,7 @@ const MODES = {
     path: '/auth/login',
     submit: 'Open the archive',
     busy: 'Opening…',
-    fields: [EMAIL, { ...PASSWORD, autoComplete: 'current-password' }],
+    fields: [IDENTIFIER, { ...PASSWORD, autoComplete: 'current-password' }],
   },
   register: {
     path: '/auth/register',
@@ -29,7 +31,7 @@ const MODES = {
   },
 };
 
-function Field({ name, label, type, ...input }) {
+export function Field({ name, label, type, ...input }) {
   const [shown, setShown] = useState(false);
   const secret = type === 'password';
   return (

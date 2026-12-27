@@ -39,10 +39,12 @@ export const apiDelete = (path) => request(path, { method: 'DELETE' });
 
 export function apiUpload(path, { file, role }) {
   const form = new FormData();
-  form.append('role', role);
+  if (role) form.append('role', role);
   form.append('file', file);
   return request(path, { method: 'POST', form });
 }
 
 // Images are private: the browser sends the session cookie with a plain <img>.
 export const imageUrl = (id, size = 'card') => `${BASE}/images/${id}/file?size=${size}`;
+// `version` changes with the photo, so a new one is not hidden by the cache.
+export const avatarUrl = (version, size = 'thumb') => `${BASE}/account/avatar/file?size=${size}&v=${version}`;

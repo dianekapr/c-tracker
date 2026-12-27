@@ -3,7 +3,7 @@
 //
 // Losing a photo is permanent, so nothing is deleted outright: folders are moved
 // to trash/<date>/ and only that is emptied, 30 days later.
-const ROOTS = ['items', 'wishlist'];
+const ROOTS = ['items', 'wishlist', 'avatars'];
 const DAY = 86_400_000;
 export const GRACE_HOURS = 24; // an upload writes its files before its record
 export const TRASH_DAYS = 30;
@@ -23,12 +23,17 @@ export async function sweepFiles({ db, storage, logger, now = new Date(), dryRun
 
   // Read after listing, so an image recorded meanwhile is seen as used.
   const select = { select: { storageKey: true } };
-  const used = new Set(
-    [
+  const avatars = await db.user.findMany({
+    where: { avatarKey: { not: null } },
+    select: { avatarKey: true },
+  });
+  const used = new Set([
+    ...[
       ...(await db.collectionItemImage.findMany(select)),
       ...(await db.wishlistImage.findMany(select)),
     ].map((image) => image.storageKey),
-  );
+    ...avatars.map((user) => user.avatarKey),
+  ]);
   const cutoff = new Date(now - GRACE_HOURS * 3_600_000);
   const orphans = [...folders]
     .filter(([folder, modifiedAt]) => !used.has(folder) && modifiedAt < cutoff)

@@ -21,9 +21,10 @@ async function folder(key, hours = 48) {
   const time = new Date(Date.now() - hours * 3_600_000);
   utimesSync(path.join(root, key, 'card.webp'), time, time);
 }
-const fakeDb = (itemKeys, wishKeys = []) => {
+const fakeDb = (itemKeys, wishKeys = [], avatarKeys = []) => {
   const table = (keys) => ({ findMany: async () => keys.map((storageKey) => ({ storageKey })) });
-  return { collectionItemImage: table(itemKeys), wishlistImage: table(wishKeys) };
+  const user = { findMany: async () => avatarKeys.map((avatarKey) => ({ avatarKey })) };
+  return { collectionItemImage: table(itemKeys), wishlistImage: table(wishKeys), user };
 };
 const exists = (key) => existsSync(path.join(root, key));
 const today = new Date().toISOString().slice(0, 10);
@@ -34,12 +35,13 @@ describe('sweepFiles', () => {
     await folder('wishlist/w/used');
     await folder('items/a/orphan');
     await folder('items/a/just-uploaded', 1);
-    const db = fakeDb(['items/a/used'], ['wishlist/w/used']);
+    await folder('avatars/u/used');
+    const db = fakeDb(['items/a/used'], ['wishlist/w/used'], ['avatars/u/used']);
 
     expect(await sweepFiles({ db, storage, logger, dryRun: true })).toMatchObject({ moved: 1 });
     expect(exists('items/a/orphan')).toBe(true);
 
-    expect(await sweepFiles({ db, storage, logger })).toMatchObject({ checked: 4, moved: 1 });
+    expect(await sweepFiles({ db, storage, logger })).toMatchObject({ checked: 5, moved: 1 });
     expect(exists('items/a/orphan')).toBe(false);
     expect(exists(`trash/${today}/items/a/orphan/card.webp`)).toBe(true);
     for (const key of ['items/a/used', 'wishlist/w/used', 'items/a/just-uploaded']) {

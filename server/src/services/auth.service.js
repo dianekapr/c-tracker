@@ -7,7 +7,18 @@ export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 export const LINK_TTL_MS = 10 * 60 * 1000;
 
 // Only the hash is stored, so a leaked database holds no usable session tokens.
-const hashToken = (token) => createHash('sha256').update(token).digest('hex');
+export const hashToken = (token) => createHash('sha256').update(token).digest('hex');
+
+export const PROFILE = { id: true, email: true, username: true, displayName: true, avatarKey: true };
+
+// The stored file key stays inside; its last part tells one photo from the next.
+export const presentUser = ({ id, email, username, displayName, avatarKey }) => ({
+  id,
+  email,
+  username,
+  displayName,
+  avatar: avatarKey?.split('/').at(-1) ?? null,
+});
 
 export function createAuthService({ db }) {
   // Unknown emails are checked against this, so both failures take similar time.
@@ -91,12 +102,14 @@ export function createAuthService({ db }) {
       }
     },
 
+    // `email` may also be a username; a username cannot contain "@".
     async login({ email, password }) {
-      const user = await db.user.findUnique({ where: { email } });
+      const where = email.includes('@') ? { email } : { username: email };
+      const user = await db.user.findUnique({ where });
       dummyHash ??= hashPassword(randomBytes(32).toString('hex'));
       const valid = await verifyPassword(user?.passwordHash ?? (await dummyHash), password);
       if (!user || !valid) {
-        throw new AppError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect');
+        throw new AppError(401, 'INVALID_CREDENTIALS', 'Email, username or password is incorrect');
       }
       return startSession(user);
     },
@@ -105,9 +118,9 @@ export function createAuthService({ db }) {
       if (!token) return null;
       const session = await db.session.findUnique({
         where: { tokenHash: hashToken(token) },
-        select: { expiresAt: true, user: { select: { id: true, email: true } } },
+        select: { expiresAt: true, user: { select: PROFILE } },
       });
-      return session && session.expiresAt > new Date() ? session.user : null;
+      return session && session.expiresAt > new Date() ? presentUser(session.user) : null;
     },
 
     async logout(token) {
