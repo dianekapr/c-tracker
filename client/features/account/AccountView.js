@@ -35,9 +35,11 @@ export default function AccountView() {
       ) : !data ? (
         <div className="h-64 animate-pulse rounded-card bg-surface" role="status" aria-label={t('Loading')} />
       ) : (
-        <div className="max-w-2xl space-y-6">
-          <Photo user={data} onChange={changed} />
-          <Profile user={data} onChange={changed} />
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          <div className="space-y-6">
+            <Photo user={data} onChange={changed} />
+            <Profile user={data} onChange={changed} />
+          </div>
           <Password user={data} onChange={changed} />
         </div>
       )}

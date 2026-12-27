@@ -109,7 +109,7 @@ function Form({ wish, categories, initialGroups }) {
   }
 
   return (
-    <form onSubmit={submit} className="max-w-3xl space-y-6">
+    <form onSubmit={submit} className="mx-auto max-w-4xl space-y-6">
       <PageHeader
         title={wish ? t('Edit wish') : t('Add a wish')}
       />

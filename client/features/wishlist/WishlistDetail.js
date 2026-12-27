@@ -91,7 +91,7 @@ export default function WishlistDetail() {
   ];
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <Link href="/wishlist" className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:underline">
         <BackIcon className="size-4" />
         {t('Back to the wishlist')}

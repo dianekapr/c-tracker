@@ -60,7 +60,7 @@ export default function AppShell({ children }) {
     <div className="min-h-screen">
       {/* One bar for every size; on phones the destinations move to the bottom. */}
       <header className="bg-surface/70 text-navy backdrop-blur-xl md:sticky md:top-0 md:z-40">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-8 lg:gap-6">
+        <div className="mx-auto flex max-w-[100rem] items-center gap-3 px-4 py-3 sm:px-8 lg:gap-6 lg:px-12">
           <Link href="/dashboard" className="whitespace-nowrap font-display text-lg leading-tight lg:text-xl">
             Collection Archive
           </Link>
@@ -108,7 +108,7 @@ export default function AppShell({ children }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-8 md:pb-16 md:pt-10">{children}</main>
+      <main className="mx-auto max-w-[100rem] px-4 pb-28 pt-6 sm:px-8 md:pb-16 md:pt-10 lg:px-12">{children}</main>
 
       <nav
         aria-label={t('Main')}

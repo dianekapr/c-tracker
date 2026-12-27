@@ -45,7 +45,7 @@ function Form({ wish }) {
   }
 
   return (
-    <form onSubmit={submit} className="max-w-3xl space-y-6">
+    <form onSubmit={submit} className="mx-auto max-w-4xl space-y-6">
       <PageHeader title={t('Move to collection')} />
       <div className={`${PANEL} grid gap-4 sm:grid-cols-2`}>
         <label className="block">
