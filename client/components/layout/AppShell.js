@@ -60,12 +60,13 @@ export default function AppShell({ children }) {
     <div className="min-h-screen">
       {/* One bar for every size; on phones the destinations move to the bottom. */}
       <header className="bg-surface/70 text-navy backdrop-blur-xl md:sticky md:top-0 md:z-40">
-        <div className="mx-auto flex max-w-[100rem] items-center gap-3 px-4 py-3 sm:px-8 lg:gap-6 lg:px-12">
-          <Link href="/dashboard" className="whitespace-nowrap font-display text-lg leading-tight lg:text-xl">
+        {/* The menu shares out the room between the name and the account, so nothing bunches up. */}
+        <div className="mx-auto flex max-w-[100rem] items-center gap-3 px-4 py-3 sm:px-8 lg:px-12">
+          <Link href="/dashboard" className="whitespace-nowrap font-display text-lg leading-tight lg:text-2xl">
             Collection Archive
           </Link>
 
-          <nav aria-label={t('Main')} className="hidden gap-1 md:flex">
+          <nav aria-label={t('Main')} className="hidden flex-1 justify-evenly gap-1 md:flex">
             {LINKS.map(({ href, label, icon: Icon, tint, match }) => {
               const current = match(pathname);
               return (
@@ -73,12 +74,12 @@ export default function AppShell({ children }) {
                   key={href}
                   href={href}
                   aria-current={current ? 'page' : undefined}
-                  className={`flex items-center gap-2 rounded-full p-1 text-sm font-bold transition-colors lg:pr-3.5 ${
+                  className={`flex items-center gap-2 rounded-full p-1 text-base font-bold transition-colors lg:pr-4 ${
                     current ? 'bg-surface shadow-card' : 'hover:bg-surface/70'
                   }`}
                 >
-                  <span className={`grid size-8 place-items-center rounded-full ${tint}`}>
-                    <Icon className="size-4" />
+                  <span className={`grid size-10 place-items-center rounded-full ${tint}`}>
+                    <Icon className="size-5" />
                   </span>
                   {/* Icons alone on narrow windows; the name is still read out. */}
                   <span className="sr-only lg:not-sr-only">{t(label)}</span>
@@ -96,13 +97,13 @@ export default function AppShell({ children }) {
               title={user.email}
               className="flex items-center gap-2 rounded-full p-0.5 hover:bg-surface aria-[current=page]:bg-surface xl:pr-3"
             >
-              <Avatar user={user} className="size-8" />
-              <span className="hidden max-w-32 truncate text-xs font-semibold xl:block">
+              <Avatar user={user} className="size-8 md:size-10" />
+              <span className="hidden max-w-40 truncate text-sm font-semibold xl:block">
                 {user.displayName ?? user.username ?? user.email}
               </span>
             </Link>
             <button type="button" onClick={signOut} className="rounded-full p-2 hover:bg-surface" aria-label={t('Sign out')} title={t('Sign out')}>
-              <SignOutIcon className="size-4" />
+              <SignOutIcon className="size-5" />
             </button>
           </div>
         </div>
