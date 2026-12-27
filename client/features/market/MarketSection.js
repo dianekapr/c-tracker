@@ -1,7 +1,7 @@
 'use client';
 
 import SectionHeading from '@/components/ui/SectionHeading';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import Money from '@/components/ui/Money';
 import { useToast } from '@/components/ui/Toast';
@@ -20,6 +20,25 @@ const PAGE = 8;
 function badgeOf({ type, status }) {
   if (type === 'SALE') return 'Sold';
   return { ACTIVE: 'On sale', SOLD: 'Listed', REMOVED: 'Removed', UNKNOWN: 'Unknown' }[status];
+}
+
+// The note shows on hover and on keyboard focus, and is read out with the button.
+function HintButton({ hint, children, ...props }) {
+  const id = useId();
+  return (
+    <span className="group relative inline-block">
+      <button type="button" className={BUTTON.secondary} aria-describedby={id} {...props}>
+        {children}
+      </button>
+      <span
+        id={id}
+        role="tooltip"
+        className="invisible absolute bottom-full left-0 z-10 mb-2 w-52 rounded-input border border-line bg-surface px-3 py-2 text-left text-xs font-normal text-ink shadow-card group-focus-within:visible group-hover:visible"
+      >
+        {hint}
+      </span>
+    </span>
+  );
 }
 
 function ListingLink({ url }) {
@@ -165,30 +184,31 @@ export default function MarketSection({ item, onChange }) {
                               Open &amp; check
                             </a>
                           )}
-                          <button type="button" className={BUTTON.secondary} onClick={() => setSelling(row.id)}>
-                            Mark as sold
-                          </button>
+                          <HintButton
+                            hint="Someone bought it. The sale price counts towards the estimated value."
+                            onClick={() => setSelling(row.id)}
+                          >
+                            Sold
+                          </HintButton>
                           {row.status !== 'REMOVED' && (
-                            <button
-                              type="button"
-                              className={BUTTON.secondary}
+                            <HintButton
+                              hint="Taken down or dead link, and you don't know if it sold. It stops counting."
                               disabled={busy}
-                              onClick={() => setStatus(row, 'removed', 'Marked as no longer listed')}
+                              onClick={() => setStatus(row, 'removed', 'Marked as removed')}
                             >
-                              No longer listed
-                            </button>
+                              Removed
+                            </HintButton>
                           )}
                         </>
                       )}
                       {!row.voidedAt && (row.type === 'SALE' || ['REMOVED', 'UNKNOWN'].includes(row.status)) && (
-                        <button
-                          type="button"
-                          className={BUTTON.secondary}
+                        <HintButton
+                          hint="It is still for sale after all. It counts as an on-sale price again."
                           disabled={busy}
                           onClick={() => setStatus(row, 'relist', 'Back on sale')}
                         >
                           Back on sale
-                        </button>
+                        </HintButton>
                       )}
                       {!row.voidedAt && (
                         <>
