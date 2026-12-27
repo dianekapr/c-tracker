@@ -57,65 +57,54 @@ export default function AppShell({ children }) {
   }
 
   return (
-    <div className="min-h-screen md:pl-60">
-      <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col overflow-y-auto bg-surface/55 py-6 backdrop-blur-xl md:flex">
-        <Link href="/dashboard" className="mx-6 mb-8 block font-display text-[1.7rem] leading-tight text-navy">
-          Collection
-          <br />
-          Archive
-        </Link>
-
-        <nav aria-label={t('Main')} className="flex flex-col gap-1.5 px-3">
-          {LINKS.map(({ href, label, icon: Icon, tint, match }) => {
-            const current = match(pathname);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={current ? 'page' : undefined}
-                className={`flex items-center gap-3 rounded-full p-1.5 pr-4 text-sm font-bold transition-colors ${
-                  current ? 'bg-surface text-navy shadow-card' : 'text-navy hover:bg-surface/70'
-                }`}
-              >
-                <span className={`grid size-9 place-items-center rounded-full ${tint}`}>
-                  <Icon className="size-5" />
-                </span>
-                {t(label)}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <LanguageSwitch className="mx-4 mb-3 mt-auto self-start" />
-        <div className="flex items-center gap-2 px-4">
-          <Link
-            href="/account"
-            aria-current={pathname === '/account' ? 'page' : undefined}
-            aria-label={t('Account')}
-            title={user.email}
-            className="flex min-w-0 flex-1 items-center gap-2 rounded-full p-1 hover:bg-surface aria-[current=page]:bg-surface"
-          >
-            <Avatar user={user} />
-            <span className="min-w-0 truncate text-xs font-semibold">{user.displayName ?? user.username ?? user.email}</span>
+    <div className="min-h-screen">
+      {/* One bar for every size; on phones the destinations move to the bottom. */}
+      <header className="bg-surface/70 text-navy backdrop-blur-xl md:sticky md:top-0 md:z-40">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-8 lg:gap-6">
+          <Link href="/dashboard" className="whitespace-nowrap font-display text-lg leading-tight lg:text-xl">
+            Collection Archive
           </Link>
-          <button type="button" onClick={signOut} className="rounded-full p-2 text-navy hover:bg-surface" aria-label={t('Sign out')} title={t('Sign out')}>
-            <SignOutIcon className="size-4" />
-          </button>
-        </div>
-      </aside>
 
-      <header className="flex items-center justify-between bg-surface/55 px-4 py-3 text-navy backdrop-blur-xl md:hidden">
-        <span className="font-display text-lg">
-          Collection Archive
-        </span>
-        <div className="flex items-center gap-2">
-          <LanguageSwitch />
-          <Link href="/account" aria-label={t('Account')} className="rounded-full">
-            <Avatar user={user} className="size-8" />
-          </Link>
-          <button type="button" onClick={signOut} className="rounded-button p-2" aria-label={t('Sign out')}>
-            <SignOutIcon />
-          </button>
+          <nav aria-label={t('Main')} className="hidden gap-1 md:flex">
+            {LINKS.map(({ href, label, icon: Icon, tint, match }) => {
+              const current = match(pathname);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={current ? 'page' : undefined}
+                  className={`flex items-center gap-2 rounded-full p-1 text-sm font-bold transition-colors lg:pr-3.5 ${
+                    current ? 'bg-surface shadow-card' : 'hover:bg-surface/70'
+                  }`}
+                >
+                  <span className={`grid size-8 place-items-center rounded-full ${tint}`}>
+                    <Icon className="size-4" />
+                  </span>
+                  {/* Icons alone on narrow windows; the name is still read out. */}
+                  <span className="sr-only lg:not-sr-only">{t(label)}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="ml-auto flex items-center gap-2">
+            <LanguageSwitch />
+            <Link
+              href="/account"
+              aria-current={pathname === '/account' ? 'page' : undefined}
+              aria-label={t('Account')}
+              title={user.email}
+              className="flex items-center gap-2 rounded-full p-0.5 hover:bg-surface aria-[current=page]:bg-surface xl:pr-3"
+            >
+              <Avatar user={user} className="size-8" />
+              <span className="hidden max-w-32 truncate text-xs font-semibold xl:block">
+                {user.displayName ?? user.username ?? user.email}
+              </span>
+            </Link>
+            <button type="button" onClick={signOut} className="rounded-full p-2 hover:bg-surface" aria-label={t('Sign out')} title={t('Sign out')}>
+              <SignOutIcon className="size-4" />
+            </button>
+          </div>
         </div>
       </header>
 

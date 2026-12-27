@@ -296,7 +296,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
       </div>
 
       <aside className="hidden lg:block" aria-hidden="true">
-        <div className="sticky top-8 rounded-card bg-surface/70 p-2.5">
+        <div className="sticky top-24 rounded-card bg-surface/70 p-2.5">
           <CardImage src={preview} alt="" category={category?.slug} />
           <p className="mt-3 truncate font-extrabold text-navy">{values.name || t('Untitled')}</p>
           <p className="truncate text-sm text-muted-ink">{group?.name ?? t('No group yet')}</p>
