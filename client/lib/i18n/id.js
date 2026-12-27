@@ -52,7 +52,7 @@ const id = {
   'Google has not verified that email address.': 'Google belum memverifikasi email itu.',
   'Google sign-in did not finish. Please try again.': 'Login Google belum selesai. Coba lagi ya.',
   'A personal archive for K-pop collectibles.': 'Arsip pribadi buat koleksi K-pop.',
-  'File an item': 'Tambah koleksi',
+  'Add a collection': 'Tambah koleksi',
   'Move to collection': 'Pindahkan ke koleksi',
   'Edit wish': 'Edit wishlist',
   'Wish': 'Wishlist',

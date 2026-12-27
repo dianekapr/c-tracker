@@ -96,7 +96,7 @@ export default function DashboardView() {
       <PageHeader title={t('Your archive')}>
         <Link href="/items/new" className={BUTTON.primary}>
           <PlusIcon className="size-4" />
-          {t('File an item')}
+          {t('Add a collection')}
         </Link>
       </PageHeader>
 

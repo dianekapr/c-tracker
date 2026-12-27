@@ -161,7 +161,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
     <form onSubmit={submit} className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_14rem]">
       <div className="min-w-0 space-y-6">
         <PageHeader
-          title={item ? t('Edit item') : t('File an item')}
+          title={item ? t('Edit item') : t('Add a collection')}
           note={item && catalogLabel(item.catalogNo)}
         />
 
