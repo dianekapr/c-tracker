@@ -41,8 +41,11 @@ function HintButton({ hint, children, ...props }) {
   );
 }
 
-function ListingLink({ url }) {
+// The marketplace is left out when the line above already names it; a shop name stays.
+function ListingLink({ url, source }) {
   const { title, site } = describeListingLink(url);
+  const [market, shop] = site.split(' · ');
+  const where = market === source ? shop : site;
   return (
     <p className="mt-1 text-sm">
       <a
@@ -53,7 +56,7 @@ function ListingLink({ url }) {
       >
         {title}
       </a>
-      {site && <span className="block break-words text-xs text-muted-ink">{site}</span>}
+      {where && <span className="block break-words text-xs text-muted-ink">{where}</span>}
     </p>
   );
 }
@@ -174,7 +177,7 @@ export default function MarketSection({ item, onChange }) {
                       </div>
                       <Money value={row} className="shrink-0 text-right" />
                     </div>
-                    {row.listingUrl && <ListingLink url={row.listingUrl} />}
+                    {row.listingUrl && <ListingLink url={row.listingUrl} source={row.source} />}
                     {row.notes && <p className="mt-1 whitespace-pre-wrap text-sm">{row.notes}</p>}
                     <div className="mt-1 flex flex-wrap items-center gap-4 text-xs font-semibold">
                       {!row.voidedAt && row.type === 'LISTING' && row.status !== 'SOLD' && (
