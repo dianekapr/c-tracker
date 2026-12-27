@@ -63,8 +63,8 @@ export function createWishlistService({ db, files, items, purchases }) {
       new AppError(422, 'VALIDATION_FAILED', message, [{ field, message }]);
     const category = await db.category.findUnique({ where: { id: data.categoryId } });
     if (!category) throw invalid('categoryId', 'Choose a category');
-    const group = await db.group.findFirst({
-      where: { id: data.groupId, userId },
+    const group = await db.group.findUnique({
+      where: { id: data.groupId },
       select: { members: { select: { id: true } }, isSoloist: true, _count: { select: { members: true } } },
     });
     if (!group) throw invalid('groupId', 'Choose a group');

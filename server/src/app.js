@@ -88,7 +88,7 @@ export function createApp({
     '/api/v1/auth',
     authRoutes({ auth, cookieName, secureCookies: production, authenticate, google, clientOrigin }),
   );
-  app.use('/api/v1', taxonomyRoutes({ taxonomy: createTaxonomyService({ db }), authenticate }));
+  app.use('/api/v1', taxonomyRoutes({ taxonomy: createTaxonomyService({ db, cache }), authenticate }));
 
   const lookup = createArtistLookup({ redis, logger, contact: musicbrainzContact });
   app.use('/api/v1', lookupRoutes({ lookup, authenticate }));

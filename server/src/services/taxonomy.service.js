@@ -2,6 +2,7 @@ import { CATEGORY_FIELDS } from '@archive/shared/categories';
 import { AppError } from '../utils/app-error.js';
 
 const notFound = () => new AppError(404, 'NOT_FOUND', 'Resource not found');
+const inUse = () => new AppError(409, 'IN_USE', 'It is in use, so it cannot be deleted');
 const byName = { orderBy: { name: 'asc' } };
 const groupFields = { id: true, name: true, mbid: true, isSoloist: true };
 const FIELDS = {
@@ -17,27 +18,46 @@ async function guard(query) {
     if (error.code === 'P2002') {
       throw new AppError(409, 'ALREADY_EXISTS', 'That name is already in use');
     }
-    if (error.code === 'P2003' || error.code === 'P2014') {
-      throw new AppError(409, 'IN_USE', 'It is still used by items or wishlist entries');
-    }
+    if (error.code === 'P2003' || error.code === 'P2014') throw inUse();
     if (error.code === 'P2025') throw notFound();
     throw error;
   }
 }
 
-// Every query is limited to the signed-in user. Members and eras are reached
-// through their group, so another user's ids behave like missing ones.
-export function createTaxonomyService({ db }) {
-  async function ownGroup(userId, id) {
-    const group = await db.group.findFirst({ where: { id, userId }, select: { id: true } });
+// Who added an entry stays private: callers only learn whether they may edit it.
+const shown = ({ createdById, ...entry }, userId) => ({ ...entry, canEdit: createdById === userId });
+const owned = (fields) => ({ ...fields, createdById: true });
+
+// Groups, members and eras are one catalog shared by every account. Anyone may
+// add to it; only the account that added an entry may rename or delete it.
+export function createTaxonomyService({ db, cache }) {
+  async function findGroup(id) {
+    const group = await db.group.findUnique({ where: { id }, select: { id: true } });
     if (!group) throw notFound();
     return group;
   }
 
+  async function editable(model, userId, id) {
+    const row = await db[model].findUnique({ where: { id } });
+    if (!row) throw notFound();
+    if (row.createdById !== userId) {
+      throw new AppError(403, 'FORBIDDEN', 'Only the account that added this can change it');
+    }
+    return row;
+  }
+
+  // Other accounts' cached figures may show the old name.
+  const changed = () => cache?.invalidate('catalog');
+
+  async function rename(model, userId, id, data, select) {
+    const row = await guard(db[model].update({ where: { id }, data, select: owned(select) }));
+    await changed();
+    return shown(row, userId);
+  }
+
   function childOperations(model) {
-    const child = { select: FIELDS[model] };
     // An album can only be a solo release of someone in the same group.
-    async function ownMember(groupId, memberId) {
+    async function checkMember(groupId, memberId) {
       if (!memberId) return;
       const found = await db.member.findFirst({ where: { id: memberId, groupId }, select: { id: true } });
       if (!found) throw new AppError(422, 'VALIDATION_FAILED', 'That member is not in this group');
@@ -45,20 +65,23 @@ export function createTaxonomyService({ db }) {
 
     return {
       async create(userId, groupId, data) {
-        await ownGroup(userId, groupId);
-        await ownMember(groupId, data.memberId);
-        return guard(db[model].create({ data: { ...data, groupId }, ...child }));
+        await findGroup(groupId);
+        await checkMember(groupId, data.memberId);
+        const row = await guard(
+          db[model].create({ data: { ...data, groupId, createdById: userId }, select: owned(FIELDS[model]) }),
+        );
+        return shown(row, userId);
       },
       async rename(userId, id, data) {
-        if (data.memberId) {
-          const era = await db.era.findFirst({ where: { id, group: { userId } }, select: { groupId: true } });
-          if (!era) throw notFound();
-          await ownMember(era.groupId, data.memberId);
-        }
-        return guard(db[model].update({ where: { id, group: { userId } }, data, ...child }));
+        const row = await editable(model, userId, id);
+        if (data.memberId) await checkMember(row.groupId, data.memberId);
+        return rename(model, userId, id, data, FIELDS[model]);
       },
+      // The database refuses while any account's records still point at it.
       async remove(userId, id) {
-        await guard(db[model].delete({ where: { id, group: { userId } } }));
+        await editable(model, userId, id);
+        await guard(db[model].delete({ where: { id } }));
+        await changed();
       },
     };
   }
@@ -72,22 +95,53 @@ export function createTaxonomyService({ db }) {
         .sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug))
         .map((row) => ({ ...row, fields: CATEGORY_FIELDS[row.slug] ?? [] }));
     },
-    groups: (userId) =>
-      db.group.findMany({
-        where: { userId },
+    async groups(userId) {
+      const mine = { where: { userId }, select: { id: true }, take: 1 };
+      const rows = await db.group.findMany({
         ...byName,
         select: {
-          ...groupFields,
-          members: { ...byName, select: FIELDS.member },
-          eras: { ...byName, select: FIELDS.era },
+          ...owned(groupFields),
+          members: { ...byName, select: owned(FIELDS.member) },
+          eras: { ...byName, select: owned(FIELDS.era) },
+          items: { ...mine, where: { userId, deletedAt: null } },
+          wishlist: mine,
         },
-      }),
-    createGroup: (userId, data) =>
-      guard(db.group.create({ data: { ...data, userId }, select: groupFields })),
-    renameGroup: (userId, id, data) =>
-      guard(db.group.update({ where: { id, userId }, data, select: groupFields })),
+      });
+      return rows.map(({ items, wishlist, members, eras, ...group }) => ({
+        ...shown(group, userId),
+        // For filters: only the groups this account has something from.
+        inCollection: items.length > 0,
+        inWishlist: wishlist.length > 0,
+        members: members.map((member) => shown(member, userId)),
+        eras: eras.map((era) => shown(era, userId)),
+      }));
+    },
+    async createGroup(userId, data) {
+      const row = await guard(
+        db.group.create({ data: { ...data, createdById: userId }, select: owned(groupFields) }),
+      );
+      return shown(row, userId);
+    },
+    async renameGroup(userId, id, data) {
+      await editable('group', userId, id);
+      return rename('group', userId, id, data, groupFields);
+    },
+    // Takes the creator's own members and eras with it. Anyone else's entry, or
+    // any record pointing at one, keeps the whole group.
     async removeGroup(userId, id) {
-      await guard(db.group.delete({ where: { id, userId } }));
+      await editable('group', userId, id);
+      const theirs = { groupId: id, OR: [{ createdById: null }, { createdById: { not: userId } }] };
+      await guard(
+        db.$transaction(async (tx) => {
+          if ((await tx.member.count({ where: theirs })) || (await tx.era.count({ where: theirs }))) {
+            throw inUse();
+          }
+          await tx.era.deleteMany({ where: { groupId: id } });
+          await tx.member.deleteMany({ where: { groupId: id } });
+          await tx.group.delete({ where: { id } });
+        }),
+      );
+      await changed();
     },
     members: childOperations('member'),
     eras: childOperations('era'),

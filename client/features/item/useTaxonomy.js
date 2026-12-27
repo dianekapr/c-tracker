@@ -2,32 +2,41 @@
 
 import { useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
-import { apiPatch, apiPost } from '@/services/api';
+import { apiGet, apiPatch, apiPost } from '@/services/api';
+
+// The server's idea of "the same name": capitals and spacing do not count.
+const nameKey = (name) => name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+const same = (a) => (b) => nameKey(b.name) === nameKey(a);
 
 // Groups for a form, plus "add new" actions that select what they create.
 export function useTaxonomy(initialGroups, values, setValues) {
   const toast = useToast();
   const [groups, setGroups] = useState(initialGroups);
 
-  async function create(path, name, apply) {
-    const { ok, body, message } = await apiPost(path, { name });
-    if (!ok) {
-      toast(message, 'error');
-      return false;
-    }
-    apply(body.data);
-    return true;
+  // The catalog is shared, so a name may have been added elsewhere since this
+  // form loaded. The server refuses the copy; this fetches the one on file.
+  async function reload() {
+    const { ok, body } = await apiGet('/groups');
+    if (!ok) return [];
+    setGroups(body.data);
+    return body.data;
   }
 
-  const createChild = (kind, field) => (name) =>
-    create(`/groups/${values.groupId}/${kind}`, name, (made) => {
+  const createChild = (kind, field) => async (name) => {
+    const { ok, status, body, message } = await apiPost(`/groups/${values.groupId}/${kind}`, { name });
+    let made = body?.data;
+    if (ok) {
       setGroups((list) =>
         list.map((g) => (g.id === values.groupId ? { ...g, [kind]: [...g[kind], made] } : g)),
       );
-      setValues((v) => ({ ...v, [field]: made.id }));
-    });
+    } else if (status === 409) {
+      made = (await reload()).find((g) => g.id === values.groupId)?.[kind].find(same(name));
+    }
+    if (!made) return fail(message);
+    setValues((v) => ({ ...v, [field]: made.id }));
+    return true;
+  };
 
-  const same = (a) => (b) => b.name.toLowerCase() === a.toLowerCase();
   const sorted = (list) => [...list].sort((a, b) => a.name.localeCompare(b.name));
   const replace = (group) => setGroups((list) => sorted([...list.filter((g) => g.id !== group.id), group]));
   const fail = (message) => {
@@ -40,18 +49,24 @@ export function useTaxonomy(initialGroups, values, setValues) {
   async function addGroup(name, wanted = [], about = {}) {
     let group = groups.find(same(name));
     if (!group) {
-      const { ok, body, message } = await apiPost('/groups', { name, ...about });
-      if (!ok) return fail(message);
-      group = { ...body.data, members: [], eras: [] };
+      const { ok, status, body, message } = await apiPost('/groups', { name, ...about });
+      if (ok) group = { ...body.data, members: [], eras: [] };
+      else if (status === 409) group = (await reload()).find(same(name));
+      if (!group) return fail(message);
     }
 
     const members = [...group.members];
     const failed = [];
     for (const member of wanted) {
       if (members.some(same(member.name))) continue;
-      const { ok, body } = await apiPost(`/groups/${group.id}/members`, member);
+      const { ok, status, body } = await apiPost(`/groups/${group.id}/members`, member);
       if (ok) members.push(body.data);
-      else failed.push(member.name);
+      else {
+        const found =
+          status === 409 && (await reload()).find((g) => g.id === group.id)?.members.find(same(member.name));
+        if (found) members.push(found);
+        else failed.push(member.name);
+      }
     }
     if (failed.length) toast(`Not added: ${failed.join(', ')}`, 'error');
 
@@ -67,8 +82,8 @@ export function useTaxonomy(initialGroups, values, setValues) {
   }
 
   // An era or album, chosen if it is already on file. `member` marks a solo release.
-  async function addEra(title, member) {
-    const group = groups.find((g) => g.id === values.groupId);
+  async function addEra(title, member, list = groups) {
+    const group = list.find((g) => g.id === values.groupId);
     const memberId = member?.id ?? null;
     let name = title;
     let era = group.eras.find(same(name));
@@ -78,7 +93,9 @@ export function useTaxonomy(initialGroups, values, setValues) {
       era = group.eras.find(same(name));
     }
     if (!era) {
-      const { ok, body, message } = await apiPost(`/groups/${group.id}/eras`, { name, memberId });
+      const { ok, status, body, message } = await apiPost(`/groups/${group.id}/eras`, { name, memberId });
+      // Added elsewhere meanwhile: choose again from the fresh list.
+      if (status === 409 && list === groups) return addEra(title, member, await reload());
       if (!ok) return fail(message);
       era = body.data;
       replace({ ...group, eras: sorted([...group.eras, era]) });

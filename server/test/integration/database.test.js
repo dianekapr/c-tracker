@@ -19,7 +19,7 @@ beforeEach(async () => {
   const make = (name) =>
     db.group.create({
       data: {
-        userId: user.id,
+        createdById: user.id,
         name,
         members: { create: { name: 'M' } },
         eras: { create: { name: 'E' } },
@@ -89,11 +89,32 @@ describe('group consistency', () => {
     ).rejects.toThrow(/member does not/);
   });
 
-  it('rejects another user’s group', async () => {
+  it('lets every account use the same group', async () => {
     const stranger = await db.user.create({ data: { email: 'b@example.test', passwordHash: 'x' } });
+    const made = await db.collectionItem.create({ data: itemData({ catalogNo: 2, userId: stranger.id }) });
+    expect(made.groupId).toBe(group.id);
+  });
+});
+
+describe('shared catalog names', () => {
+  it('are unique ignoring capitals and spacing, members and eras per group', async () => {
+    await expect(db.group.create({ data: { name: '  a ' } })).rejects.toMatchObject({ code: 'P2002' });
+    for (const model of ['member', 'era']) {
+      const name = model === 'member' ? 'm' : ' e';
+      await expect(db[model].create({ data: { groupId: group.id, name } })).rejects.toMatchObject({
+        code: 'P2002',
+      });
+    }
+    await db.member.create({ data: { groupId: group.id, name: 'Two  words' } });
     await expect(
-      db.collectionItem.create({ data: itemData({ catalogNo: 2, userId: stranger.id }) }),
-    ).rejects.toThrow(/group does not belong/);
+      db.member.create({ data: { groupId: group.id, name: 'two words' } }),
+    ).rejects.toMatchObject({ code: 'P2002' });
+  });
+
+  it('are never removed along with something else', async () => {
+    await expect(db.group.delete({ where: { id: other.id } })).rejects.toThrow();
+    await db.era.create({ data: { groupId: other.id, name: 'Solo', memberId: other.members[0].id } });
+    await expect(db.member.delete({ where: { id: other.members[0].id } })).rejects.toThrow();
   });
 });
 

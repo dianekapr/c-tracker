@@ -74,6 +74,8 @@ model User {
   sessions      Session[]
   authAccounts  AuthAccount[]
   groups        Group[]
+  members       Member[]
+  eras          Era[]
   items         CollectionItem[]
   wishlist      WishlistItem[]
 }
@@ -114,19 +116,20 @@ model Category {
 
 model Group {
   id        String           @id @default(uuid()) @db.Uuid
-  userId    String           @db.Uuid
+  // Null once the account that added it is gone. Shared by everyone either way.
+  createdById String?        @db.Uuid
   name      String
   mbid      String?          @db.Uuid // MusicBrainz artist
   isSoloist Boolean          @default(false)
   createdAt DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt DateTime         @updatedAt @db.Timestamptz(3)
-  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdBy User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
   members   Member[]
   eras      Era[]
   items     CollectionItem[]
   wishlist  WishlistItem[]
 
-  @@unique([userId, name])
+  // Names are unique ignoring capitals and spacing; the index is in the migration.
 }
 
 model Member {
@@ -134,12 +137,13 @@ model Member {
   groupId  String           @db.Uuid
   name     String
   mbid     String?          @db.Uuid
-  group    Group            @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdById String?        @db.Uuid
+  createdBy User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  group    Group            @relation(fields: [groupId], references: [id], onDelete: Restrict)
   items    CollectionItem[]
   wishlist WishlistItem[]
   eras     Era[]
 
-  @@unique([groupId, name])
   @@unique([id, groupId])
 }
 
@@ -148,11 +152,12 @@ model Era {
   groupId String           @db.Uuid
   name     String
   memberId String?          @db.Uuid // set for a member's solo release
-  group    Group            @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  member   Member?          @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  createdById String?        @db.Uuid
+  createdBy User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  group    Group            @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  member   Member?          @relation(fields: [memberId], references: [id], onDelete: Restrict)
   items    CollectionItem[]
 
-  @@unique([groupId, name])
   @@unique([id, groupId])
 }
 
@@ -307,4 +312,26 @@ model WishlistImage {
   wishlistItem WishlistItem @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
 
   @@index([wishlistId])
+}
+
+// What the shared-catalog migration merged and moved. Written once, for audit.
+model CatalogMerge {
+  oldId          String   @id @db.Uuid
+  kind           String
+  canonicalId    String   @db.Uuid
+  oldName        String
+  oldGroupId     String?  @db.Uuid
+  oldCreatedById String?  @db.Uuid
+  oldMbid        String?  @db.Uuid
+  mergedAt       DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model CatalogMergeRef {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tableName   String
+  rowId       String   @db.Uuid
+  oldGroupId  String   @db.Uuid
+  oldMemberId String?  @db.Uuid
+  oldEraId    String?  @db.Uuid
+  mergedAt    DateTime @default(now()) @db.Timestamptz(3)
 }

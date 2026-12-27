@@ -59,8 +59,8 @@ export function createItemService({ db, today }) {
   async function checkReferences(userId, data) {
     const category = await db.category.findUnique({ where: { id: data.categoryId } });
     if (!category) throw invalid('categoryId', 'Choose a category');
-    const group = await db.group.findFirst({
-      where: { id: data.groupId, userId },
+    const group = await db.group.findUnique({
+      where: { id: data.groupId },
       select: {
         members: { where: { id: data.memberId ?? undefined }, select: { id: true } },
         eras: { where: { id: data.eraId ?? undefined }, select: { id: true, memberId: true } },

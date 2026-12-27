@@ -25,7 +25,8 @@ export function createCache({ redis, logger, ttlSeconds = 300 }) {
       try {
         if (dirty.has(userId)) await invalidate(userId);
         if (dirty.has(userId)) return compute();
-        const version = (await redis.get(versionKey(userId))) ?? '0';
+        // The second number moves when a shared catalog entry is changed.
+        const version = `${(await redis.get(versionKey(userId))) ?? '0'}.${(await redis.get(versionKey('catalog'))) ?? '0'}`;
         key = `archive:cache:${userId}:${version}:${name}`;
         const hit = await redis.get(key);
         if (hit) return JSON.parse(hit);

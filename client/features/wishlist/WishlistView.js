@@ -139,7 +139,7 @@ export default function WishlistView() {
         </label>
         {select('status', 'Status', 'Any status', Object.entries(WISH_STATUS_LABELS))}
         {select('category', 'Category', 'Any category', (categories.data ?? []).map((c) => [c.slug, c.name]))}
-        {select('group', 'Group', 'Any group', (groups.data ?? []).map((g) => [g.id, g.name]))}
+        {select('group', 'Group', 'Any group', (groups.data ?? []).filter((g) => g.inWishlist).map((g) => [g.id, g.name]))}
       </div>
 
       <section className="mt-8" aria-busy={wishes.loading} aria-label="Wishes">

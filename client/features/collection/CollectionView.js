@@ -74,7 +74,7 @@ export default function CollectionView() {
         })}
       </div>
       <div className="px-1">
-        <Filters params={params} groups={groups.data ?? []} onChange={update} />
+        <Filters params={params} groups={(groups.data ?? []).filter((g) => g.inCollection)} onChange={update} />
       </div>
 
       <section className="mt-7" aria-busy={items.loading} aria-label="Items">

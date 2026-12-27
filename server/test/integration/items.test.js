@@ -111,8 +111,11 @@ describe('item CRUD', () => {
     await b.agent.get(`/api/v1/items/${item.id}`).expect(404);
     await b.agent.patch(`/api/v1/items/${item.id}`).send({ name: 'x' }).expect(404);
     await b.agent.delete(`/api/v1/items/${item.id}`).expect(404);
-    await b.agent.post('/api/v1/items').send(body()).expect(422);
     expect((await b.agent.get('/api/v1/items')).body.meta.total).toBe(0);
+    // The group is shared, so B may file an item under it, apart from A's.
+    await b.agent.post('/api/v1/items').send(body()).expect(201);
+    expect((await b.agent.get('/api/v1/items')).body.meta.total).toBe(1);
+    expect((await list()).meta.total).toBe(1);
   });
 });
 

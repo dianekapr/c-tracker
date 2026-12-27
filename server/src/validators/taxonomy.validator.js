@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-const name = z.string().trim().min(1).max(80);
+// Stored tidy, so two spellings of one name cannot differ by spacing alone.
+const name = z
+  .string()
+  .transform((value) => value.normalize('NFC').trim().replace(/\s+/g, ' '))
+  .pipe(z.string().min(1).max(80));
 const mbid = z.uuid().nullable().optional();
 
 export const groupSchema = z.object({ name, mbid, isSoloist: z.boolean().optional() });

@@ -73,6 +73,14 @@ Base currency is IDR. Every amount stores:
 - Ten failed sign-ins per 15 minutes per address. The counter is in memory, so it resets on restart.
 - Behind Caddy, set `TRUST_PROXY=1`.
 
+### Shared catalog
+
+- Groups, members and eras are shared by every account. Items, wishlist entries, photos, purchases, observations and notes stay private.
+- Any account may add. Only the account that added an entry may rename or delete it (`createdById`), and no response says who that was.
+- A name is unique ignoring capitals and spacing: groups overall, members and eras within their group. Indexes on `catalog_key(name)` enforce it.
+- An entry can be deleted only when nothing points at it. All foreign keys into the catalog are `RESTRICT`.
+- `CatalogMerge` and `CatalogMergeRef` record what the migration merged.
+
 ### Images
 
 - Multer holds one upload in memory (10 MB limit). Sharp checks the real format (JPEG, PNG, WebP; 40 megapixel limit) and writes three WebP sizes without metadata. HEIC is not supported.

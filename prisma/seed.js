@@ -28,10 +28,10 @@ try {
       const categoryId = (slug) => categories.find((c) => c.slug === slug).id;
       const group = await tx.group.create({
         data: {
-          userId: user.id,
+          createdById: user.id,
           name: 'DEMO Group',
-          members: { create: [{ name: 'DEMO Member A' }, { name: 'DEMO Member B' }] },
-          eras: { create: [{ name: 'DEMO Era' }] },
+          members: { create: ['DEMO Member A', 'DEMO Member B'].map((name) => ({ name, createdById: user.id })) },
+          eras: { create: [{ name: 'DEMO Era', createdById: user.id }] },
         },
         include: { members: true, eras: true },
       });
