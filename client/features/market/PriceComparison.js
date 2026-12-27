@@ -19,16 +19,12 @@ function signed(gap) {
   return `${sign}${formatIdr(Math.abs(gap))}`;
 }
 
-// The difference between what was paid and the average of the recorded prices.
-// Sales lead; asking prices stand in only while there is no sale.
-export default function PriceComparison({ costIdr, sold, asking }) {
-  if (!sold || !asking) return null;
-  const fromSales = sold.count > 0;
-  const reference = fromSales ? sold : asking;
-  const gap = gapOf(costIdr, reference);
+// The difference between what was paid and the average of the recorded prices,
+// sold and still on sale alike.
+export default function PriceComparison({ costIdr, market }) {
+  if (!market) return null;
+  const gap = gapOf(costIdr, market);
   const [tone, verdict] = TONES[gap > 0 ? 'gain' : gap < 0 ? 'loss' : 'even'];
-  const noun = fromSales ? 'sale' : 'listing';
-  const askingGap = fromSales ? gapOf(costIdr, asking) : null;
   const percent = gap !== null && Number(costIdr) ? Math.round((gap / Number(costIdr)) * 100) : null;
 
   return (
@@ -46,16 +42,9 @@ export default function PriceComparison({ costIdr, sold, asking }) {
           </p>
           <p className="text-sm font-semibold">{verdict}</p>
           <p className="text-sm text-muted-ink">
-            Average {fromSales ? 'sold' : 'asking'} price {formatIdr(reference.averageIdr)}, from {reference.count}{' '}
-            {noun}
-            {reference.count === 1 ? '' : 's'} in the last 90 days.
-            {!fromSales && ' No sales yet, so treat this as a rough guide.'}
+            Average price {formatIdr(market.averageIdr)}, from {market.count} {market.count === 1 ? 'price' : 'prices'} in
+            the last 90 days ({market.sold} sold, {market.count - market.sold} on sale).
           </p>
-          {askingGap !== null && (
-            <p className="mt-1 text-sm text-muted-ink">
-              Against asking prices ({formatIdr(asking.averageIdr)}): {signed(askingGap)}
-            </p>
-          )}
         </>
       )}
     </div>

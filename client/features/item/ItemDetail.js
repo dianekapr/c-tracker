@@ -158,8 +158,7 @@ export default function ItemDetail() {
             </div>
             <PriceComparison
               costIdr={item.costIdr}
-              sold={prices.data?.soldReference}
-              asking={prices.data?.askingReference}
+              market={prices.data?.marketReference}
             />
           </section>
 

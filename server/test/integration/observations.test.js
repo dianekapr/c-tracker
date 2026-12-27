@@ -111,6 +111,17 @@ describe('market observations', () => {
     expect(await get('/valuation')).toMatchObject({ valueIdr: null, askingReference: { count: 2 } });
   });
 
+  it('averages sold and on-sale prices together, each link once', async () => {
+    const listingUrl = 'https://example.com/card';
+    await record('LISTING', 500000, { listingUrl, observedOn: daysAgo(20) });
+    await record('LISTING', 300000);
+    await record('LISTING', 900000, { status: 'REMOVED' });
+    expect((await get('/valuation')).marketReference).toEqual({ count: 2, sold: 0, averageIdr: '400000.00' });
+    // Sold at the same link: the listing no longer counts beside its own sale.
+    await record('SALE', 100000, { listingUrl });
+    expect((await get('/valuation')).marketReference).toEqual({ count: 2, sold: 1, averageIdr: '200000.00' });
+  });
+
   it('counts a repeated listing once, using its latest sighting', async () => {
     const listingUrl = 'https://example.com/card';
     await record('LISTING', 500000, { listingUrl, observedOn: daysAgo(20) });

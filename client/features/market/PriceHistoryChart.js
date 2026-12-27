@@ -21,8 +21,8 @@ function Tip({ active, payload }) {
       <p className="font-display font-semibold">{formatIdr(point.y)}</p>
       <p className="text-muted-ink">
         {point.month
-          ? `Median sale, ${formatMonth(point.month)}`
-          : `${point.type === 'SALE' ? 'Sold' : 'Asking'} · ${formatDate(point.observedOn)} · ${point.source}`}
+          ? `Median sold, ${formatMonth(point.month)}`
+          : `${point.type === 'SALE' ? 'Sold' : 'On sale'} · ${formatDate(point.observedOn)} · ${point.source}`}
       </p>
     </div>
   );
@@ -56,16 +56,16 @@ export default function PriceHistoryChart({ points, months }) {
       <ul className="mb-2 flex flex-wrap gap-4 text-xs">
         {sales.length > 0 && (
           <>
-            <Key label="Completed sale">
+            <Key label="Sold">
               <SaleDot cx={9} cy={6} />
             </Key>
-            <Key label="Monthly median sale">
+            <Key label="Monthly median sold">
               <MedianMark cx={9} cy={6} />
             </Key>
           </>
         )}
         {listings.length > 0 && (
-          <Key label="Listing (asking price)">
+          <Key label="On sale">
             <ListingDot cx={9} cy={6} />
           </Key>
         )}

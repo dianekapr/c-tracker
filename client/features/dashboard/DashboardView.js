@@ -161,7 +161,7 @@ export default function DashboardView() {
                     key: price.id,
                     itemId: price.itemId,
                     name: price.itemName,
-                    note: `${price.type === 'SALE' ? 'Sold' : 'Asking'} · ${formatDate(price.observedOn)} · ${price.source}`,
+                    note: `${price.type === 'SALE' ? 'Sold' : 'On sale'} · ${formatDate(price.observedOn)} · ${price.source}`,
                     figure: <span className="font-display font-semibold">{formatIdr(price.amountIdr)}</span>,
                   }))}
                 />

@@ -49,7 +49,7 @@ export default function PriceHistory({ itemId, version }) {
       <SectionHeading id="history-heading" title="Price history" />
       <div className="mb-4 grid gap-2 sm:grid-cols-3">
         {select('period', 'Period', Object.entries(PERIODS).sort(([a], [b]) => Number(a) - Number(b)))}
-        {select('type', 'Type', [['', 'Sales and listings'], ['SALE', 'Sales only'], ['LISTING', 'Listings only']])}
+        {select('type', 'Type', [['', 'Sold and on sale'], ['SALE', 'Sold only'], ['LISTING', 'On sale only']])}
         {select('source', 'Source', [['', 'All sources'], ...(data?.sources ?? []).map((s) => [s, s])])}
       </div>
 
@@ -70,7 +70,7 @@ export default function PriceHistory({ itemId, version }) {
         <>
           <Chart points={data.points} months={data.months} />
           <p className="mb-1 mt-4 text-xs text-muted-ink">
-            By month. A listing seen more than once in a month is counted once.
+            By month. The same link seen more than once in a month is counted once.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[32rem] text-right text-sm">
@@ -90,7 +90,7 @@ export default function PriceHistory({ itemId, version }) {
                     <th scope="row" className="py-1.5 text-left font-semibold">
                       {formatMonth(row.month)}
                     </th>
-                    <td className="text-left">{row.type === 'SALE' ? 'Sales' : 'Listings'}</td>
+                    <td className="text-left">{row.type === 'SALE' ? 'Sold' : 'On sale'}</td>
                     <td>{row.count}</td>
                     <td>{formatIdr(row.averageIdr)}</td>
                     <td className="font-semibold">{formatIdr(row.medianIdr)}</td>

@@ -4,7 +4,7 @@ import Select from '@/components/ui/Select';
 import { useState } from 'react';
 import MoneyInput, { BLANK_MONEY, moneyFrom, moneyPayload } from '@/components/ui/MoneyInput';
 import { useToast } from '@/components/ui/Toast';
-import { CONDITION_LABELS, LISTING_STATUS_LABELS, todayDate } from '@/lib/format';
+import { CONDITION_LABELS, todayDate } from '@/lib/format';
 import { sourceFromLink } from '@/lib/listing-link';
 import { BUTTON, INPUT } from '@/lib/styles';
 import { apiPatch, apiPost } from '@/services/api';
@@ -15,7 +15,6 @@ export default function ObservationForm({ itemId, observation, listing, sources,
   const from = observation ?? listing;
   const [values, setValues] = useState(() => ({
     type: observation?.type ?? (listing ? 'SALE' : 'LISTING'),
-    status: observation?.status ?? 'ACTIVE',
     observedOn: observation?.observedOn ?? todayDate(),
     // Blank when it came from the link, so it follows a changed link.
     source: from && from.source !== sourceFromLink(from.listingUrl) ? from.source : '',
@@ -34,12 +33,11 @@ export default function ObservationForm({ itemId, observation, listing, sources,
     event.preventDefault();
     setBusy(true);
     setError('');
-    const { type, status, ...rest } = values;
+    const { type, ...rest } = values;
     const body = {
       ...rest,
       source: rest.source.trim() || fromLink,
       price: moneyPayload(price),
-      ...(type === 'LISTING' && { status }),
     };
     let result;
     if (observation) result = await apiPatch(`/observations/${observation.id}`, body);
@@ -69,31 +67,28 @@ export default function ObservationForm({ itemId, observation, listing, sources,
     <form onSubmit={submit} className="mt-3 rounded-xl bg-sky p-4">
       {listing && (
         <p className="mb-4 text-sm font-semibold">
-          Sold? Check the price and the date, then save. It counts towards the value.
+          Sold? Check the price and the date, then save.
         </p>
       )}
       {!from && (
         <fieldset className="mb-4">
-          <legend className="mb-1 text-sm font-semibold">What did you see?</legend>
+          <legend className="mb-1 text-sm font-semibold">Is it sold?</legend>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
             {[
-              ['LISTING', 'A listing', 'still on sale, not counted'],
-              ['SALE', 'A completed sale', 'counts towards the value'],
-            ].map(([value, title, hint]) => (
+              ['LISTING', 'On sale'],
+              ['SALE', 'Sold'],
+            ].map(([value, title]) => (
               <label key={value} className="flex items-center gap-2">
                 <input type="radio" name="type" checked={values.type === value} onChange={() => set('type', value)} />
-                <span>
-                  <strong>{title}</strong> <span className="text-muted-ink">({hint})</span>
-                </span>
+                <strong>{title}</strong>
               </label>
             ))}
           </div>
         </fieldset>
       )}
       <div className="grid gap-4 sm:grid-cols-2">
-        <MoneyInput label={sale ? 'Sold for' : 'Asking price'} required allowPaid={false} value={price} onChange={setPrice} />
-        {field(sale ? 'Sale date' : 'Date seen', <input type="date" required max={todayDate()} {...bind('observedOn')} />)}
-        {!sale && picker('status', 'Listing status', LISTING_STATUS_LABELS)}
+        <MoneyInput label={sale ? 'Sold for' : 'Price'} required allowPaid={false} value={price} onChange={setPrice} />
+        {field(sale ? 'Sale date' : 'Date', <input type="date" required max={todayDate()} {...bind('observedOn')} />)}
         {picker('condition', 'Condition', CONDITION_LABELS)}
         {field('Link', <input type="url" maxLength={2000} placeholder="Paste the product link" {...bind('listingUrl')} />, true)}
         {field(
@@ -114,12 +109,6 @@ export default function ObservationForm({ itemId, observation, listing, sources,
           <option key={source} value={source} />
         ))}
       </datalist>
-      {!sale && values.status === 'SOLD' && (
-        <p className="mt-3 text-sm">
-          A listing marked sold still does not count. If you know the price it sold for, record a
-          completed sale too.
-        </p>
-      )}
       <p role="alert" className="mt-3 text-sm font-semibold text-danger-ink">
         {error}
       </p>

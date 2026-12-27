@@ -6,7 +6,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import Money from '@/components/ui/Money';
 import { useToast } from '@/components/ui/Toast';
 import { useApi } from '@/hooks/useApi';
-import { CONDITION_LABELS, LISTING_STATUS_LABELS, formatDate } from '@/lib/format';
+import { CONDITION_LABELS, formatDate } from '@/lib/format';
 import { describeListingLink } from '@/lib/listing-link';
 import { BUTTON, PANEL } from '@/lib/styles';
 import { apiPost } from '@/services/api';
@@ -15,6 +15,12 @@ import ObservationForm from './ObservationForm';
 import PriceHistory from './PriceHistory';
 
 const PAGE = 8;
+
+// A listing marked sold stays as history beside its sale, so it is not "Sold" twice.
+function badgeOf({ type, status }) {
+  if (type === 'SALE') return 'Sold';
+  return { ACTIVE: 'On sale', SOLD: 'Listed', REMOVED: 'Removed', UNKNOWN: 'Unknown' }[status];
+}
 
 function ListingLink({ url }) {
   const { title, site } = describeListingLink(url);
@@ -133,7 +139,7 @@ export default function MarketSection({ item, onChange }) {
                               row.type === 'SALE' ? 'bg-navy text-white' : 'border border-dashed border-line-strong'
                             }`}
                           >
-                            {row.type === 'SALE' ? 'Sale' : 'Listing'}
+                            {badgeOf(row)}
                           </span>
                           <span className="font-semibold">{formatDate(row.observedOn)}</span>
                           {row.voidedAt && <span className="sr-only"> (voided)</span>}
@@ -141,7 +147,6 @@ export default function MarketSection({ item, onChange }) {
                         <p className="break-words text-sm text-muted-ink">
                           {[
                             row.source,
-                            row.type === 'LISTING' && LISTING_STATUS_LABELS[row.status],
                             row.condition !== 'UNSPECIFIED' && CONDITION_LABELS[row.condition],
                           ]
                             .filter(Boolean)
@@ -180,9 +185,9 @@ export default function MarketSection({ item, onChange }) {
                           type="button"
                           className={BUTTON.secondary}
                           disabled={busy}
-                          onClick={() => setStatus(row, 'relist', 'Marked as still on sale')}
+                          onClick={() => setStatus(row, 'relist', 'Back on sale')}
                         >
-                          Still on sale
+                          Back on sale
                         </button>
                       )}
                       {!row.voidedAt && (
