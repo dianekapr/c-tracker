@@ -7,6 +7,7 @@ import Money from '@/components/ui/Money';
 import { useToast } from '@/components/ui/Toast';
 import { useApi } from '@/hooks/useApi';
 import { CONDITION_LABELS, LISTING_STATUS_LABELS, formatDate } from '@/lib/format';
+import { describeListingLink } from '@/lib/listing-link';
 import { BUTTON, PANEL } from '@/lib/styles';
 import { apiPost } from '@/services/api';
 import MarketSearch from './MarketSearch';
@@ -14,6 +15,23 @@ import ObservationForm from './ObservationForm';
 import PriceHistory from './PriceHistory';
 
 const PAGE = 8;
+
+function ListingLink({ url }) {
+  const { title, site } = describeListingLink(url);
+  return (
+    <p className="mt-1 text-sm">
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="line-clamp-2 break-words font-semibold text-navy underline"
+      >
+        {title}
+      </a>
+      {site && <span className="block break-words text-xs text-muted-ink">{site}</span>}
+    </p>
+  );
+}
 
 export default function MarketSection({ item, onChange }) {
   const itemId = item.id;
@@ -117,13 +135,9 @@ export default function MarketSection({ item, onChange }) {
                       </div>
                       <Money value={row} className="shrink-0 text-right" />
                     </div>
+                    {row.listingUrl && <ListingLink url={row.listingUrl} />}
                     {row.notes && <p className="mt-1 whitespace-pre-wrap text-sm">{row.notes}</p>}
                     <div className="mt-1 flex flex-wrap gap-4 text-xs font-semibold">
-                      {row.listingUrl && (
-                        <a href={row.listingUrl} target="_blank" rel="noopener noreferrer" className="text-navy underline">
-                          Open link
-                        </a>
-                      )}
                       {!row.voidedAt && (
                         <>
                           <button type="button" className="text-navy underline" onClick={() => setEditing(row.id)}>

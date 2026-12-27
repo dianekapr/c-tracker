@@ -5,6 +5,7 @@ import { useState } from 'react';
 import MoneyInput, { BLANK_MONEY, moneyFrom, moneyPayload } from '@/components/ui/MoneyInput';
 import { useToast } from '@/components/ui/Toast';
 import { CONDITION_LABELS, LISTING_STATUS_LABELS, todayDate } from '@/lib/format';
+import { sourceFromLink } from '@/lib/listing-link';
 import { BUTTON, INPUT } from '@/lib/styles';
 import { apiPatch, apiPost } from '@/services/api';
 
@@ -14,7 +15,9 @@ export default function ObservationForm({ itemId, observation, sources, onDone, 
     type: observation?.type ?? 'SALE',
     status: observation?.status ?? 'ACTIVE',
     observedOn: observation?.observedOn ?? todayDate(),
-    source: observation?.source ?? '',
+    // Blank when it came from the link, so it follows a changed link.
+    source:
+      observation && observation.source !== sourceFromLink(observation.listingUrl) ? observation.source : '',
     listingUrl: observation?.listingUrl ?? '',
     condition: observation?.condition ?? 'UNSPECIFIED',
     notes: observation?.notes ?? '',
@@ -23,6 +26,7 @@ export default function ObservationForm({ itemId, observation, sources, onDone, 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const sale = values.type === 'SALE';
+  const fromLink = sourceFromLink(values.listingUrl);
   const set = (key, value) => setValues((current) => ({ ...current, [key]: value }));
 
   async function submit(event) {
@@ -30,7 +34,12 @@ export default function ObservationForm({ itemId, observation, sources, onDone, 
     setBusy(true);
     setError('');
     const { type, status, ...rest } = values;
-    const body = { ...rest, price: moneyPayload(price), ...(type === 'LISTING' && { status }) };
+    const body = {
+      ...rest,
+      source: rest.source.trim() || fromLink,
+      price: moneyPayload(price),
+      ...(type === 'LISTING' && { status }),
+    };
     const result = observation
       ? await apiPatch(`/observations/${observation.id}`, body)
       : await apiPost(`/items/${itemId}/observations`, { ...body, type });
@@ -77,10 +86,20 @@ export default function ObservationForm({ itemId, observation, sources, onDone, 
       <div className="grid gap-4 sm:grid-cols-2">
         <MoneyInput label={sale ? 'Sold for' : 'Asking price'} required allowPaid={false} value={price} onChange={setPrice} />
         {field(sale ? 'Sale date' : 'Date seen', <input type="date" required max={todayDate()} {...bind('observedOn')} />)}
-        {field('Source', <input required maxLength={80} list="price-sources" placeholder="Where you saw it" {...bind('source')} />)}
         {!sale && picker('status', 'Listing status', LISTING_STATUS_LABELS)}
         {picker('condition', 'Condition', CONDITION_LABELS)}
-        {field('Link (optional)', <input type="url" maxLength={2000} placeholder="https://" {...bind('listingUrl')} />, true)}
+        {field('Link', <input type="url" maxLength={2000} placeholder="Paste the product link" {...bind('listingUrl')} />, true)}
+        {field(
+          fromLink ? 'Source (optional)' : 'Source (needed without a link)',
+          <input
+            required={!fromLink}
+            maxLength={80}
+            list="price-sources"
+            placeholder={fromLink ? `${fromLink}, from the link` : 'Where you saw it'}
+            {...bind('source')}
+          />,
+          true,
+        )}
         {field('Notes', <textarea rows={2} maxLength={2000} {...bind('notes')} />, true)}
       </div>
       <datalist id="price-sources">
