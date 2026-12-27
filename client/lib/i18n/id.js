@@ -1,5 +1,25 @@
 // Casual Indonesian. Keys are the English text as it appears in the code.
 const id = {
+  'Offer saved': 'Penawaran disimpan',
+  'Shipping in rupiah (optional)': 'Ongkir dalam rupiah (opsional)',
+  'Save offer': 'Simpan penawaran',
+  '{amount} over target': '{amount} di atas target',
+  '{amount} under target': '{amount} di bawah target',
+  'Exactly the target': 'Pas sama target',
+  'Compare prices': 'Bandingin harga',
+  'Add an offer': 'Catat penawaran',
+  'No offers yet. Add the ones you find, and the cheapest comes first.': 'Belum ada penawaran. Catat yang kamu temuin, nanti yang termurah muncul paling atas.',
+  'Cheapest': 'Termurah',
+  'No longer available': 'Udah nggak ada',
+  'Available again': 'Ada lagi',
+  'shipping': 'ongkir',
+  'Remove this offer?': 'Hapus penawaran ini?',
+  'Remove offer': 'Hapus penawaran',
+  'It is deleted for good.': 'Dihapus permanen.',
+  'Which offer did you buy?': 'Beli dari penawaran yang mana?',
+  'None of these': 'Bukan dari daftar ini',
+  'Offer not found': 'Penawaran nggak ketemu',
+  'Use digits only for shipping': 'Ongkir diisi angka aja',
   'Account': 'Akun',
   'Profile photo': 'Foto profil',
   'Change photo': 'Ganti foto',
@@ -515,6 +535,7 @@ export const patterns = [
   [/^([A-Z]{3}) amounts are whole numbers$/, 'Jumlah $1 harus bilangan bulat'],
   [/^An item holds (\d+) images$/, 'Satu item maksimal $1 foto'],
   [/^A wish holds (\d+) images$/, 'Satu wishlist maksimal $1 foto'],
+  [/^A wish holds (\d+) offers$/, 'Satu wishlist maksimal $1 penawaran'],
 ];
 
 export default id;

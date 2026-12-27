@@ -9,12 +9,28 @@ import EmptyState from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/Toast';
 import PurchaseFields, { blankPurchase, purchasePayload } from '@/features/purchase/PurchaseFields';
 import { useApi } from '@/hooks/useApi';
-import { CONDITION_LABELS } from '@/lib/format';
+import { BLANK_MONEY, moneyFrom } from '@/components/ui/MoneyInput';
+import { CONDITION_LABELS, formatIdr, trimDecimal } from '@/lib/format';
+import { describeListingLink } from '@/lib/listing-link';
 import { BUTTON, INPUT, PANEL } from '@/lib/styles';
 import { apiPost } from '@/services/api';
 import { t } from '@/lib/i18n';
 
-function Form({ wish }) {
+// The purchase as that offer would make it; the person can still change it.
+function purchaseFromOffer(offer, wish) {
+  const [, shop] = describeListingLink(offer.listingUrl ?? '').site.split(' · ');
+  return {
+    ...blankPurchase(shop ?? wish.preferredSeller ?? ''),
+    platform: offer.source,
+    notes: offer.listingUrl ?? '',
+    price: moneyFrom(offer),
+    extras: offer.shippingIdr
+      ? [{ key: offer.id, kind: 'SHIPPING', label: '', money: { ...BLANK_MONEY, amount: trimDecimal(offer.shippingIdr) } }]
+      : [],
+  };
+}
+
+function Form({ wish, offers }) {
   const router = useRouter();
   const toast = useToast();
   const [name, setName] = useState(wish.name);
@@ -23,6 +39,14 @@ function Form({ wish }) {
   const [paid, setPaid] = useState(true);
   const [purchase, setPurchase] = useState(() => blankPurchase(wish.preferredSeller ?? ''));
   const [busy, setBusy] = useState(false);
+  const [offerId, setOfferId] = useState('');
+
+  function choose(id) {
+    setOfferId(id);
+    const offer = offers.find((entry) => entry.id === id);
+    setPurchase(offer ? purchaseFromOffer(offer, wish) : blankPurchase(wish.preferredSeller ?? ''));
+    if (offer) setCondition(offer.condition);
+  }
   const [error, setError] = useState('');
 
   async function submit(event) {
@@ -70,7 +94,18 @@ function Form({ wish }) {
           {t('Record what I paid')}
         </label>
         {paid ? (
-          <div className="mt-4">
+          <div className="mt-4 space-y-4">
+            {offers.length > 0 && (
+              <Select
+                label={t('Which offer did you buy?')}
+                value={offerId}
+                onChange={choose}
+                options={[
+                  ['', t('None of these')],
+                  ...offers.map((offer) => [offer.id, `${offer.source} · ${formatIdr(offer.totalIdr)}`]),
+                ]}
+              />
+            )}
             <PurchaseFields value={purchase} onChange={setPurchase} />
           </div>
         ) : (
@@ -96,6 +131,7 @@ function Form({ wish }) {
 export default function AcquireForm() {
   const { id } = useParams();
   const { data: wish, error } = useApi(`/wishlist/${id}`);
+  const offers = useApi(`/wishlist/${id}/offers`);
 
   if (error || wish?.status === 'ACQUIRED') {
     return (
@@ -106,6 +142,7 @@ export default function AcquireForm() {
       </EmptyState>
     );
   }
-  if (!wish) return <div className="h-96 animate-pulse rounded-card bg-surface" role="status" aria-label={t('Loading')} />;
-  return <Form wish={wish} />;
+  if (!wish || (!offers.data && !offers.error)) return <div className="h-96 animate-pulse rounded-card bg-surface" role="status" aria-label={t('Loading')} />;
+  // Offers already marked gone may still be the one that was bought, so all are listed.
+  return <Form wish={wish} offers={offers.data ?? []} />;
 }

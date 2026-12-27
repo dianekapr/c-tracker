@@ -7,7 +7,7 @@ const optionalText = (max) =>
   z.preprocess(blankToNull, z.string().trim().max(max).nullable()).optional();
 
 // An observed price was not paid by us, so it takes a rate and never "rupiah paid".
-const price = z
+export const price = z
   .object(moneyShape)
   .omit({ amountIdr: true })
   .strict()
@@ -17,20 +17,22 @@ const price = z
     message: 'Price must be above zero',
   });
 
+export const listingUrl = z
+  .preprocess(
+    blankToNull,
+    z.url({ protocol: /^https?$/, error: 'Use a web address starting with http' })
+      .max(2000)
+      .nullable(),
+  )
+  .optional();
+
 const fields = {
   price,
   status: z.enum(['ACTIVE', 'SOLD', 'REMOVED', 'UNKNOWN']),
   observedOn: z.iso.date('Choose the date you saw it'),
   source: z.string().trim().min(1, 'Say where you saw it').max(80),
   // Only web addresses: this is shown as a link.
-  listingUrl: z
-    .preprocess(
-      blankToNull,
-      z.url({ protocol: /^https?$/, error: 'Use a web address starting with http' })
-        .max(2000)
-        .nullable(),
-    )
-    .optional(),
+  listingUrl,
   condition: z.enum(CONDITIONS),
   notes: optionalText(2000),
 };

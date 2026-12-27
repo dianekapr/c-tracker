@@ -41,13 +41,13 @@ async function asPng(url) {
 
 // Puts the photo on the clipboard. The person pastes it into Google themselves,
 // so nothing leaves the archive until they do.
-function PhotoSearch({ imageId }) {
+function PhotoSearch({ url }) {
   const [result, setResult] = useState(null); // 'copied' or 'failed'
 
   async function search() {
     try {
       // Called straight from the click, with the image still loading: Safari needs that.
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': asPng(imageUrl(imageId)) })]);
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': asPng(url) })]);
     } catch {
       return setResult('failed');
     }
@@ -75,7 +75,8 @@ function PhotoSearch({ imageId }) {
   );
 }
 
-export default function MarketSearch({ item }) {
+// `item` may also be a wish; its photos are then served from their own address.
+export default function MarketSearch({ item, urlFor = imageUrl }) {
   // The item's own name is left out: it is often a personal nickname.
   const [query, setQuery] = useState(() =>
     [item.group.name, item.member?.name, CATEGORY_WORDS[item.category.slug]]
@@ -108,7 +109,7 @@ export default function MarketSearch({ item }) {
           ))}
         </ul>
       )}
-      {photo && <PhotoSearch imageId={photo.id} />}
+      {photo && <PhotoSearch url={urlFor(photo.id)} />}
     </section>
   );
 }

@@ -269,3 +269,7 @@ The UI is in Indonesian (default) or English, chosen with the ID / EN switch and
 ## Account
 
 `GET`/`PATCH /account` (name and username), `POST /account/password` (needs the current one when there is one; ends other sessions), `POST`/`DELETE /account/avatar` and `GET /account/avatar/file`. Sign-in takes an email or a username in the `email` field. Usernames are stored lowercase and never contain `@`. The photo is cropped square, private to its owner, stored under `avatars/`, which the file sweep also covers.
+
+## Comparing prices for a wish
+
+`GET`/`POST /wishlist/:id/offers` and `PATCH`/`DELETE /wishlist-offers/:id`. An offer is a price, optional postage in rupiah, a source and a link. The list puts available offers first, cheapest total first. Offers are frozen once the wish is acquired and deleted with it. "I got it" can fill the purchase from one.

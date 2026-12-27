@@ -15,6 +15,7 @@ import { authRoutes } from './routes/auth.routes.js';
 import { healthRoutes } from './routes/health.routes.js';
 import { itemRoutes } from './routes/item.routes.js';
 import { lookupRoutes } from './routes/lookup.routes.js';
+import { offerRoutes } from './routes/offer.routes.js';
 import { observationRoutes } from './routes/observation.routes.js';
 import { purchaseRoutes } from './routes/purchase.routes.js';
 import { taxonomyRoutes } from './routes/taxonomy.routes.js';
@@ -27,6 +28,7 @@ import { createCache } from './services/cache.service.js';
 import { createImageFiles } from './services/image-files.js';
 import { createImageService } from './services/image.service.js';
 import { createItemService } from './services/item.service.js';
+import { createOfferService } from './services/offer.service.js';
 import { createObservationService } from './services/observation.service.js';
 import { createPurchaseService } from './services/purchase.service.js';
 import { createTaxonomyService } from './services/taxonomy.service.js';
@@ -110,6 +112,7 @@ export function createApp({
   app.use('/api/v1', itemRoutes({ items, images, authenticate }));
   app.use('/api/v1', purchaseRoutes({ purchases, authenticate }));
   app.use('/api/v1', wishlistRoutes({ wishlist, authenticate }));
+  app.use('/api/v1', offerRoutes({ offers: createOfferService({ db }), authenticate }));
 
   app.use(notFound);
   app.use(errorHandler);

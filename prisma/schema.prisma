@@ -299,6 +299,7 @@ model WishlistItem {
   member          Member?         @relation(fields: [memberId], references: [id], onDelete: Restrict)
   acquiredItem    CollectionItem? @relation(fields: [acquiredItemId], references: [id])
   images          WishlistImage[]
+  offers          WishlistOffer[]
 
   @@index([userId, status])
 }
@@ -338,4 +339,27 @@ model CatalogMergeRef {
   oldMemberId String?  @db.Uuid
   oldEraId    String?  @db.Uuid
   mergedAt    DateTime @default(now()) @db.Timestamptz(3)
+}
+
+// A price seen for a wish, to compare before buying.
+model WishlistOffer {
+  id             String        @id @default(uuid()) @db.Uuid
+  wishlistItemId String        @db.Uuid
+  price          Decimal       @db.Decimal(18, 2)
+  currency       String        @db.Char(3)
+  fxRate         Decimal       @db.Decimal(18, 8)
+  fxBasis        FxBasis
+  priceIdr       Decimal       @db.Decimal(18, 2)
+  shippingIdr    Decimal?      @db.Decimal(18, 2)
+  source         String
+  listingUrl     String?
+  condition      ItemCondition @default(UNSPECIFIED)
+  notes          String?
+  // Sold to someone else or taken down: kept, but not compared.
+  gone           Boolean       @default(false)
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @db.Timestamptz(3)
+  wishlistItem   WishlistItem  @relation(fields: [wishlistItemId], references: [id], onDelete: Cascade)
+
+  @@index([wishlistItemId])
 }

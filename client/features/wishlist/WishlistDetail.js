@@ -19,12 +19,15 @@ import { BUTTON, PANEL } from '@/lib/styles';
 import { apiDelete, apiUpload } from '@/services/api';
 import { wishImageUrl } from './WishlistView';
 import { t } from '@/lib/i18n';
+import MarketSearch from '@/features/market/MarketSearch';
+import PriceOffers from './PriceOffers';
 
 export default function WishlistDetail() {
   const { id } = useParams();
   const router = useRouter();
   const toast = useToast();
   const { data: wish, error, status, reload } = useApi(`/wishlist/${id}`);
+  const offers = useApi(`/wishlist/${id}/offers`);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [turns, setTurns] = useState(0);
@@ -143,6 +146,9 @@ export default function WishlistDetail() {
         </dl>
       </section>
 
+      <PriceOffers wish={wish} offers={offers} open={!acquired} />
+      {!acquired && <MarketSearch key={wish.id} item={wish} urlFor={wishImageUrl} />}
+
       <section className={PANEL} aria-labelledby="refs-heading">
         <SectionHeading id="refs-heading" title={t('Photos')} />
         {card && (side('FRONT') || side('BACK')) && (
@@ -172,7 +178,7 @@ export default function WishlistDetail() {
         onClose={() => setConfirming(false)}
       >
         {t('The wish and its reference photos are deleted for good.')}
-        {acquired && ' The item stays in your collection.'}
+        {acquired && ` ${t('The item stays in your collection.')}`}
       </ConfirmDialog>
     </div>
   );
