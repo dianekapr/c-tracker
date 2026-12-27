@@ -9,3 +9,5 @@ storage/
 !.env.production.example
 backups/
 .DS_Store
+
+README.md
