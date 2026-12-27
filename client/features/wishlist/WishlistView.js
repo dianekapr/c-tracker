@@ -14,6 +14,7 @@ import { useApi } from '@/hooks/useApi';
 import { WISH_STATUS_LABELS, formatIdr } from '@/lib/format';
 import { BUTTON, INPUT } from '@/lib/styles';
 import { imageUrl } from '@/services/api';
+import { t } from '@/lib/i18n';
 
 export const wishImageUrl = (id, size) => imageUrl(id, size).replace('/images/', '/wishlist-images/');
 
@@ -58,12 +59,12 @@ function Slip({ wish }) {
       <ActivityTag activity={wish.activity} className="ml-1" />
       <h3 className="mt-2 line-clamp-2 break-words font-extrabold leading-snug text-navy">{wish.name}</h3>
       <p className="truncate text-xs text-muted-ink">
-        {wish.group.name} · {wish.member?.name ?? wish.category.name}
+        {wish.group.name} · {wish.member?.name ?? t(wish.category.name)}
       </p>
       {wish.notes && <p className="mt-1.5 line-clamp-2 text-sm text-coral-ink">{wish.notes}</p>}
       {wish.target && (
         <p className="mt-2 text-xs">
-          Target <span className="font-display text-sm font-semibold">{formatIdr(wish.target.amountIdr)}</span>
+          {t('Target')}{' '}<span className="font-display text-sm font-semibold">{formatIdr(wish.target.amountIdr)}</span>
         </p>
       )}
     </div>
@@ -116,37 +117,37 @@ export default function WishlistView() {
   return (
     <>
       <PageHeader
-        title="Wishlist"
-        note={total === undefined ? 'Counting…' : `${total} ${total === 1 ? 'wish' : 'wishes'} written down`}
+        title={t('Wishlist')}
+        note={total === undefined ? t('Counting…') : t(total === 1 ? '{total} wish written down' : '{total} wishes written down', { total })}
       >
         <Link href="/wishlist/new" className={BUTTON.primary}>
           <PlusIcon className="size-4" />
-          Add a wish
+          {t('Add a wish')}
         </Link>
       </PageHeader>
 
       <div className="grid grid-cols-2 gap-3 px-1 lg:grid-cols-4">
         <label className="block">
-          <span className="mb-1 block text-sm font-semibold">Search</span>
+          <span className="mb-1 block text-sm font-semibold">{t('Search')}</span>
           <input
             type="search"
             className={INPUT}
             maxLength={100}
             defaultValue={params.get('q') ?? ''}
-            placeholder="Name, group or member"
+            placeholder={t('Name, group or member')}
             onChange={(e) => update({ q: e.target.value })}
           />
         </label>
-        {select('status', 'Status', 'Any status', Object.entries(WISH_STATUS_LABELS))}
-        {select('category', 'Category', 'Any category', (categories.data ?? []).map((c) => [c.slug, c.name]))}
-        {select('group', 'Group', 'Any group', (groups.data ?? []).filter((g) => g.inWishlist).map((g) => [g.id, g.name]))}
+        {select('status', t('Status'), t('Any status'), Object.entries(WISH_STATUS_LABELS))}
+        {select('category', t('Category'), t('Any category'), (categories.data ?? []).map((c) => [c.slug, t(c.name)]))}
+        {select('group', t('Group'), t('Any group'), (groups.data ?? []).filter((g) => g.inWishlist).map((g) => [g.id, g.name]))}
       </div>
 
-      <section className="mt-8" aria-busy={wishes.loading} aria-label="Wishes">
+      <section className="mt-8" aria-busy={wishes.loading} aria-label={t('Wishes')}>
         {wishes.error ? (
-          <EmptyState title="The wishlist would not open" line={wishes.error}>
+          <EmptyState title={t('The wishlist would not open')} line={wishes.error}>
             <button type="button" className={BUTTON.primary} onClick={wishes.reload}>
-              Try again
+              {t('Try again')}
             </button>
           </EmptyState>
         ) : !wishes.data ? (
@@ -158,26 +159,26 @@ export default function WishlistView() {
             ))}
           </div>
         ) : query ? (
-          <EmptyState title="Nothing matches" line="No wish fits those filters." />
+          <EmptyState title={t('Nothing matches')} line={t('No wish fits those filters.')} />
         ) : (
-          <EmptyState title="No wishes yet" line="Write down the card you keep thinking about.">
+          <EmptyState title={t('No wishes yet')} line={t('Write down the card you keep thinking about.')}>
             <Link href="/wishlist/new" className={BUTTON.primary}>
-              Add the first wish
+              {t('Add the first wish')}
             </Link>
           </EmptyState>
         )}
       </section>
 
       {pageCount > 1 && (
-        <nav aria-label="Pages" className="mt-8 flex items-center justify-center gap-4 text-sm">
+        <nav aria-label={t('Pages')} className="mt-8 flex items-center justify-center gap-4 text-sm">
           <button type="button" className={BUTTON.secondary} disabled={page <= 1} onClick={() => update({ page: String(page - 1) })}>
-            Previous
+            {t('Previous')}
           </button>
           <span className="font-display">
-            Page {page} of {pageCount}
+            {t('Page')}{' '}{page}{' '}{t('of')}{' '}{pageCount}
           </span>
           <button type="button" className={BUTTON.secondary} disabled={page >= pageCount} onClick={() => update({ page: String(page + 1) })}>
-            Next
+            {t('Next')}
           </button>
         </nav>
       )}

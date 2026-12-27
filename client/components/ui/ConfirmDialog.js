@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef } from 'react';
 import { BUTTON } from '@/lib/styles';
+import { t } from '@/lib/i18n';
 
 // Native <dialog>: focus trapping and Escape come with it.
 export default function ConfirmDialog({ open, title, children, confirmLabel, busy, onConfirm, onClose }) {
@@ -27,7 +28,7 @@ export default function ConfirmDialog({ open, title, children, confirmLabel, bus
       <div className="mt-2 text-sm leading-relaxed">{children}</div>
       <div className="mt-6 flex justify-end gap-3">
         <button type="button" className={BUTTON.secondary} onClick={onClose}>
-          Keep it
+          {t('Keep it')}
         </button>
         <button type="button" className={BUTTON.danger} onClick={onConfirm} disabled={busy}>
           {confirmLabel}

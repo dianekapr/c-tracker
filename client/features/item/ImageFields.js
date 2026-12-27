@@ -3,14 +3,15 @@
 /* eslint-disable @next/next/no-img-element -- local previews and private images */
 import { useToast } from '@/components/ui/Toast';
 import { imageUrl } from '@/services/api';
+import { t } from '@/lib/i18n';
 
 const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_BYTES = 10 * 1024 * 1024;
 
 export const slotsFor = (slug) =>
   slug === 'photocard'
-    ? [['FRONT', 'Front'], ['BACK', 'Back']]
-    : [['MAIN', 'Main image']];
+    ? [['FRONT', t('Front')], ['BACK', t('Back')]]
+    : [['MAIN', t('Main image')]];
 
 export function Tile({ src, label, onRemove }) {
   return (
@@ -19,7 +20,7 @@ export function Tile({ src, label, onRemove }) {
         <img src={src} alt={label} className="size-full object-contain" />
       </div>
       <button type="button" onClick={onRemove} className="mt-1 text-xs font-semibold text-danger-ink underline">
-        Remove {label.toLowerCase()}
+        {t('Remove')}{' '}{label.toLowerCase()}
       </button>
     </figure>
   );
@@ -33,7 +34,7 @@ export function Picker({ label, multiple, onPick }) {
     event.target.value = '';
     const usable = files.filter((file) => ACCEPT.includes(file.type) && file.size <= MAX_BYTES);
     if (usable.length < files.length) {
-      toast('Use JPEG, PNG or WebP images up to 10 MB. iPhone HEIC photos need converting.', 'error');
+      toast(t('Use JPEG, PNG or WebP images up to 10 MB. iPhone HEIC photos need converting.'), 'error');
     }
     if (usable.length) onPick(usable);
   }
@@ -61,21 +62,21 @@ export default function ImageFields({ slug, existing, removed, added, onAdd, onD
             <Tile key={role} src={urlFor(saved.id, 'card')} label={label} onRemove={() => onRemoveExisting(saved.id)} />
           );
         }
-        return <Picker key={role} label={`Add ${label.toLowerCase()}`} onPick={([file]) => onAdd(role, [file])} />;
+        return <Picker key={role} label={t('Add {label}', { label: label.toLowerCase() })} onPick={([file]) => onAdd(role, [file])} />;
       })}
       {kept
         .filter((image) => image.role === 'ADDITIONAL')
         .map((image) => (
-          <Tile key={image.id} src={urlFor(image.id, 'card')} label="Extra photo" onRemove={() => onRemoveExisting(image.id)} />
+          <Tile key={image.id} src={urlFor(image.id, 'card')} label={t('Extra photo')} onRemove={() => onRemoveExisting(image.id)} />
         ))}
       {added
         .filter((entry) => entry.role === 'ADDITIONAL')
         .map((entry) => (
-          <Tile key={entry.url} src={entry.url} label="Extra photo" onRemove={() => onDrop(entry)} />
+          <Tile key={entry.url} src={entry.url} label={t('Extra photo')} onRemove={() => onDrop(entry)} />
         ))}
       {/* A photocard is its two sides; only other things take extra photos. */}
       {slug !== 'photocard' && (
-        <Picker label="Add extra photos" multiple onPick={(files) => onAdd('ADDITIONAL', files)} />
+        <Picker label={t('Add extra photos')} multiple onPick={(files) => onAdd('ADDITIONAL', files)} />
       )}
     </div>
   );

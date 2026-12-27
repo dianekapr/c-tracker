@@ -1,7 +1,8 @@
 import { Suspense } from 'react';
 import WishlistView from '@/features/wishlist/WishlistView';
+import { pageTitle } from '@/lib/i18n/server';
 
-export const metadata = { title: 'Wishlist · Collection Archive' };
+export const generateMetadata = () => pageTitle('Wishlist');
 
 export default function WishlistPage() {
   return (

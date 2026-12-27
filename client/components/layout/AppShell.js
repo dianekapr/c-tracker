@@ -5,6 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { BinderIcon, ChartIcon, HeartIcon, HomeIcon, SignOutIcon } from '@/components/ui/Icons';
 import { useApi } from '@/hooks/useApi';
 import { apiPost } from '@/services/api';
+import { t } from '@/lib/i18n';
+import LanguageSwitch from '@/components/ui/LanguageSwitch';
 
 // Only destinations that exist are listed. Filing an item is an action on the
 // Dashboard and Collection pages, not a destination of its own.
@@ -36,10 +38,10 @@ export default function AppShell({ children }) {
   if (!user) {
     return (
       <p className="p-10 text-center" role="status">
-        {error || 'Opening the archive…'}{' '}
+        {error || t('Opening the archive…')}{' '}
         {error && (
           <button type="button" onClick={reload} className="font-body font-semibold underline">
-            Try again
+            {t('Try again')}
           </button>
         )}
       </p>
@@ -55,7 +57,7 @@ export default function AppShell({ children }) {
           Archive
         </Link>
 
-        <nav aria-label="Main" className="flex flex-col gap-1.5 px-3">
+        <nav aria-label={t('Main')} className="flex flex-col gap-1.5 px-3">
           {LINKS.map(({ href, label, icon: Icon, tint, match }) => {
             const current = match(pathname);
             return (
@@ -70,20 +72,21 @@ export default function AppShell({ children }) {
                 <span className={`grid size-9 place-items-center rounded-full ${tint}`}>
                   <Icon className="size-5" />
                 </span>
-                {label}
+                {t(label)}
               </Link>
             );
           })}
         </nav>
 
-        <div className="mt-auto flex items-center gap-2 px-4">
+        <LanguageSwitch className="mx-4 mb-3 mt-auto self-start" />
+        <div className="flex items-center gap-2 px-4">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sun font-display uppercase text-ink" aria-hidden="true">
             {user.email[0]}
           </span>
           <p className="min-w-0 flex-1 truncate text-xs" title={user.email}>
             {user.email}
           </p>
-          <button type="button" onClick={signOut} className="rounded-full p-2 text-navy hover:bg-surface" aria-label="Sign out" title="Sign out">
+          <button type="button" onClick={signOut} className="rounded-full p-2 text-navy hover:bg-surface" aria-label={t('Sign out')} title={t('Sign out')}>
             <SignOutIcon className="size-4" />
           </button>
         </div>
@@ -93,15 +96,18 @@ export default function AppShell({ children }) {
         <span className="font-display text-lg">
           Collection Archive
         </span>
-        <button type="button" onClick={signOut} className="rounded-button p-2" aria-label="Sign out">
-          <SignOutIcon />
-        </button>
+        <div className="flex items-center gap-2">
+          <LanguageSwitch />
+          <button type="button" onClick={signOut} className="rounded-button p-2" aria-label={t('Sign out')}>
+            <SignOutIcon />
+          </button>
+        </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-8 md:pb-16 md:pt-10">{children}</main>
 
       <nav
-        aria-label="Main"
+        aria-label={t('Main')}
         className="fixed inset-x-0 bottom-0 z-40 flex gap-1 bg-surface/70 backdrop-blur-xl px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 md:hidden"
       >
         {LINKS.map(({ href, short, icon: Icon, match }) => {
@@ -116,7 +122,7 @@ export default function AppShell({ children }) {
               }`}
             >
               <Icon className="size-5" />
-              {short}
+              {t(short)}
             </Link>
           );
         })}

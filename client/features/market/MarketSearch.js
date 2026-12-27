@@ -4,6 +4,7 @@ import SectionHeading from '@/components/ui/SectionHeading';
 import { useState } from 'react';
 import { BUTTON, INPUT, PANEL } from '@/lib/styles';
 import { imageUrl } from '@/services/api';
+import { t } from '@/lib/i18n';
 
 // The Google page that takes a pasted image.
 const LENS = 'https://www.google.com/?olud';
@@ -29,12 +30,12 @@ const CATEGORY_WORDS = {
 // Clipboards take PNG; the archive serves WebP.
 async function asPng(url) {
   const response = await fetch(url, { credentials: 'include' });
-  if (!response.ok) throw new Error('Photo not loaded');
+  if (!response.ok) throw new Error(t('Photo not loaded'));
   const bitmap = await createImageBitmap(await response.blob());
   const canvas = Object.assign(document.createElement('canvas'), { width: bitmap.width, height: bitmap.height });
   canvas.getContext('2d').drawImage(bitmap, 0, 0);
   return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Photo not converted'))), 'image/png'),
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error(t('Photo not converted')))), 'image/png'),
   );
 }
 
@@ -57,18 +58,18 @@ function PhotoSearch({ imageId }) {
   return (
     <div className="mt-3">
       <button type="button" className={BUTTON.primary} onClick={search}>
-        Search by photo
+        {t('Search by photo')}
       </button>
       <p role="status" className="mt-2 text-sm text-muted-ink">
         {result === 'copied' && (
           <>
-            Photo copied. Paste it with Ctrl+V or ⌘V.{' '}
+            {t('Photo copied. Paste it with Ctrl+V or ⌘V.')}{' '}
             <a href={LENS} target="_blank" rel="noopener noreferrer" className="font-semibold text-navy underline">
-              Open Google
+              {t('Open Google')}
             </a>
           </>
         )}
-        {result === 'failed' && 'This browser would not copy the photo.'}
+        {result === 'failed' && t('This browser would not copy the photo.')}
       </p>
     </div>
   );
@@ -87,10 +88,10 @@ export default function MarketSearch({ item }) {
 
   return (
     <section className={PANEL} aria-labelledby="search-heading">
-      <SectionHeading id="search-heading" title="Find prices" />
+      <SectionHeading id="search-heading" title={t('Find prices')} />
       <input
         type="search"
-        aria-label="Search words"
+        aria-label={t('Search words')}
         className={INPUT}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -101,7 +102,7 @@ export default function MarketSearch({ item }) {
             <li key={label}>
               <a href={url(encoded)} target="_blank" rel="noopener noreferrer" className={BUTTON.secondary}>
                 {label}
-                <span className="sr-only"> (opens in a new tab)</span>
+                <span className="sr-only">{' '}{t('(opens in a new tab)')}</span>
               </a>
             </li>
           ))}

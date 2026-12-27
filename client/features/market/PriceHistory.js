@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { useApi } from '@/hooks/useApi';
 import { formatIdr, formatMonth } from '@/lib/format';
 import { PANEL } from '@/lib/styles';
+import { t } from '@/lib/i18n';
 
 // The chart library is only downloaded when there is something to draw.
 const Chart = dynamic(() => import('./PriceHistoryChart'), {
@@ -46,38 +47,40 @@ export default function PriceHistory({ itemId, version }) {
 
   return (
     <section className={PANEL} aria-labelledby="history-heading">
-      <SectionHeading id="history-heading" title="Price history" />
+      <SectionHeading id="history-heading" title={t('Price history')} />
       <div className="mb-4 grid gap-2 sm:grid-cols-3">
-        {select('period', 'Period', Object.entries(PERIODS).sort(([a], [b]) => Number(a) - Number(b)))}
-        {select('type', 'Type', [['', 'Sold and on sale'], ['SALE', 'Sold only'], ['LISTING', 'On sale only']])}
-        {select('source', 'Source', [['', 'All sources'], ...(data?.sources ?? []).map((s) => [s, s])])}
+        {select('period', t('Period'), Object.entries(PERIODS)
+          .sort(([a], [b]) => Number(a) - Number(b))
+          .map(([value, text]) => [value, t(text)]))}
+        {select('type', t('Type'), [['', t('Sold and on sale')], ['SALE', t('Sold only')], ['LISTING', t('On sale only')]])}
+        {select('source', t('Source'), [['', t('All sources')], ...(data?.sources ?? []).map((s) => [s, s])])}
       </div>
 
       {error ? (
         <p role="alert" className="text-sm">
           {error}{' '}
           <button type="button" className="font-semibold underline" onClick={reload}>
-            Try again
+            {t('Try again')}
           </button>
         </p>
       ) : !data ? (
-        <div className="h-64 animate-pulse rounded-xl bg-sky" role="status" aria-label="Loading" />
+        <div className="h-64 animate-pulse rounded-xl bg-sky" role="status" aria-label={t('Loading')} />
       ) : !data.points.length ? (
         <p className="py-6 text-center ">
-          {filtered ? 'No prices match those filters.' : 'No prices recorded yet, so there is nothing to plot.'}
+          {filtered ? t('No prices match those filters.') : t('No prices recorded yet, so there is nothing to plot.')}
         </p>
       ) : (
         <>
           <Chart points={data.points} months={data.months} />
           <p className="mb-1 mt-4 text-xs text-muted-ink">
-            By month. The same link seen more than once in a month is counted once.
+            {t('By month. The same link seen more than once in a month is counted once.')}
           </p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[32rem] text-right text-sm">
-              <caption className="sr-only">Monthly price figures</caption>
+              <caption className="sr-only">{t('Monthly price figures')}</caption>
               <thead>
                 <tr className="border-b border-line-strong text-xs text-muted-ink">
-                  {['Month', 'Type', 'Count', 'Average', 'Median', 'Lowest', 'Highest'].map((title, i) => (
+                  {[t('Month'), t('Type'), t('Count'), t('Average'), t('Median'), t('Lowest'), t('Highest')].map((title, i) => (
                     <th key={title} scope="col" className={`py-1.5 font-semibold ${i < 2 ? 'text-left' : ''}`}>
                       {title}
                     </th>
@@ -90,7 +93,7 @@ export default function PriceHistory({ itemId, version }) {
                     <th scope="row" className="py-1.5 text-left font-semibold">
                       {formatMonth(row.month)}
                     </th>
-                    <td className="text-left">{row.type === 'SALE' ? 'Sold' : 'On sale'}</td>
+                    <td className="text-left">{row.type === 'SALE' ? t('Sold') : t('On sale')}</td>
                     <td>{row.count}</td>
                     <td>{formatIdr(row.averageIdr)}</td>
                     <td className="font-semibold">{formatIdr(row.medianIdr)}</td>

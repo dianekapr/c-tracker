@@ -261,3 +261,7 @@ Page compositions: editorial spread for the dashboard; folder-tab filters and a 
 - **Phase 8:** production images and Compose stack with Caddy, health checks, S3 storage adapter, backup and restore scripts, password command, request limit, security review and deployment guide. 35 unit and 68 database tests passed; both storage adapters passed the same checks. The stack was run locally over HTTPS with a self-signed certificate: walkthrough, backup, restore and isolation checks.
 - Not verified: a real VPS, x86, a public certificate, cron, and the S3 adapter against a commercial provider.
 - Debt: API and worker images are about 940 MB, partly the Prisma command-line tool pulled in as a peer dependency.
+
+## Language
+
+The UI is in Indonesian (default) or English, chosen with the ID / EN switch and kept in the `lang` cookie. The English text in the code is the key: wrap new text in `t()` from `client/lib/i18n` and add the Indonesian to `id.js`. A missing entry shows the English. The API stays English; the client translates its messages. What users type is never translated.

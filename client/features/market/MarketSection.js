@@ -13,13 +13,14 @@ import { apiPost } from '@/services/api';
 import MarketSearch from './MarketSearch';
 import ObservationForm from './ObservationForm';
 import PriceHistory from './PriceHistory';
+import { t } from '@/lib/i18n';
 
 const PAGE = 8;
 
 // A listing marked sold stays as history beside its sale, so it is not "Sold" twice.
 function badgeOf({ type, status }) {
-  if (type === 'SALE') return 'Sold';
-  return { ACTIVE: 'On sale', SOLD: 'Listed', REMOVED: 'Removed', UNKNOWN: 'Unknown' }[status];
+  if (type === 'SALE') return t('Sold');
+  return { ACTIVE: t('On sale'), SOLD: t('Listed'), REMOVED: t('Removed'), UNKNOWN: t('Unknown') }[status];
 }
 
 // The note shows on hover and on keyboard focus, and is read out with the button.
@@ -100,7 +101,7 @@ export default function MarketSection({ item, onChange }) {
     setBusy(false);
     setVoiding(null);
     if (!ok) return toast(message, 'error');
-    toast('Price voided');
+    toast(t('Price voided'));
     saved();
   }
 
@@ -125,10 +126,10 @@ export default function MarketSection({ item, onChange }) {
 
       <section className={PANEL} aria-labelledby="prices-heading">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <SectionHeading id="prices-heading" title="Market log" className="!mb-0" />
+          <SectionHeading id="prices-heading" title={t('Market log')} className="!mb-0" />
           {editing !== 'new' && (
             <button type="button" className={BUTTON.secondary} onClick={() => setEditing('new')}>
-              Record a price
+              {t('Record a price')}
             </button>
           )}
         </div>
@@ -138,13 +139,13 @@ export default function MarketSection({ item, onChange }) {
           <p role="alert" className="mt-3 text-sm">
             {list.error}{' '}
             <button type="button" className="font-semibold underline" onClick={list.reload}>
-              Try again
+              {t('Try again')}
             </button>
           </p>
         ) : !list.data ? (
-          <div className="mt-3 h-16 animate-pulse rounded-xl bg-sky" role="status" aria-label="Loading" />
+          <div className="mt-3 h-16 animate-pulse rounded-xl bg-sky" role="status" aria-label={t('Loading')} />
         ) : !rows.length && editing !== 'new' ? (
-          <p className="mt-3 ">No prices seen yet. Add one when you spot it.</p>
+          <p className="mt-3 ">{t('No prices seen yet. Add one when you spot it.')}</p>
         ) : (
           <ul>
             {rows.slice(0, shown).map((row) => (
@@ -164,7 +165,7 @@ export default function MarketSection({ item, onChange }) {
                             {badgeOf(row)}
                           </span>
                           <span className="font-semibold">{formatDate(row.observedOn)}</span>
-                          {row.voidedAt && <span className="sr-only"> (voided)</span>}
+                          {row.voidedAt && <span className="sr-only">{' '}{t('(voided)')}</span>}
                         </p>
                         <p className="break-words text-sm text-muted-ink">
                           {[
@@ -183,38 +184,38 @@ export default function MarketSection({ item, onChange }) {
                       {!row.voidedAt && row.type === 'LISTING' && row.status !== 'SOLD' && (
                         <>
                           <HintButton
-                            hint="Someone bought it. The sale price counts towards the estimated value."
+                            hint={t('Someone bought it. The sale price counts towards the estimated value.')}
                             onClick={() => setSelling(row.id)}
                           >
-                            Sold
+                            {t('Sold')}
                           </HintButton>
                           {row.status !== 'REMOVED' && (
                             <HintButton
-                              hint="Taken down or dead link, and you don't know if it sold. It stops counting."
+                              hint={t('Taken down or dead link, and you don\'t know if it sold. It stops counting.')}
                               disabled={busy}
-                              onClick={() => setStatus(row, 'removed', 'Marked as removed')}
+                              onClick={() => setStatus(row, 'removed', t('Marked as removed'))}
                             >
-                              Removed
+                              {t('Removed')}
                             </HintButton>
                           )}
                         </>
                       )}
                       {!row.voidedAt && (row.type === 'SALE' || ['REMOVED', 'UNKNOWN'].includes(row.status)) && (
                         <HintButton
-                          hint="It is still for sale after all. It counts as an on-sale price again."
+                          hint={t('It is still for sale after all. It counts as an on-sale price again.')}
                           disabled={busy}
-                          onClick={() => setStatus(row, 'relist', 'Back on sale')}
+                          onClick={() => setStatus(row, 'relist', t('Back on sale'))}
                         >
-                          Back on sale
+                          {t('Back on sale')}
                         </HintButton>
                       )}
                       {!row.voidedAt && (
                         <>
                           <button type="button" className="text-navy underline" onClick={() => setEditing(row.id)}>
-                            Edit
+                            {t('Edit')}
                           </button>
                           <button type="button" className="text-danger-ink underline" onClick={() => setVoiding(row)}>
-                            Void
+                            {t('Void')}
                           </button>
                         </>
                       )}
@@ -230,12 +231,12 @@ export default function MarketSection({ item, onChange }) {
         <div className="mt-2 flex flex-wrap gap-4 text-xs font-semibold">
           {rows.length > shown && (
             <button type="button" className="underline" onClick={() => setShown((n) => n + PAGE)}>
-              Show older
+              {t('Show older')}
             </button>
           )}
           {voided > 0 && (
             <button type="button" className="underline" onClick={() => setShowVoided((v) => !v)}>
-              {showVoided ? 'Hide' : 'Show'} {voided} voided
+              {t(showVoided ? 'Hide {count} voided' : 'Show {count} voided', { count: voided })}
             </button>
           )}
         </div>
@@ -243,13 +244,13 @@ export default function MarketSection({ item, onChange }) {
 
       <ConfirmDialog
         open={Boolean(voiding)}
-        title="Void this price?"
-        confirmLabel="Void price"
+        title={t('Void this price?')}
+        confirmLabel={t('Void price')}
         busy={busy}
         onConfirm={voidObservation}
         onClose={() => setVoiding(null)}
       >
-        It stays in the log but no longer counts in any figure. This cannot be undone.
+        {t('It stays in the log but no longer counts in any figure. This cannot be undone.')}
       </ConfirmDialog>
     </div>
   );

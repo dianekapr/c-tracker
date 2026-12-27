@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { BUTTON, INPUT } from '@/lib/styles';
 import { useApi } from '@/hooks/useApi';
 import ArtistSearch, { FAILED, onEnter } from './ArtistSearch';
+import { t } from '@/lib/i18n';
 
 function Releases({ artistId, busy, onPick }) {
   const { data, error, reload } = useApi(`/lookup/artists/${artistId}/releases`);
@@ -14,20 +15,20 @@ function Releases({ artistId, busy, onPick }) {
       <p role="alert" className="text-xs">
         {FAILED}{' '}
         <button type="button" className="font-semibold underline" onClick={reload}>
-          Try again
+          {t('Try again')}
         </button>
       </p>
     );
   }
-  if (!data) return <p role="status" className="text-xs text-muted-ink">Fetching releases…</p>;
-  if (!data.length) return <p className="text-xs">No releases are listed. Type the name below instead.</p>;
+  if (!data) return <p role="status" className="text-xs text-muted-ink">{t('Fetching releases…')}</p>;
+  if (!data.length) return <p className="text-xs">{t('No releases are listed. Type the name below instead.')}</p>;
 
   const shown = data.filter((release) => release.title.toLowerCase().includes(filter.trim().toLowerCase()));
   return (
     <>
       <input
-        aria-label="Filter releases"
-        placeholder="Filter releases"
+        aria-label={t('Filter releases')}
+        placeholder={t('Filter releases')}
         className={INPUT}
         value={filter}
         onChange={(e) => setFilter(e.target.value)}
@@ -76,17 +77,17 @@ export default function ReleaseFinder({ artist, onLink, onPick, onDone }) {
         <>
           <Releases artistId={artistId} busy={busy} onPick={save} />
           <button type="button" className="mt-2 text-xs font-semibold text-ocean-ink underline" onClick={() => setArtistId('')}>
-            Wrong artist? Search again
+            {t('Wrong artist? Search again')}
           </button>
         </>
       ) : (
         <>
-          <p className="mb-2 text-sm font-semibold">Whose releases?</p>
+          <p className="mb-2 text-sm font-semibold">{t('Whose releases?')}</p>
           <ArtistSearch
-            label="Artist to fetch releases from"
+            label={t('Artist to fetch releases from')}
             text={search}
             onText={setSearch}
-            emptyHint="Type the release name below."
+            emptyHint={t('Type the release name below.')}
             onChoose={(chosen) => {
               setArtistId(chosen.id);
               onLink?.(chosen.id);
@@ -97,8 +98,8 @@ export default function ReleaseFinder({ artist, onLink, onPick, onDone }) {
 
       <div className="mt-3 flex gap-2 border-t-2 border-dotted border-line pt-3">
         <input
-          aria-label="New era or album name"
-          placeholder="Or type the name"
+          aria-label={t('New era or album name')}
+          placeholder={t('Or type the name')}
           className={INPUT}
           maxLength={80}
           value={typed}
@@ -106,10 +107,10 @@ export default function ReleaseFinder({ artist, onLink, onPick, onDone }) {
           onKeyDown={onEnter(() => save(typed.trim()))}
         />
         <button type="button" className={BUTTON.secondary} disabled={busy || !typed.trim()} onClick={() => save(typed.trim())}>
-          Add
+          {t('Add')}
         </button>
       </div>
-      <p className="mt-1 text-[11px] text-muted-ink">Releases from MusicBrainz.</p>
+      <p className="mt-1 text-[11px] text-muted-ink">{t('Releases from MusicBrainz.')}</p>
     </div>
   );
 }

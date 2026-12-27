@@ -16,6 +16,7 @@ import GroupFinder from './GroupFinder';
 import ReleaseFinder from './ReleaseFinder';
 import TaxonomyPicker from './TaxonomyPicker';
 import { useTaxonomy } from './useTaxonomy';
+import { t } from '@/lib/i18n';
 
 const BLANK = {
   name: '', categoryId: '', groupId: '', memberId: '', eraId: '', unitName: '', releaseName: '',
@@ -142,10 +143,10 @@ export default function ItemForm({ item, categories, initialGroups }) {
     const failures = await saveImages(id);
     if (failures.length) {
       // The item itself is saved, so never create it a second time.
-      toast(`Saved, but some photos were not: ${failures.join(' ')}`, 'error');
+      toast(t('Saved, but some photos were not: {failures}', { failures: failures.join(' ') }), 'error');
       router.replace(`/items/${id}`);
     } else {
-      toast(item ? 'Changes saved' : 'Filed in your archive');
+      toast(item ? t('Changes saved') : t('Filed in your archive'));
       router.replace(`/items/${id}`);
     }
   }
@@ -160,25 +161,25 @@ export default function ItemForm({ item, categories, initialGroups }) {
     <form onSubmit={submit} className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_14rem]">
       <div className="min-w-0 space-y-6">
         <PageHeader
-          title={item ? 'Edit item' : 'File an item'}
+          title={item ? t('Edit item') : t('File an item')}
           note={item && catalogLabel(item.catalogNo)}
         />
 
-        <Section title="What it is">
-          {input('name', 'Item name', { required: true, maxLength: 160 })}
+        <Section title={t('What it is')}>
+          {input('name', t('Item name'), { required: true, maxLength: 160 })}
           <Select
-            label="Category"
+            label={t('Category')}
             required
             value={values.categoryId}
             onChange={changeCategory}
-            options={[['', 'Choose a category'], ...categories.map((c) => [c.id, c.name])]}
+            options={[['', t('Choose a category')], ...categories.map((c) => [c.id, t(c.name)])]}
           />
           <TaxonomyPicker
-            label="Group"
+            label={t('Group')}
             required
             value={values.groupId}
             options={groups}
-            emptyLabel="Choose a group"
+            emptyLabel={t('Choose a group')}
             onChange={(groupId) =>
               setValues((v) => ({
                 ...v,
@@ -191,27 +192,27 @@ export default function ItemForm({ item, categories, initialGroups }) {
             renderAdder={(close) => <GroupFinder onSave={addGroup} onDone={close} />}
           />
           <TaxonomyPicker
-            label="Member"
+            label={t('Member')}
             disabled={!group}
             required={solo && Boolean(group?.members.length)}
             value={values.memberId}
             options={group?.members ?? []}
-            emptyLabel="No single member (group or unit)"
+            emptyLabel={t('No single member (group or unit)')}
             onChange={(memberId) => setWho({ memberId })}
             onCreate={createMember}
           />
           <ActivityPicker className="sm:col-span-2" value={values.activity} onChange={(activity) => setWho({ activity })} />
-          {values.activity === 'UNIT' && input('unitName', 'Unit name', { maxLength: 80 })}
+          {values.activity === 'UNIT' && input('unitName', t('Unit name'), { maxLength: 80 })}
         </Section>
 
-        <Section title="Release">
+        <Section title={t('Release')}>
           <TaxonomyPicker
-            label="Era"
-            addLabel="Find album"
+            label={t('Era')}
+            addLabel={t('Find album')}
             disabled={!group}
             value={values.eraId}
             options={eras}
-            emptyLabel="No era"
+            emptyLabel={t('No era')}
             onChange={(eraId) => set('eraId', eraId)}
             renderAdder={(close) =>
               artist ? (
@@ -224,29 +225,29 @@ export default function ItemForm({ item, categories, initialGroups }) {
                   onDone={close}
                 />
               ) : (
-                <p className="mt-2 text-sm">Choose the member first.</p>
+                <p className="mt-2 text-sm">{t('Choose the member first.')}</p>
               )
             }
           />
-          {input('releaseName', 'Album or release', { maxLength: 160 })}
-          {input('version', 'Version', { maxLength: 80 })}
-          {input('itemType', 'Item type', { maxLength: 80, placeholder: 'e.g. Pre-order benefit' })}
+          {input('releaseName', t('Album or release'), { maxLength: 160 })}
+          {input('version', t('Version'), { maxLength: 80 })}
+          {input('itemType', t('Item type'), { maxLength: 80, placeholder: t('e.g. Pre-order benefit') })}
         </Section>
 
-        <Section title="Condition and notes">
+        <Section title={t('Condition and notes')}>
           <Select
-            label="Condition"
+            label={t('Condition')}
             value={values.condition}
             onChange={(condition) => set('condition', condition)}
             options={Object.entries(CONDITION_LABELS)}
           />
           <label className="flex items-center gap-2 self-end py-2 text-sm font-semibold">
             <input type="checkbox" checked={values.isFavorite} onChange={(e) => set('isFavorite', e.target.checked)} />
-            Mark as favourite
+            {t('Mark as favourite')}
           </label>
           {category?.fields.map((field) => (
             <label key={field.key} className="block">
-              <span className="mb-1 block text-sm font-semibold">{field.label}</span>
+              <span className="mb-1 block text-sm font-semibold">{t(field.label)}</span>
               <input
                 className={INPUT}
                 type={field.type}
@@ -258,17 +259,17 @@ export default function ItemForm({ item, categories, initialGroups }) {
             </label>
           ))}
           <label className="block sm:col-span-2">
-            <span className="mb-1 block text-sm font-semibold">Notes</span>
+            <span className="mb-1 block text-sm font-semibold">{t('Notes')}</span>
             <textarea className={INPUT} rows={4} maxLength={4000} value={values.notes} onChange={(e) => set('notes', e.target.value)} />
           </label>
         </Section>
 
         <fieldset className={PANEL}>
           <legend className="float-left mb-1 flex w-full items-baseline gap-3 font-display text-lg font-semibold text-navy">
-            Photos
+            {t('Photos')}
           </legend>
           <p className="clear-both mb-4 text-sm text-muted-ink">
-            JPEG, PNG or WebP · max 10 MB
+            {t('JPEG, PNG or WebP · max 10 MB')}
           </p>
           <ImageFields
             slug={category?.slug}
@@ -283,10 +284,10 @@ export default function ItemForm({ item, categories, initialGroups }) {
 
         <div className="sticky bottom-[4.75rem] z-30 flex flex-wrap items-center gap-3 rounded-card bg-surface/70 p-3 shadow-card backdrop-blur-xl md:bottom-4">
           <button type="submit" className={BUTTON.primary} disabled={busy}>
-            {busy ? 'Saving…' : item ? 'Save changes' : 'File item'}
+            {busy ? t('Saving…') : item ? t('Save changes') : t('File item')}
           </button>
           <Link href={back} className={BUTTON.secondary}>
-            Cancel
+            {t('Cancel')}
           </Link>
           <p role="alert" className="text-sm font-semibold text-danger-ink">
             {error}
@@ -297,8 +298,8 @@ export default function ItemForm({ item, categories, initialGroups }) {
       <aside className="hidden lg:block" aria-hidden="true">
         <div className="sticky top-8 rounded-card bg-surface/70 p-2.5">
           <CardImage src={preview} alt="" category={category?.slug} />
-          <p className="mt-3 truncate font-extrabold text-navy">{values.name || 'Untitled'}</p>
-          <p className="truncate text-sm text-muted-ink">{group?.name ?? 'No group yet'}</p>
+          <p className="mt-3 truncate font-extrabold text-navy">{values.name || t('Untitled')}</p>
+          <p className="truncate text-sm text-muted-ink">{group?.name ?? t('No group yet')}</p>
         </div>
       </aside>
     </form>

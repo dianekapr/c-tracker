@@ -1,3 +1,5 @@
+import { t } from './i18n';
+
 // A readable name for a listing link, taken from the address alone: the page is
 // never fetched. Shopee and Tokopedia put the listing's title in it.
 export function describeListingLink(link) {
@@ -7,7 +9,7 @@ export function describeListingLink(link) {
     host = url.hostname.replace(/^(www|m)\./, '');
     parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
   } catch {
-    return { title: 'Open link', site: '' };
+    return { title: t('Open link'), site: '' };
   }
   const words = (slug) => slug.replace(/[-_]+/g, ' ').trim();
 

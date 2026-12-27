@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import { apiGet, apiPatch, apiPost } from '@/services/api';
+import { t } from '@/lib/i18n';
 
 // The server's idea of "the same name": capitals and spacing do not count.
 const nameKey = (name) => name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -68,7 +69,7 @@ export function useTaxonomy(initialGroups, values, setValues) {
         else failed.push(member.name);
       }
     }
-    if (failed.length) toast(`Not added: ${failed.join(', ')}`, 'error');
+    if (failed.length) toast(t('Not added: {names}', { names: failed.join(', ') }), 'error');
 
     replace({ ...group, members: sorted(members) });
     setValues((v) => ({

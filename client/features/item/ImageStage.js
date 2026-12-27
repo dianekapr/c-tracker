@@ -5,6 +5,7 @@ import { useState } from 'react';
 import EmptySleeve from '@/components/ui/EmptySleeve';
 import { imageUrl } from '@/services/api';
 import FlipCard from './FlipCard';
+import { t } from '@/lib/i18n';
 
 const LABELS = { MAIN: 'Main', FRONT: 'Front', BACK: 'Back', ADDITIONAL: 'Extra' };
 
@@ -39,7 +40,7 @@ export default function ImageStage({ item }) {
           <div className="aspect-[2/3]">
             <img
               src={full(selected)}
-              alt={`${item.name}, ${LABELS[selected.role].toLowerCase()}`}
+              alt={`${item.name}, ${t(LABELS[selected.role]).toLowerCase()}`}
               className="size-full object-contain"
             />
           </div>
@@ -52,7 +53,7 @@ export default function ImageStage({ item }) {
         )}
       </div>
 
-      {card && !selected && <p className="mt-3 text-center text-xs text-muted-ink">Tap or swipe to flip</p>}
+      {card && !selected && <p className="mt-3 text-center text-xs text-muted-ink">{t('Tap or swipe to flip')}</p>}
 
       {item.images.length > 1 && (
         <ul className="mt-3 flex flex-wrap gap-2">
@@ -66,7 +67,7 @@ export default function ImageStage({ item }) {
                   image.id === current?.id ? 'border-navy' : 'border-line'
                 }`}
               >
-                <img src={imageUrl(image.id, 'thumb')} alt={LABELS[image.role]} className="size-16 object-cover" />
+                <img src={imageUrl(image.id, 'thumb')} alt={t(LABELS[image.role])} className="size-16 object-cover" />
               </button>
             </li>
           ))}

@@ -6,6 +6,7 @@ import EmptyState from '@/components/ui/EmptyState';
 import { useApi } from '@/hooks/useApi';
 import { BUTTON } from '@/lib/styles';
 import ItemForm from './ItemForm';
+import { t } from '@/lib/i18n';
 
 // Loads what the form needs, then mounts it once with complete initial values.
 export default function ItemEditor() {
@@ -18,15 +19,15 @@ export default function ItemEditor() {
 
   if (error) {
     return (
-      <EmptyState title="The form would not open" line={error}>
+      <EmptyState title={t('The form would not open')} line={error}>
         <Link href="/collection" className={BUTTON.secondary}>
-          Back to the shelves
+          {t('Back to the shelves')}
         </Link>
       </EmptyState>
     );
   }
   if (!categories.data || !groups.data || !item.data) {
-    return <div className="h-96 animate-pulse rounded-card bg-surface" role="status" aria-label="Loading" />;
+    return <div className="h-96 animate-pulse rounded-card bg-surface" role="status" aria-label={t('Loading')} />;
   }
   return (
     <ItemForm

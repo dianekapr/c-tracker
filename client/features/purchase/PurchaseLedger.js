@@ -10,6 +10,7 @@ import { formatDate, formatIdr } from '@/lib/format';
 import { BUTTON, PANEL } from '@/lib/styles';
 import { apiPatch, apiPost } from '@/services/api';
 import PurchaseFields, { blankPurchase, purchaseFrom, purchasePayload } from './PurchaseFields';
+import { t } from '@/lib/i18n';
 
 const KINDS = { ITEM: 'Item', SHIPPING: 'Shipping', OTHER: 'Other' };
 
@@ -32,7 +33,7 @@ function Editor({ itemId, purchase, onDone, onCancel }) {
       setBusy(false);
       return;
     }
-    toast(purchase ? 'Purchase updated' : 'Purchase recorded');
+    toast(purchase ? t('Purchase updated') : t('Purchase recorded'));
     onDone();
   }
 
@@ -44,10 +45,10 @@ function Editor({ itemId, purchase, onDone, onCancel }) {
       </p>
       <div className="mt-2 flex gap-3">
         <button type="submit" className={BUTTON.primary} disabled={busy}>
-          {busy ? 'Saving…' : 'Save purchase'}
+          {busy ? t('Saving…') : t('Save purchase')}
         </button>
         <button type="button" className={BUTTON.secondary} onClick={onCancel}>
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
     </form>
@@ -78,18 +79,18 @@ export default function PurchaseLedger({ itemId, onChange }) {
     setBusy(false);
     setVoiding(null);
     if (!ok) return toast(message, 'error');
-    toast('Purchase voided');
+    toast(t('Purchase voided'));
     saved();
   }
 
   return (
     <section className={PANEL} aria-labelledby="ledger-heading">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <SectionHeading id="ledger-heading" title="Purchase ledger" className="!mb-0" />
+        <SectionHeading id="ledger-heading" title={t('Purchase ledger')} className="!mb-0" />
         {/* Once something is recorded, editing it is the usual next step. */}
         {data && !recorded && editing !== 'new' && (
           <button type="button" className={BUTTON.secondary} onClick={() => setEditing('new')}>
-            Record a purchase
+            {t('Record a purchase')}
           </button>
         )}
       </div>
@@ -100,13 +101,13 @@ export default function PurchaseLedger({ itemId, onChange }) {
         <p className="mt-3 text-sm" role="alert">
           {error}{' '}
           <button type="button" className="font-semibold underline" onClick={reload}>
-            Try again
+            {t('Try again')}
           </button>
         </p>
       ) : !data ? (
-        <div className="mt-3 h-16 animate-pulse rounded-xl bg-sky" role="status" aria-label="Loading" />
+        <div className="mt-3 h-16 animate-pulse rounded-xl bg-sky" role="status" aria-label={t('Loading')} />
       ) : !rows.length && editing !== 'new' ? (
-        <p className="mt-3 ">Nothing in the ledger yet.</p>
+        <p className="mt-3 ">{t('Nothing in the ledger yet.')}</p>
       ) : (
         <ul>
           {rows.map((purchase) => (
@@ -120,7 +121,7 @@ export default function PurchaseLedger({ itemId, onChange }) {
                       {formatDate(purchase.purchasedOn)}
                       {purchase.voidedAt && (
                         <span className="ml-2 rounded border border-danger px-1.5 text-xs font-semibold text-danger-ink">
-                          Voided
+                          {t('Voided')}
                         </span>
                       )}
                     </p>
@@ -135,7 +136,7 @@ export default function PurchaseLedger({ itemId, onChange }) {
                     {purchase.costs.map((line) => (
                       <div key={line.id} className="flex justify-between gap-3">
                         <dt>
-                          {KINDS[line.kind]}
+                          {t(KINDS[line.kind])}
                           {line.label && ` · ${line.label}`}
                         </dt>
                         <dd className="text-right">
@@ -148,10 +149,10 @@ export default function PurchaseLedger({ itemId, onChange }) {
                   {!purchase.voidedAt && (
                     <div className="mt-3 flex flex-wrap items-center gap-4 text-xs font-semibold">
                       <button type="button" className={BUTTON.secondary} onClick={() => setEditing(purchase.id)}>
-                        Edit
+                        {t('Edit')}
                       </button>
                       <button type="button" className="text-danger-ink underline" onClick={() => setVoiding(purchase)}>
-                        Void
+                        {t('Void')}
                       </button>
                     </div>
                   )}
@@ -164,24 +165,24 @@ export default function PurchaseLedger({ itemId, onChange }) {
 
       {recorded && editing !== 'new' && (
         <button type="button" className="mr-4 mt-2 text-xs font-semibold underline" onClick={() => setEditing('new')}>
-          Add another purchase
+          {t('Add another purchase')}
         </button>
       )}
       {voided > 0 && (
         <button type="button" className="mt-2 text-xs font-semibold underline" onClick={() => setShowVoided((v) => !v)}>
-          {showVoided ? 'Hide' : 'Show'} {voided} voided
+          {t(showVoided ? 'Hide {count} voided' : 'Show {count} voided', { count: voided })}
         </button>
       )}
 
       <ConfirmDialog
         open={Boolean(voiding)}
-        title="Void this purchase?"
-        confirmLabel="Void purchase"
+        title={t('Void this purchase?')}
+        confirmLabel={t('Void purchase')}
         busy={busy}
         onConfirm={voidPurchase}
         onClose={() => setVoiding(null)}
       >
-        It stays in the ledger but no longer counts towards what you paid. This cannot be undone.
+        {t('It stays in the ledger but no longer counts towards what you paid. This cannot be undone.')}
       </ConfirmDialog>
     </section>
   );

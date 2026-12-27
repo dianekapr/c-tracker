@@ -1,7 +1,8 @@
 import { Suspense } from 'react';
 import CollectionView from '@/features/collection/CollectionView';
+import { pageTitle } from '@/lib/i18n/server';
 
-export const metadata = { title: 'Collection · Collection Archive' };
+export const generateMetadata = () => pageTitle('Collection');
 
 export default function CollectionPage() {
   return (

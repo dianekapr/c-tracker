@@ -1,6 +1,7 @@
 import ArchiveLabel from '@/components/ui/ArchiveLabel';
 import { formatIdr } from '@/lib/format';
 import { PANEL } from '@/lib/styles';
+import { t } from '@/lib/i18n';
 
 const TONES = {
   gain: ['text-success-ink', 'Profit: you paid less than the estimated value.'],
@@ -21,10 +22,10 @@ export default function PriceComparison({ costIdr, valueIdr }) {
 
   return (
     <div className={`${PANEL} sm:col-span-2`}>
-      <ArchiveLabel>Profit or loss</ArchiveLabel>
+      <ArchiveLabel>{t('Profit or loss')}</ArchiveLabel>
       {gap === null ? (
         <p className="text-sm text-muted-ink">
-          {costIdr === null ? 'Add a purchase to see it.' : 'Record a recent price to see it.'}
+          {costIdr === null ? t('Add a purchase to see it.') : t('Record a recent price to see it.')}
         </p>
       ) : (
         <>
@@ -32,7 +33,7 @@ export default function PriceComparison({ costIdr, valueIdr }) {
             {signed(gap)}
             {percent !== null && <span className="ml-2 text-lg">({percent > 0 ? '+' : ''}{percent}%)</span>}
           </p>
-          <p className="text-sm font-semibold">{verdict}</p>
+          <p className="text-sm font-semibold">{t(verdict)}</p>
         </>
       )}
     </div>

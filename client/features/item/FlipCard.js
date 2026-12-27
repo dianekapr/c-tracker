@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import StarMark from '@/components/ui/StarMark';
+import { t } from '@/lib/i18n';
 
 // A full swipe across the card is a little more than half a turn.
 const DEGREES_PER_PIXEL = 0.6;
@@ -67,7 +68,7 @@ export default function FlipCard({ name, front, back, turns, onTurn }) {
   return (
     <button
       type="button"
-      aria-label={`Turn ${name} over. Showing the ${showingBack ? 'back' : 'front'}.`}
+      aria-label={t('Turn {name} over. Showing the {side}.', { name, side: showingBack ? t('back') : t('front') })}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={() => release(true)}
@@ -85,8 +86,8 @@ export default function FlipCard({ name, front, back, turns, onTurn }) {
         }`}
         style={{ transform: `rotateY(${turns * 180 + drag}deg) scale(${held ? 1.03 : 1})` }}
       >
-        {face(front, 'front', showingBack)}
-        {face(back, 'back', !showingBack)}
+        {face(front, t('front'), showingBack)}
+        {face(back, t('back'), !showingBack)}
       </div>
     </button>
   );

@@ -1,3 +1,5 @@
+import { t, translateMessage } from '@/lib/i18n';
+
 // Every call to Express goes through here. Paths are relative to /api/v1.
 const BASE = '/api/v1';
 const OFFLINE = 'The archive is not responding. Try again shortly.';
@@ -14,7 +16,7 @@ async function request(path, { method = 'GET', data, form, signal } = {}) {
     });
   } catch (error) {
     if (error.name === 'AbortError') throw error;
-    return { ok: false, status: 0, body: null, message: OFFLINE };
+    return { ok: false, status: 0, body: null, message: t(OFFLINE) };
   }
   const body = await response.json().catch(() => null);
 
@@ -24,9 +26,9 @@ async function request(path, { method = 'GET', data, form, signal } = {}) {
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign('/login');
   }
-  const details = body?.error?.details?.map((detail) => detail.message).join('. ');
+  const details = body?.error?.details?.map((detail) => translateMessage(detail.message)).join('. ');
   const message =
-    response.ok ? '' : response.status < 500 ? details || body?.error?.message || OFFLINE : OFFLINE;
+    response.ok ? '' : response.status < 500 ? details || translateMessage(body?.error?.message || OFFLINE) : t(OFFLINE);
   return { ok: response.ok, status: response.status, body, message };
 }
 

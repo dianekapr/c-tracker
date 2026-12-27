@@ -6,6 +6,7 @@ import { useId } from 'react';
 import { useApi } from '@/hooks/useApi';
 import { formatDate, formatIdr, trimDecimal } from '@/lib/format';
 import { INPUT } from '@/lib/styles';
+import { t, translateMessage } from '@/lib/i18n';
 
 const CURRENCIES = ['IDR', 'KRW', 'USD', 'SGD', 'JPY', 'CNY', 'EUR', 'GBP', 'MYR', 'THB', 'HKD', 'TWD', 'AUD', 'PHP'];
 
@@ -34,9 +35,9 @@ function preview(value) {
     const money = toMoney(moneyPayload(value));
     return value.mode === 'RATE'
       ? `= ${formatIdr(money.amountIdr)}`
-      : `Rate: ${trimDecimal(money.fxRate)} rupiah per ${money.currency}`;
+      : t('Rate: {rate} rupiah per {currency}', { rate: trimDecimal(money.fxRate), currency: money.currency });
   } catch (error) {
-    return error.message;
+    return translateMessage(error.message);
   }
 }
 
@@ -45,7 +46,7 @@ function LastRate({ currency, onUse }) {
   if (!data) return null;
   return (
     <button type="button" className="text-xs font-semibold text-navy underline" onClick={() => onUse(trimDecimal(data.fxRate))}>
-      Use {trimDecimal(data.fxRate)} from {formatDate(data.date)}
+      {t('Use')}{' '}{trimDecimal(data.fxRate)}{' '}{t('from')}{' '}{formatDate(data.date)}
     </button>
   );
 }
@@ -62,7 +63,7 @@ export default function MoneyInput({ label, value, onChange, required, allowPaid
       </label>
       <div className="flex gap-2">
         <Select
-          label={`${label} currency`}
+          label={t('{label} currency', { label })}
           hideLabel
           className="w-28 shrink-0"
           value={value.currency}
@@ -82,8 +83,8 @@ export default function MoneyInput({ label, value, onChange, required, allowPaid
       {foreign && (
         <div className="mt-2 space-y-2">
           {allowPaid && (
-            <div className="flex gap-4 text-xs font-semibold" role="radiogroup" aria-label={`${label} conversion`}>
-              {[['RATE', 'Exchange rate'], ['IDR_PAID', 'Rupiah paid']].map(([mode, text]) => (
+            <div className="flex gap-4 text-xs font-semibold" role="radiogroup" aria-label={t('{label} conversion', { label })}>
+              {[['RATE', t('Exchange rate')], ['IDR_PAID', t('Rupiah paid')]].map(([mode, text]) => (
                 <label key={mode} className="flex items-center gap-1.5">
                   <input type="radio" name={`${id}-mode`} checked={value.mode === mode} onChange={() => set({ mode })} />
                   {text}
@@ -94,8 +95,8 @@ export default function MoneyInput({ label, value, onChange, required, allowPaid
           {value.mode === 'RATE' ? (
             <>
               <input
-                aria-label={`Rupiah for 1 ${value.currency}`}
-                placeholder={`Rupiah for 1 ${value.currency}`}
+                aria-label={t('Rupiah for 1 {currency}', { currency: value.currency })}
+                placeholder={t('Rupiah for 1 {currency}', { currency: value.currency })}
                 className={INPUT}
                 inputMode="decimal"
                 required={required || Boolean(value.amount)}
@@ -106,8 +107,8 @@ export default function MoneyInput({ label, value, onChange, required, allowPaid
             </>
           ) : (
             <input
-              aria-label="Total rupiah paid"
-              placeholder="Total rupiah paid"
+              aria-label={t('Total rupiah paid')}
+              placeholder={t('Total rupiah paid')}
               className={INPUT}
               inputMode="decimal"
               required

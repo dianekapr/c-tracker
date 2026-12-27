@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { INPUT } from '@/lib/styles';
 import { CheckIcon, ChevronIcon } from './Icons';
+import { t } from '@/lib/i18n';
 
 // A dropdown in the archive's own style, following the ARIA "select-only
 // combobox" pattern: focus stays on the button while arrows move the highlight.
@@ -176,7 +177,7 @@ export default function Select({
       </div>
       {missing && !value && (
         <p role="alert" className="mt-1 text-xs font-semibold text-danger-ink">
-          Choose an option.
+          {t('Choose an option.')}
         </p>
       )}
     </div>

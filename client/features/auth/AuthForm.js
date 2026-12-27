@@ -5,6 +5,7 @@ import { useState } from 'react';
 import EyeIcon from '@/components/ui/EyeIcon';
 import { BUTTON, INPUT } from '@/lib/styles';
 import { apiPost } from '@/services/api';
+import { t } from '@/lib/i18n';
 
 const EMAIL = { name: 'email', label: 'Email', type: 'email', autoComplete: 'username' };
 const PASSWORD = { name: 'password', label: 'Password', type: 'password' };
@@ -34,7 +35,7 @@ function Field({ name, label, type, ...input }) {
   return (
     <div>
       <label htmlFor={name} className="text-sm font-semibold">
-        {label}
+        {t(label)}
       </label>
       <div className="relative mt-1.5">
         <input
@@ -52,7 +53,11 @@ function Field({ name, label, type, ...input }) {
           <button
             type="button"
             onClick={() => setShown(!shown)}
-            aria-label={`${shown ? 'Hide' : 'Show'} ${name === 'confirm' ? 'repeated password' : 'password'}`}
+            aria-label={
+              name === 'confirm'
+                ? shown ? t('Hide repeated password') : t('Show repeated password')
+                : shown ? t('Hide password') : t('Show password')
+            }
             className="absolute inset-y-0 right-0 rounded-input px-3.5 text-muted-ink hover:text-ink"
           >
             <EyeIcon off={shown} className="size-5" />
@@ -72,7 +77,7 @@ export default function AuthForm({ mode }) {
   async function handleSubmit(event) {
     event.preventDefault();
     const { confirm, ...form } = Object.fromEntries(new FormData(event.currentTarget));
-    if (confirm !== undefined && confirm !== form.password) return setError('Passwords do not match');
+    if (confirm !== undefined && confirm !== form.password) return setError(t('Passwords do not match'));
     setBusy(true);
     setError('');
     const { ok, message } = await apiPost(path, form);
@@ -90,7 +95,7 @@ export default function AuthForm({ mode }) {
         {error}
       </p>
       <button type="submit" disabled={busy} className={`${BUTTON.primary} w-full`}>
-        {busy ? busyLabel : submit}
+        {t(busy ? busyLabel : submit)}
       </button>
     </form>
   );

@@ -1,6 +1,7 @@
 import AcquireForm from '@/features/wishlist/AcquireForm';
+import { pageTitle } from '@/lib/i18n/server';
 
-export const metadata = { title: 'Move to collection · Collection Archive' };
+export const generateMetadata = () => pageTitle('Move to collection');
 
 export default function Page() {
   return <AcquireForm />;

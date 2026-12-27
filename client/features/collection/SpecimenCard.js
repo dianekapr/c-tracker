@@ -10,6 +10,7 @@ import FlipCard from '@/features/item/FlipCard';
 import { CONDITION_LABELS, formatIdr } from '@/lib/format';
 import { categoryColor } from '@/lib/palette';
 import { imageUrl } from '@/services/api';
+import { t } from '@/lib/i18n';
 
 // A 2:3 picture on a mat.
 // The mat takes the category's colour.
@@ -45,7 +46,7 @@ const CARD = 'group flex flex-col rounded-3xl p-1.5 transition duration-200 hove
 export default function SpecimenCard({ item }) {
   const [turns, setTurns] = useState(0);
   const flips = item.category.slug === 'photocard';
-  const who = item.member?.name ?? item.unitName ?? 'Group';
+  const who = item.member?.name ?? item.unitName ?? t('Group');
   const value = formatIdr(item.valuation.valueIdr);
   const href = `/items/${item.id}`;
   const photo = (id) => id && imageUrl(id);
@@ -55,7 +56,7 @@ export default function SpecimenCard({ item }) {
       {item.isFavorite && (
         <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-surface/80 p-1.5 text-coral backdrop-blur">
           <HeartIcon filled className="size-4" />
-          <span className="sr-only">Favourite</span>
+          <span className="sr-only">{t('Favourite')}</span>
         </span>
       )}
       {flips ? (
@@ -89,7 +90,7 @@ export default function SpecimenCard({ item }) {
             <span className="font-display text-sm text-teal-ink">
               {value}
               {item.valuation.confidence === 'STALE' && (
-                <span className="ml-1 font-body text-xs text-muted-ink">(stale)</span>
+                <span className="ml-1 font-body text-xs text-muted-ink">{t('(stale)')}</span>
               )}
             </span>
           )}

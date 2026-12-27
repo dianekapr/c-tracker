@@ -1,5 +1,7 @@
 import { Bagel_Fat_One, Nunito } from 'next/font/google';
 import ToastProvider from '@/components/ui/Toast';
+import LanguageProvider from '@/components/ui/LanguageProvider';
+import { requestLanguage } from '@/lib/i18n/server';
 import './globals.css';
 
 // A chubby face for titles and big figures, a rounded sans for everything else.
@@ -11,11 +13,14 @@ export const metadata = {
   description: 'A personal archive for K-pop collectibles.',
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const lang = await requestLanguage();
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang={lang} className={`${display.variable} ${body.variable}`}>
       <body className="min-h-screen antialiased">
-        <ToastProvider>{children}</ToastProvider>
+        <LanguageProvider lang={lang}>
+          <ToastProvider>{children}</ToastProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

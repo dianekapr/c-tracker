@@ -5,6 +5,7 @@ import { BackIcon } from '@/components/ui/Icons';
 import { BUTTON, INPUT } from '@/lib/styles';
 import { apiGet } from '@/services/api';
 import ArtistSearch, { FAILED, onEnter } from './ArtistSearch';
+import { t } from '@/lib/i18n';
 
 // The members found for a chosen artist, to tick and rename before saving.
 function Review({ artist, busy, onSave, onBack }) {
@@ -28,28 +29,28 @@ function Review({ artist, busy, onSave, onBack }) {
     <div>
       <button type="button" onClick={onBack} className="inline-flex items-center gap-1 text-xs font-semibold text-ocean-ink underline">
         <BackIcon className="size-3.5" />
-        Back to results
+        {t('Back to results')}
       </button>
       <label className="mt-2 block">
-        <span className="mb-1 block text-sm font-semibold">Save the group as</span>
+        <span className="mb-1 block text-sm font-semibold">{t('Save the group as')}</span>
         <input className={INPUT} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={onEnter(save)} />
       </label>
 
       {members.length ? (
         <fieldset className="mt-3">
-          <legend className="text-sm font-semibold">Members</legend>
-          <p className="text-xs text-muted-ink">Untick any you do not want, and correct the spelling. Former members start unticked.</p>
+          <legend className="text-sm font-semibold">{t('Members')}</legend>
+          <p className="text-xs text-muted-ink">{t('Untick any you do not want, and correct the spelling. Former members start unticked.')}</p>
           <ul className="mt-2 max-h-64 space-y-2 overflow-y-auto pr-1">
             {members.map((member) => (
               <li key={member.id} className="flex items-center gap-2">
                 <input
                   type="checkbox"
-                  aria-label={`Include ${member.name}`}
+                  aria-label={t('Include {name}', { name: member.name })}
                   checked={member.chosen}
                   onChange={(e) => edit(member.id, { chosen: e.target.checked })}
                 />
                 <input
-                  aria-label={`Name for ${member.name}`}
+                  aria-label={t('Name for {name}', { name: member.name })}
                   className={INPUT}
                   maxLength={80}
                   value={member.as}
@@ -58,18 +59,18 @@ function Review({ artist, busy, onSave, onBack }) {
                 />
                 <span className="w-20 shrink-0 text-xs text-muted-ink">
                   {member.as === member.name ? '' : member.name}
-                  {member.former && <span className="block font-semibold">former</span>}
+                  {member.former && <span className="block font-semibold">{t('former')}</span>}
                 </span>
               </li>
             ))}
           </ul>
         </fieldset>
       ) : (
-        <p className="mt-3 text-sm">No members are listed for this one. Soloists have none; for a group, add them one by one afterwards.</p>
+        <p className="mt-3 text-sm">{t('No members are listed for this one. Soloists have none; for a group, add them one by one afterwards.')}</p>
       )}
 
       <button type="button" className={`${BUTTON.primary} mt-3 w-full`} onClick={save} disabled={busy || !name.trim()}>
-        {busy ? 'Saving…' : chosen.length ? `Add with ${chosen.length} ${chosen.length === 1 ? 'member' : 'members'}` : 'Add without members'}
+        {busy ? t('Saving…') : chosen.length ? t(chosen.length === 1 ? 'Add with {count} member' : 'Add with {count} members', { count: chosen.length }) : t('Add without members')}
       </button>
     </div>
   );
@@ -107,7 +108,7 @@ export default function GroupFinder({ onSave, onDone }) {
       ) : (
         <>
           <ArtistSearch
-            label="New group name"
+            label={t('New group name')}
             text={text}
             onText={(value) => {
               setText(value);
@@ -117,14 +118,14 @@ export default function GroupFinder({ onSave, onDone }) {
             onChoose={(artist) => open(artist.id)}
             busyId={opening}
             problem={problem}
-            emptyHint="Add it as typed."
+            emptyHint={t('Add it as typed.')}
           >
             <button type="button" className={BUTTON.secondary} onClick={() => save(query)} disabled={busy || !query}>
-              Add as typed
+              {t('Add as typed')}
             </button>
           </ArtistSearch>
           <p className="mt-1 text-[11px] text-muted-ink">
-            Suggestions from MusicBrainz. What you type here is sent to it.
+            {t('Suggestions from MusicBrainz. What you type here is sent to it.')}
           </p>
         </>
       )}

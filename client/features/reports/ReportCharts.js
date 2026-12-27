@@ -2,6 +2,7 @@
 
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatIdr, formatIdrShort, formatMonth } from '@/lib/format';
+import { t } from '@/lib/i18n';
 
 const axis = { tick: { fill: 'var(--color-muted-ink)', fontSize: 12 } };
 const xAxis = <XAxis dataKey="month" tickFormatter={formatMonth} {...axis} stroke="var(--color-line-strong)" minTickGap={16} />;
@@ -33,13 +34,13 @@ const frame = (label, chart) => (
 export function SpendingChart({ rows }) {
   const data = rows.map((row) => ({ month: row.month, amount: Number(row.amountIdr) }));
   return frame(
-    'Spending by month. The table below gives the figures.',
+    t('Spending by month. The table below gives the figures.'),
     <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
       {grid}
       {xAxis}
       {yAxis}
       <Tooltip content={<Tip />} cursor={{ fill: 'var(--color-sky)' }} isAnimationActive={false} />
-      <Bar dataKey="amount" name="spent" fill="var(--color-chart-spend)" radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false} />
+      <Bar dataKey="amount" name={t('Spent').toLowerCase()} fill="var(--color-chart-spend)" radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false} />
     </BarChart>,
   );
 }
@@ -55,8 +56,8 @@ export function ValueChart({ rows }) {
     <>
       <ul className="mb-2 flex gap-4 text-xs">
         {[
-          ['Estimated value', 'border-chart-sale'],
-          ['Paid for the same pieces', 'border-dashed border-chart-paid'],
+          [t('Estimated value'), 'border-chart-sale'],
+          [t('Paid for the same pieces'), 'border-dashed border-chart-paid'],
         ].map(([text, style]) => (
           <li key={text} className="flex items-center gap-1.5">
             <span className={`w-5 border-t-2 ${style}`} aria-hidden="true" />
@@ -65,14 +66,14 @@ export function ValueChart({ rows }) {
         ))}
       </ul>
       {frame(
-        'Estimated value by month end. The table below gives the figures.',
+        t('Estimated value by month end. The table below gives the figures.'),
         <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           {grid}
           {xAxis}
           {yAxis}
           <Tooltip content={<Tip />} isAnimationActive={false} />
-          <Line dataKey="value" name="value" stroke="var(--color-chart-sale)" strokeWidth={2} dot={{ r: 4 }} isAnimationActive={false} />
-          <Line dataKey="paid" name="paid" stroke="var(--color-chart-paid)" strokeWidth={2} strokeDasharray="5 4" dot={{ r: 4 }} isAnimationActive={false} />
+          <Line dataKey="value" name={t('Value').toLowerCase()} stroke="var(--color-chart-sale)" strokeWidth={2} dot={{ r: 4 }} isAnimationActive={false} />
+          <Line dataKey="paid" name={t('Paid').toLowerCase()} stroke="var(--color-chart-paid)" strokeWidth={2} strokeDasharray="5 4" dot={{ r: 4 }} isAnimationActive={false} />
         </LineChart>,
       )}
     </>

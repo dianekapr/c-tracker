@@ -1,12 +1,12 @@
 'use client';
 
 import { CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from 'recharts';
-import { formatDate, formatIdr, formatIdrShort, formatMonth } from '@/lib/format';
+import { formatDate, formatIdr, formatIdrShort, formatMonth, formatShortDate } from '@/lib/format';
+import { t } from '@/lib/i18n';
 
 const SALE = 'var(--color-chart-sale)';
 const LISTING = 'var(--color-chart-listing)';
 const DAY = 86_400_000;
-const tick = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' });
 
 // Sales are filled, listings hollow, so colour is never the only difference.
 const SaleDot = ({ cx, cy }) => <circle cx={cx} cy={cy} r={5} fill={SALE} stroke="var(--color-surface)" strokeWidth={2} />;
@@ -21,8 +21,8 @@ function Tip({ active, payload }) {
       <p className="font-display font-semibold">{formatIdr(point.y)}</p>
       <p className="text-muted-ink">
         {point.month
-          ? `Median sold, ${formatMonth(point.month)}`
-          : `${point.type === 'SALE' ? 'Sold' : 'On sale'} · ${formatDate(point.observedOn)} · ${point.source}`}
+          ? t('Median sold, {month}', { month: formatMonth(point.month) })
+          : `${point.type === 'SALE' ? t('Sold') : t('On sale')} · ${formatDate(point.observedOn)} · ${point.source}`}
       </p>
     </div>
   );
@@ -56,21 +56,21 @@ export default function PriceHistoryChart({ points, months }) {
       <ul className="mb-2 flex flex-wrap gap-4 text-xs">
         {sales.length > 0 && (
           <>
-            <Key label="Sold">
+            <Key label={t('Sold')}>
               <SaleDot cx={9} cy={6} />
             </Key>
-            <Key label="Monthly median sold">
+            <Key label={t('Monthly median sold')}>
               <MedianMark cx={9} cy={6} />
             </Key>
           </>
         )}
         {listings.length > 0 && (
-          <Key label="On sale">
+          <Key label={t('On sale')}>
             <ListingDot cx={9} cy={6} />
           </Key>
         )}
       </ul>
-      <div className="h-64" role="img" aria-label="Price history. The monthly table below gives the figures.">
+      <div className="h-64" role="img" aria-label={t('Price history. The monthly table below gives the figures.')}>
         <ResponsiveContainer width="100%" height="100%">
           <ScatterChart margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid stroke="var(--color-line)" vertical={false} />
@@ -78,7 +78,7 @@ export default function PriceHistoryChart({ points, months }) {
               type="number"
               dataKey="x"
               domain={[(min) => min - 5 * DAY, (max) => max + 5 * DAY]}
-              tickFormatter={(value) => tick.format(value)}
+              tickFormatter={formatShortDate}
               tick={{ fill: 'var(--color-muted-ink)', fontSize: 12 }}
               stroke="var(--color-line-strong)"
               minTickGap={24}

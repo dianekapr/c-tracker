@@ -3,6 +3,7 @@
 import Select from '@/components/ui/Select';
 import { useState } from 'react';
 import { BUTTON, INPUT } from '@/lib/styles';
+import { t } from '@/lib/i18n';
 
 // A dropdown with an inline "new" box, so filing never means leaving the form.
 export default function TaxonomyPicker({ label, value, options, emptyLabel, onChange, onCreate, renderAdder, addLabel, disabled, required }) {
@@ -39,7 +40,7 @@ export default function TaxonomyPicker({ label, value, options, emptyLabel, onCh
           onClick={() => setAdding((open) => !open)}
           className="absolute right-0 top-0 text-xs font-semibold leading-5 text-navy underline disabled:opacity-50"
         >
-          {adding ? 'Cancel' : (addLabel ?? `New ${label.toLowerCase()}`)}
+          {adding ? t('Cancel') : (addLabel ?? t('New {label}', { label: label.toLowerCase() }))}
         </button>
       </div>
       {adding && renderAdder?.(() => setAdding(false))}
@@ -47,7 +48,7 @@ export default function TaxonomyPicker({ label, value, options, emptyLabel, onCh
         <div className="mt-2 flex gap-2">
           <input
             autoFocus
-            aria-label={`New ${label.toLowerCase()} name`}
+            aria-label={t('New {label} name', { label: label.toLowerCase() })}
             className={INPUT}
             maxLength={80}
             value={name}
@@ -61,7 +62,7 @@ export default function TaxonomyPicker({ label, value, options, emptyLabel, onCh
             }}
           />
           <button type="button" className={BUTTON.secondary} onClick={add} disabled={busy}>
-            Add
+            {t('Add')}
           </button>
         </div>
       )}

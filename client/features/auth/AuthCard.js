@@ -1,6 +1,10 @@
+'use client';
+
 import Link from 'next/link';
 import AuthForm from './AuthForm';
 import GoogleButton from './GoogleButton';
+import { t } from '@/lib/i18n';
+import LanguageSwitch from '@/components/ui/LanguageSwitch';
 
 export default function AuthCard({ mode, title, question, link, notice }) {
   return (
@@ -17,18 +21,21 @@ export default function AuthCard({ mode, title, question, link, notice }) {
           </p>
         </div>
         <div className="p-8">
-          <h1 className="mb-6 font-display text-3xl text-navy">{title}</h1>
+          <div className="mb-4 flex justify-end">
+            <LanguageSwitch />
+          </div>
+          <h1 className="mb-6 font-display text-3xl text-navy">{t(title)}</h1>
           {notice && (
             <p role="alert" className="mb-5 rounded-input bg-sky px-3.5 py-2.5 text-sm font-semibold text-navy">
-              {notice}
+              {t(notice)}
             </p>
           )}
           <AuthForm mode={mode} />
           <GoogleButton />
           <p className="mt-5 text-center text-sm">
-            {question}{' '}
+            {t(question)}{' '}
             <Link href={link.href} className="font-semibold underline">
-              {link.label}
+              {t(link.label)}
             </Link>
           </p>
         </div>

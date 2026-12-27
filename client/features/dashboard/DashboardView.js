@@ -14,6 +14,7 @@ import { useApi } from '@/hooks/useApi';
 import { formatDate, formatIdr } from '@/lib/format';
 import { BUTTON, PANEL } from '@/lib/styles';
 import { imageUrl } from '@/services/api';
+import { t } from '@/lib/i18n';
 
 // Solid colour tiles, one accent each.
 function Tile({ label, value, note, href, color }) {
@@ -36,27 +37,27 @@ function Tile({ label, value, note, href, color }) {
 
 function Hero({ totals }) {
   const { valueIdr, valued, items, gainIdr, gainPercent, matched, low, stale } = totals;
-  const caveats = [low && `${low} low confidence`, stale && `${stale} stale`].filter(Boolean);
+  const caveats = [low && t('{low} low confidence', { low }), stale && t('{stale} stale', { stale })].filter(Boolean);
   return (
     <section className="relative rounded-card bg-ocean p-6 text-white shadow-card sm:col-span-2 lg:row-span-2 lg:p-8">
-      <p className="eyebrow relative text-white">Estimated value</p>
+      <p className="eyebrow relative text-white">{t('Estimated value')}</p>
       <p className="relative mt-2 font-display text-4xl sm:text-5xl">
-        {formatIdr(valueIdr) ?? 'Not enough price data'}
+        {formatIdr(valueIdr) ?? t('Not enough price data')}
       </p>
       <p className="relative mt-1 text-sm font-semibold text-white">
         {valued
-          ? `From ${valued} of ${items} ${items === 1 ? 'piece' : 'pieces'}${caveats.length ? `, ${caveats.join(', ')}` : ''}`
-          : 'Record prices to see it.'}
+          ? [t(items === 1 ? 'From {valued} of {items} piece' : 'From {valued} of {items} pieces', { valued, items }), ...caveats].join(', ')
+          : t('Record prices to see it.')}
       </p>
       <div className="relative mt-6 rounded-3xl bg-surface/85 p-4 text-ink backdrop-blur-xl">
-        <p className="eyebrow text-muted-ink">Unrealised profit or loss</p>
+        <p className="eyebrow text-muted-ink">{t('Unrealised profit or loss')}</p>
         {gainIdr === null ? (
-          <p className="mt-1 text-sm">Needs a purchase and a value.</p>
+          <p className="mt-1 text-sm">{t('Needs a purchase and a value.')}</p>
         ) : (
           <>
             <Delta amount={gainIdr} percent={gainPercent} className="text-2xl" />
             <p className="text-xs text-muted-ink">
-              On {matched} {matched === 1 ? 'piece' : 'pieces'}
+              {t('On')}{' '}{matched} {matched === 1 ? t('piece') : t('pieces')}
             </p>
           </>
         )}
@@ -71,16 +72,16 @@ export default function DashboardView() {
 
   if (error) {
     return (
-      <EmptyState title="The dashboard would not open" line={error}>
+      <EmptyState title={t('The dashboard would not open')} line={error}>
         <button type="button" className={BUTTON.primary} onClick={reload}>
-          Try again
+          {t('Try again')}
         </button>
       </EmptyState>
     );
   }
   if (!data) {
     return (
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" role="status" aria-label="Loading">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" role="status" aria-label={t('Loading')}>
         {Array.from({ length: 6 }, (_, i) => (
           <div key={i} className="h-36 animate-pulse rounded-card bg-surface" />
         ))}
@@ -92,37 +93,37 @@ export default function DashboardView() {
 
   return (
     <>
-      <PageHeader title="Your archive">
+      <PageHeader title={t('Your archive')}>
         <Link href="/items/new" className={BUTTON.primary}>
           <PlusIcon className="size-4" />
-          File an item
+          {t('File an item')}
         </Link>
       </PageHeader>
 
       {!totals.items ? (
-        <EmptyState title="Nothing on the shelves yet" line="Figures appear once you file your first piece.">
+        <EmptyState title={t('Nothing on the shelves yet')} line={t('Figures appear once you file your first piece.')}>
           <Link href="/items/new" className={BUTTON.primary}>
-            File the first item
+            {t('File the first item')}
           </Link>
         </EmptyState>
       ) : (
         <div className="min-w-0 space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Hero totals={totals} />
-            <Tile label="Pieces" value={totals.items} note="on file" href="/collection" color="bg-sun" />
-            <Tile label="Wishlist" value={totals.wishes} note="still looking" href="/wishlist" color="bg-coral" />
+            <Tile label={t('Pieces')} value={totals.items} note={t('on file')} href="/collection" color="bg-sun" />
+            <Tile label={t('Wishlist')} value={totals.wishes} note={t('still looking')} href="/wishlist" color="bg-coral" />
             <div className="sm:col-span-2">
               <Tile
                 color="bg-teal"
-                label="Paid"
-                value={formatIdr(totals.costIdr) ?? 'Unknown'}
-                note={`${totals.costed} of ${totals.items} recorded`}
+                label={t('Paid')}
+                value={formatIdr(totals.costIdr) ?? t('Unknown')}
+                note={t('{costed} of {items} recorded', { costed: totals.costed, items: totals.items })}
               />
             </div>
           </div>
 
           <section aria-labelledby="recent-heading">
-            <SectionHeading id="recent-heading" title="Just filed" />
+            <SectionHeading id="recent-heading" title={t('Just filed')} />
             <ul className="flex gap-4 overflow-x-auto px-2 pb-4 pt-2">
               {recentItems.map((item) => (
                 <li key={item.id} className="w-36 shrink-0">
@@ -145,7 +146,7 @@ export default function DashboardView() {
           <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] [&>*]:min-w-0">
             <div className={PANEL}>
               <Breakdown
-                title="By category"
+                title={t('By category')}
                
                 rows={categories}
                 slugs={Object.fromEntries((allCategories.data ?? []).map((c) => [c.name, c.slug]))}
@@ -154,23 +155,23 @@ export default function DashboardView() {
             <div className="min-w-0 space-y-6">
               <div className={PANEL}>
                 <ItemList
-                  title="Latest prices"
+                  title={t('Latest prices')}
                  
-                  empty="No market prices recorded yet."
+                  empty={t('No market prices recorded yet.')}
                   rows={recentPrices.map((price) => ({
                     key: price.id,
                     itemId: price.itemId,
                     name: price.itemName,
-                    note: `${price.type === 'SALE' ? 'Sold' : 'On sale'} · ${formatDate(price.observedOn)} · ${price.source}`,
+                    note: `${price.type === 'SALE' ? t('Sold') : t('On sale')} · ${formatDate(price.observedOn)} · ${price.source}`,
                     figure: <span className="font-display font-semibold">{formatIdr(price.amountIdr)}</span>,
                   }))}
                 />
               </div>
               <div className={PANEL}>
                 <ItemList
-                  title="Most valuable"
+                  title={t('Most valuable')}
                  
-                  empty="No estimates yet."
+                  empty={t('No estimates yet.')}
                   rows={mostValuable.map((item) => ({
                     key: item.id,
                     itemId: item.id,

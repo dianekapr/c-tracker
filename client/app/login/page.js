@@ -1,6 +1,7 @@
 import AuthCard from '@/features/auth/AuthCard';
+import { pageTitle } from '@/lib/i18n/server';
 
-export const metadata = { title: 'Sign in · Collection Archive' };
+export const generateMetadata = () => pageTitle('Sign in');
 
 // Why a Google sign-in came back here.
 const NOTICES = {

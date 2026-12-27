@@ -10,6 +10,7 @@ import { categoryColor } from '@/lib/palette';
 import { BUTTON } from '@/lib/styles';
 import Filters from './Filters';
 import SpecimenCard from './SpecimenCard';
+import { t } from '@/lib/i18n';
 
 // Cards keep a sensible size however few there are: columns are never stretched
 // to fill a row.
@@ -37,22 +38,27 @@ export default function CollectionView() {
 
   const category = params.get('category') ?? '';
   const filtered = [...params.keys()].some((key) => !SORT_ONLY.includes(key));
-  const tabs = [{ slug: '', name: 'Everything' }, ...(categories.data ?? [])];
+  const tabs = [{ slug: '', name: t('Everything') }, ...(categories.data ?? [])];
   const { page = 1, pageCount = 0, total } = items.meta ?? {};
 
   return (
     <>
       <PageHeader
-        title="Collection"
-        note={total === undefined ? 'Counting…' : `${total} ${total === 1 ? 'piece' : 'pieces'} on file${filtered ? ' in this view' : ''}`}
+        title={t('Collection')}
+        note={total === undefined ? t('Counting…') : t(
+              filtered
+                ? total === 1 ? '{total} piece on file in this view' : '{total} pieces on file in this view'
+                : total === 1 ? '{total} piece on file' : '{total} pieces on file',
+              { total },
+            )}
       >
         <Link href="/items/new" className={BUTTON.primary}>
           <PlusIcon className="size-4" />
-          File an item
+          {t('File an item')}
         </Link>
       </PageHeader>
 
-      <div className="mb-4 flex gap-2 overflow-x-auto p-1" role="group" aria-label="Category">
+      <div className="mb-4 flex gap-2 overflow-x-auto p-1" role="group" aria-label={t('Category')}>
         {tabs.map((tab) => {
           const current = category === tab.slug;
           return (
@@ -68,7 +74,7 @@ export default function CollectionView() {
               }`}
             >
               <span className={`size-2.5 rounded-full ${current ? 'bg-current' : tab.slug ? categoryColor(tab.slug).dot : 'bg-coral'}`} aria-hidden="true" />
-              {tab.name}
+              {t(tab.name)}
             </button>
           );
         })}
@@ -77,14 +83,14 @@ export default function CollectionView() {
         <Filters params={params} groups={(groups.data ?? []).filter((g) => g.inCollection)} onChange={update} />
       </div>
 
-      <section className="mt-7" aria-busy={items.loading} aria-label="Items">
+      <section className="mt-7" aria-busy={items.loading} aria-label={t('Items')}>
         {items.error ? (
-          <EmptyState title="The shelves would not open" line={items.error}>
+          <EmptyState title={t('The shelves would not open')} line={items.error}>
             <button type="button" className={BUTTON.primary} onClick={items.reload}>
-              Try again
+              {t('Try again')}
             </button>
             <button type="button" className={BUTTON.secondary} onClick={() => router.replace('/collection')}>
-              Clear filters
+              {t('Clear filters')}
             </button>
           </EmptyState>
         ) : !items.data ? (
@@ -107,37 +113,37 @@ export default function CollectionView() {
                 <span className="grid size-14 place-items-center rounded-full bg-coral text-on-coral transition-transform group-hover:rotate-90">
                   <PlusIcon />
                 </span>
-                <span className="mt-3 font-display font-semibold text-navy">Add more</span>
+                <span className="mt-3 font-display font-semibold text-navy">{t('Add more')}</span>
               </Link>
             )}
           </div>
         ) : filtered || page > 1 ? (
-          <EmptyState title="Nothing matches" line="No sleeve here fits those filters.">
+          <EmptyState title={t('Nothing matches')} line={t('No sleeve here fits those filters.')}>
             <button type="button" className={BUTTON.secondary} onClick={() => router.replace('/collection')}>
-              Clear filters
+              {t('Clear filters')}
             </button>
           </EmptyState>
         ) : (
-          <EmptyState title="Your archive is empty" line="Every collection starts with one card.">
+          <EmptyState title={t('Your archive is empty')} line={t('Every collection starts with one card.')}>
             <Link href="/items/new" className={BUTTON.primary}>
-              File the first item
+              {t('File the first item')}
             </Link>
           </EmptyState>
         )}
       </section>
 
       {pageCount > 1 && (
-        <nav aria-label="Pages" className="mt-8 flex items-center justify-center gap-4 text-sm">
+        <nav aria-label={t('Pages')} className="mt-8 flex items-center justify-center gap-4 text-sm">
           <button
             type="button"
             className={BUTTON.secondary}
             disabled={page <= 1}
             onClick={() => update({ page: String(page - 1) })}
           >
-            Previous
+            {t('Previous')}
           </button>
           <span className="font-display">
-            Page {page} of {pageCount}
+            {t('Page')}{' '}{page}{' '}{t('of')}{' '}{pageCount}
           </span>
           <button
             type="button"
@@ -145,7 +151,7 @@ export default function CollectionView() {
             disabled={page >= pageCount}
             onClick={() => update({ page: String(page + 1) })}
           >
-            Next
+            {t('Next')}
           </button>
         </nav>
       )}

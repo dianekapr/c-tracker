@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { SearchIcon } from '@/components/ui/Icons';
 import { INPUT } from '@/lib/styles';
 import { apiGet } from '@/services/api';
+import { t } from '@/lib/i18n';
 
 export const FAILED = 'The artist directory is not answering. You can still add the name yourself.';
 
@@ -34,7 +35,7 @@ function useSuggestions(text, region) {
     const timer = setTimeout(() => {
       const params = new URLSearchParams({ q: text, ...(region && { region }) });
       apiGet(`/lookup/artists?${params}`, { signal: controller.signal })
-        .then(({ ok, body }) => setResult({ key, data: ok ? body.data : [], error: ok ? '' : FAILED }))
+        .then(({ ok, body }) => setResult({ key, data: ok ? body.data : [], error: ok ? '' : t(FAILED) }))
         .catch(() => {}); // aborted
     }, 600);
     return () => {
@@ -53,11 +54,11 @@ export default function ArtistSearch({ label, text, onText, onEnterText, onChoos
   const [region, setRegion] = useState('');
   const query = text.trim();
   const { data, error, loading, current } = useSuggestions(query, region);
-  const nothing = region ? `Nothing found here. Try All. ${emptyHint}` : `Nothing found. ${emptyHint}`;
+  const nothing = `${region ? t('Nothing found here. Try All.') : t('Nothing found.')} ${emptyHint}`;
 
   return (
     <>
-      <div className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label="Where the artist is from">
+      <div className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label={t('Where the artist is from')}>
         {REGIONS.map(([value, name]) => (
           <button
             key={value}
@@ -66,7 +67,7 @@ export default function ArtistSearch({ label, text, onText, onEnterText, onChoos
             onClick={() => setRegion(value)}
             className="rounded-full border-2 border-ocean/40 px-3 py-1 text-xs font-bold text-ocean-ink hover:bg-sky aria-pressed:border-sun aria-pressed:bg-sun aria-pressed:text-ink"
           >
-            {name}
+            {t(name)}
           </button>
         ))}
       </div>
@@ -76,7 +77,7 @@ export default function ArtistSearch({ label, text, onText, onEnterText, onChoos
           <input
             autoFocus
             aria-label={label}
-            placeholder="Type a group or artist"
+            placeholder={t('Type a group or artist')}
             className={`${INPUT} !pl-10`}
             maxLength={80}
             value={text}
@@ -88,7 +89,7 @@ export default function ArtistSearch({ label, text, onText, onEnterText, onChoos
       </div>
 
       <p role="status" className="mt-2 text-xs text-muted-ink">
-        {problem || (current && error) || (loading ? 'Searching…' : query.length >= 2 && current && !data.length ? nothing : '')}
+        {problem || (current && error) || (loading ? t('Searching…') : query.length >= 2 && current && !data.length ? nothing : '')}
       </p>
       {current && data.length > 0 && (
         <ul className="max-h-60 overflow-y-auto">
@@ -103,7 +104,7 @@ export default function ArtistSearch({ label, text, onText, onEnterText, onChoos
                 <span className="text-sm font-semibold">{artist.latinName}</span>
                 {artist.latinName !== artist.name && <span className="ml-1.5 text-sm">{artist.name}</span>}
                 <span className="block text-xs text-muted-ink">
-                  {busyId === artist.id ? 'Fetching members…' : [artist.type, artist.country, artist.note].filter(Boolean).join(' · ')}
+                  {busyId === artist.id ? t('Fetching members…') : [artist.type, artist.country, artist.note].filter(Boolean).join(' · ')}
                 </span>
               </button>
             </li>

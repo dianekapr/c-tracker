@@ -18,6 +18,7 @@ import { WISH_STATUS_LABELS } from '@/lib/format';
 import { BUTTON, INPUT, PANEL } from '@/lib/styles';
 import { apiDelete, apiPatch, apiPost, apiUpload } from '@/services/api';
 import { wishImageUrl } from './WishlistView';
+import { t } from '@/lib/i18n';
 
 // What the server will do to saved photos when the category changes.
 function rolesFor(slug, images) {
@@ -103,33 +104,33 @@ function Form({ wish, categories, initialGroups }) {
       return;
     }
     await savePhotos(result.body.data.id);
-    toast(wish ? 'Changes saved' : 'Added to your wishlist');
+    toast(wish ? t('Changes saved') : t('Added to your wishlist'));
     router.replace(`/wishlist/${result.body.data.id}`);
   }
 
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6">
       <PageHeader
-        title={wish ? 'Edit wish' : 'Add a wish'}
+        title={wish ? t('Edit wish') : t('Add a wish')}
       />
       <div className={`${PANEL} grid grid-cols-1 gap-4 sm:grid-cols-2`}>
         <label className="block">
-          <span className="mb-1 block text-sm font-semibold">Name</span>
+          <span className="mb-1 block text-sm font-semibold">{t('Name')}</span>
           <input className={INPUT} required maxLength={160} value={values.name} onChange={(e) => set('name', e.target.value)} />
         </label>
         <Select
-          label="Category"
+          label={t('Category')}
           required
           value={values.categoryId}
           onChange={changeCategory}
-          options={[['', 'Choose a category'], ...categories.map((c) => [c.id, c.name])]}
+          options={[['', t('Choose a category')], ...categories.map((c) => [c.id, t(c.name)])]}
         />
         <TaxonomyPicker
-          label="Group"
+          label={t('Group')}
           required
           value={values.groupId}
           options={groups}
-          emptyLabel="Choose a group"
+          emptyLabel={t('Choose a group')}
           onChange={(groupId) =>
             setValues((v) => ({
               ...v,
@@ -141,29 +142,29 @@ function Form({ wish, categories, initialGroups }) {
           renderAdder={(close) => <GroupFinder onSave={addGroup} onDone={close} />}
         />
         <TaxonomyPicker
-          label="Member"
+          label={t('Member')}
           disabled={!group}
           required={values.activity === 'SOLO' && !group?.isSoloist && Boolean(group?.members.length)}
           value={values.memberId}
           options={group?.members ?? []}
-          emptyLabel="No single member (group or unit)"
+          emptyLabel={t('No single member (group or unit)')}
           onChange={(memberId) => set('memberId', memberId)}
           onCreate={createMember}
         />
         <ActivityPicker className="sm:col-span-2" value={values.activity} onChange={(activity) => set('activity', activity)} />
-        <MoneyInput label="Target price (optional)" allowPaid={false} value={target} onChange={setTarget} />
+        <MoneyInput label={t('Target price (optional)')} allowPaid={false} value={target} onChange={setTarget} />
         <label className="block">
-          <span className="mb-1 block text-sm font-semibold">Preferred seller</span>
+          <span className="mb-1 block text-sm font-semibold">{t('Preferred seller')}</span>
           <input className={INPUT} maxLength={160} value={values.preferredSeller} onChange={(e) => set('preferredSeller', e.target.value)} />
         </label>
         <Select
-          label="Status"
+          label={t('Status')}
           value={values.status}
           onChange={(status) => set('status', status)}
           options={Object.entries(WISH_STATUS_LABELS).filter(([value]) => value !== 'ACQUIRED')}
         />
         <fieldset className="sm:col-span-2">
-          <legend className="mb-1 text-sm font-semibold">Photos</legend>
+          <legend className="mb-1 text-sm font-semibold">{t('Photos')}</legend>
           <ImageFields
             slug={slug}
             urlFor={wishImageUrl}
@@ -176,7 +177,7 @@ function Form({ wish, categories, initialGroups }) {
           />
         </fieldset>
         <label className="block sm:col-span-2">
-          <span className="mb-1 block text-sm font-semibold">Notes</span>
+          <span className="mb-1 block text-sm font-semibold">{t('Notes')}</span>
           <textarea className={INPUT} rows={3} maxLength={4000} value={values.notes} onChange={(e) => set('notes', e.target.value)} />
         </label>
       </div>
@@ -185,10 +186,10 @@ function Form({ wish, categories, initialGroups }) {
       </p>
       <div className="flex gap-3">
         <button type="submit" className={BUTTON.primary} disabled={busy}>
-          {busy ? 'Saving…' : wish ? 'Save changes' : 'Add to wishlist'}
+          {busy ? t('Saving…') : wish ? t('Save changes') : t('Add to wishlist')}
         </button>
         <Link href={wish ? `/wishlist/${wish.id}` : '/wishlist'} className={BUTTON.secondary}>
-          Cancel
+          {t('Cancel')}
         </Link>
       </div>
     </form>
@@ -205,15 +206,15 @@ export default function WishlistForm() {
 
   if (error) {
     return (
-      <EmptyState title="The form would not open" line={error}>
+      <EmptyState title={t('The form would not open')} line={error}>
         <Link href="/wishlist" className={BUTTON.secondary}>
-          Back to the wishlist
+          {t('Back to the wishlist')}
         </Link>
       </EmptyState>
     );
   }
   if (!categories.data || !groups.data || !wish.data) {
-    return <div className="h-96 animate-pulse rounded-card bg-surface" role="status" aria-label="Loading" />;
+    return <div className="h-96 animate-pulse rounded-card bg-surface" role="status" aria-label={t('Loading')} />;
   }
   return <Form key={id ?? 'new'} wish={id ? wish.data : null} categories={categories.data} initialGroups={groups.data} />;
 }

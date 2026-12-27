@@ -1,6 +1,7 @@
 import ItemEditor from '@/features/item/ItemEditor';
+import { pageTitle } from '@/lib/i18n/server';
 
-export const metadata = { title: 'File an item · Collection Archive' };
+export const generateMetadata = () => pageTitle('File an item');
 
 export default function NewItemPage() {
   return <ItemEditor />;

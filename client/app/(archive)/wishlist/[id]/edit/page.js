@@ -1,6 +1,7 @@
 import WishlistForm from '@/features/wishlist/WishlistForm';
+import { pageTitle } from '@/lib/i18n/server';
 
-export const metadata = { title: 'Edit wish · Collection Archive' };
+export const generateMetadata = () => pageTitle('Edit wish');
 
 export default function Page() {
   return <WishlistForm />;

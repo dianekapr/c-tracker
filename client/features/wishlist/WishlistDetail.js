@@ -18,6 +18,7 @@ import { ACTIVITY_LABELS, WISH_STATUS_LABELS } from '@/lib/format';
 import { BUTTON, PANEL } from '@/lib/styles';
 import { apiDelete, apiUpload } from '@/services/api';
 import { wishImageUrl } from './WishlistView';
+import { t } from '@/lib/i18n';
 
 export default function WishlistDetail() {
   const { id } = useParams();
@@ -29,17 +30,17 @@ export default function WishlistDetail() {
   const [turns, setTurns] = useState(0);
 
   if (!wish) {
-    if (!error) return <div className="h-96 animate-pulse rounded-card bg-surface" role="status" aria-label="Loading" />;
+    if (!error) return <div className="h-96 animate-pulse rounded-card bg-surface" role="status" aria-label={t('Loading')} />;
     const missing = status === 404 || status === 422;
     return (
-      <EmptyState title={missing ? 'No such wish' : 'This page would not open'} line={missing ? 'That slip is gone.' : error}>
+      <EmptyState title={missing ? t('No such wish') : t('This page would not open')} line={missing ? t('That slip is gone.') : error}>
         {!missing && (
           <button type="button" className={BUTTON.primary} onClick={reload}>
-            Try again
+            {t('Try again')}
           </button>
         )}
         <Link href="/wishlist" className={BUTTON.secondary}>
-          Back to the wishlist
+          {t('Back to the wishlist')}
         </Link>
       </EmptyState>
     );
@@ -67,7 +68,7 @@ export default function WishlistDetail() {
     setBusy(true);
     const { ok, message } = await apiDelete(`/wishlist/${id}`);
     if (ok) {
-      toast(`${wish.name} was removed from the wishlist`);
+      toast(t('{name} was removed from the wishlist', { name: wish.name }));
       router.replace('/wishlist');
       return;
     }
@@ -83,17 +84,17 @@ export default function WishlistDetail() {
   };
 
   const rows = [
-    ['Category', wish.category.name],
-    ['Activity', ACTIVITY_LABELS[wish.activity]],
-    ['Preferred seller', wish.preferredSeller],
-    ['Notes', wish.notes && <span className="whitespace-pre-wrap">{wish.notes}</span>],
+    [t('Category'), t(wish.category.name)],
+    [t('Activity'), ACTIVITY_LABELS[wish.activity]],
+    [t('Preferred seller'), wish.preferredSeller],
+    [t('Notes'), wish.notes && <span className="whitespace-pre-wrap">{wish.notes}</span>],
   ];
 
   return (
     <div className="max-w-3xl space-y-6">
       <Link href="/wishlist" className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:underline">
         <BackIcon className="size-4" />
-        Back to the wishlist
+        {t('Back to the wishlist')}
       </Link>
       <header>
         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${WISH_STATUS_TAGS[wish.status]}`}>
@@ -103,33 +104,33 @@ export default function WishlistDetail() {
           {wish.name}
         </h1>
         <p className="mt-1.5 text-base text-ocean-ink">
-          {wish.group.name} · {wish.member?.name ?? 'Group'}
+          {wish.group.name} · {wish.member?.name ?? t('Group')}
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           {!acquired && (
             <>
               <Link href={`/wishlist/${id}/acquire`} className={BUTTON.primary}>
-                I got it
+                {t('I got it')}
               </Link>
               <Link href={`/wishlist/${id}/edit`} className={BUTTON.secondary}>
-                Edit
+                {t('Edit')}
               </Link>
             </>
           )}
           {wish.acquiredItemId && (
             <Link href={`/items/${wish.acquiredItemId}`} className={BUTTON.primary}>
-              See it in your collection
+              {t('See it in your collection')}
             </Link>
           )}
           <button type="button" className={BUTTON.danger} onClick={() => setConfirming(true)}>
-            Remove
+            {t('Remove')}
           </button>
         </div>
       </header>
 
-      <section className={`${PANEL}`} aria-label="Details">
-        <ArchiveLabel>Target price</ArchiveLabel>
-        <p className="text-2xl text-navy">{wish.target ? <Money value={wish.target} /> : 'Not set'}</p>
+      <section className={`${PANEL}`} aria-label={t('Details')}>
+        <ArchiveLabel>{t('Target price')}</ArchiveLabel>
+        <p className="text-2xl text-navy">{wish.target ? <Money value={wish.target} /> : t('Not set')}</p>
         <dl className="mt-4">
           {rows
             .filter(([, value]) => value)
@@ -143,7 +144,7 @@ export default function WishlistDetail() {
       </section>
 
       <section className={PANEL} aria-labelledby="refs-heading">
-        <SectionHeading id="refs-heading" title="Photos" />
+        <SectionHeading id="refs-heading" title={t('Photos')} />
         {card && (side('FRONT') || side('BACK')) && (
           <div className="mx-auto mb-5 max-w-56">
             <FlipCard name={wish.name} front={side('FRONT')} back={side('BACK')} turns={turns} onTurn={setTurns} />
@@ -164,13 +165,13 @@ export default function WishlistDetail() {
 
       <ConfirmDialog
         open={confirming}
-        title="Remove this wish?"
-        confirmLabel="Remove wish"
+        title={t('Remove this wish?')}
+        confirmLabel={t('Remove wish')}
         busy={busy}
         onConfirm={remove}
         onClose={() => setConfirming(false)}
       >
-        The wish and its reference photos are deleted for good.
+        {t('The wish and its reference photos are deleted for good.')}
         {acquired && ' The item stays in your collection.'}
       </ConfirmDialog>
     </div>

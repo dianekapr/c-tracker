@@ -8,6 +8,7 @@ import { CONDITION_LABELS, todayDate } from '@/lib/format';
 import { sourceFromLink } from '@/lib/listing-link';
 import { BUTTON, INPUT } from '@/lib/styles';
 import { apiPatch, apiPost } from '@/services/api';
+import { t } from '@/lib/i18n';
 
 // With `listing`, it records the sale that listing ended in.
 export default function ObservationForm({ itemId, observation, listing, sources, onDone, onCancel }) {
@@ -48,7 +49,7 @@ export default function ObservationForm({ itemId, observation, listing, sources,
       setBusy(false);
       return;
     }
-    toast(observation ? 'Price updated' : listing ? 'Marked as sold' : 'Price recorded');
+    toast(observation ? t('Price updated') : listing ? t('Marked as sold') : t('Price recorded'));
     onDone();
   }
 
@@ -67,16 +68,16 @@ export default function ObservationForm({ itemId, observation, listing, sources,
     <form onSubmit={submit} className="mt-3 rounded-xl bg-sky p-4">
       {listing && (
         <p className="mb-4 text-sm font-semibold">
-          Sold? Check the price and the date, then save.
+          {t('Sold? Check the price and the date, then save.')}
         </p>
       )}
       {!from && (
         <fieldset className="mb-4">
-          <legend className="mb-1 text-sm font-semibold">Is it sold?</legend>
+          <legend className="mb-1 text-sm font-semibold">{t('Is it sold?')}</legend>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
             {[
-              ['LISTING', 'On sale'],
-              ['SALE', 'Sold'],
+              ['LISTING', t('On sale')],
+              ['SALE', t('Sold')],
             ].map(([value, title]) => (
               <label key={value} className="flex items-center gap-2">
                 <input type="radio" name="type" checked={values.type === value} onChange={() => set('type', value)} />
@@ -87,22 +88,22 @@ export default function ObservationForm({ itemId, observation, listing, sources,
         </fieldset>
       )}
       <div className="grid gap-4 sm:grid-cols-2">
-        <MoneyInput label={sale ? 'Sold for' : 'Price'} required allowPaid={false} value={price} onChange={setPrice} />
-        {field(sale ? 'Sale date' : 'Date', <input type="date" required max={todayDate()} {...bind('observedOn')} />)}
-        {picker('condition', 'Condition', CONDITION_LABELS)}
-        {field('Link', <input type="url" maxLength={2000} placeholder="Paste the product link" {...bind('listingUrl')} />, true)}
+        <MoneyInput label={sale ? t('Sold for') : t('Price')} required allowPaid={false} value={price} onChange={setPrice} />
+        {field(sale ? t('Sale date') : t('Date'), <input type="date" required max={todayDate()} {...bind('observedOn')} />)}
+        {picker('condition', t('Condition'), CONDITION_LABELS)}
+        {field(t('Link'), <input type="url" maxLength={2000} placeholder={t('Paste the product link')} {...bind('listingUrl')} />, true)}
         {field(
-          fromLink ? 'Source (optional)' : 'Source (needed without a link)',
+          fromLink ? t('Source (optional)') : t('Source (needed without a link)'),
           <input
             required={!fromLink}
             maxLength={80}
             list="price-sources"
-            placeholder={fromLink ? `${fromLink}, from the link` : 'Where you saw it'}
+            placeholder={fromLink ? t('{source}, from the link', { source: fromLink }) : t('Where you saw it')}
             {...bind('source')}
           />,
           true,
         )}
-        {field('Notes', <textarea rows={2} maxLength={2000} {...bind('notes')} />, true)}
+        {field(t('Notes'), <textarea rows={2} maxLength={2000} {...bind('notes')} />, true)}
       </div>
       <datalist id="price-sources">
         {sources.map((source) => (
@@ -114,10 +115,10 @@ export default function ObservationForm({ itemId, observation, listing, sources,
       </p>
       <div className="mt-2 flex gap-3">
         <button type="submit" className={BUTTON.primary} disabled={busy}>
-          {busy ? 'Saving…' : 'Save price'}
+          {busy ? t('Saving…') : t('Save price')}
         </button>
         <button type="button" className={BUTTON.secondary} onClick={onCancel}>
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
     </form>

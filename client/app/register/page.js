@@ -1,6 +1,7 @@
 import AuthCard from '@/features/auth/AuthCard';
+import { pageTitle } from '@/lib/i18n/server';
 
-export const metadata = { title: 'Sign up · Collection Archive' };
+export const generateMetadata = () => pageTitle('Sign up');
 
 export default function RegisterPage() {
   return (

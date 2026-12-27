@@ -1,4 +1,5 @@
 import { CONFIDENCE_LABELS } from '@/lib/format';
+import { t } from '@/lib/i18n';
 
 const STYLES = {
   GOOD: 'bg-teal-soft text-teal-ink',
@@ -13,7 +14,7 @@ export default function ValuationStamp({ confidence }) {
         STYLES[confidence] ?? 'bg-surface/70 text-muted-ink'
       }`}
     >
-      {CONFIDENCE_LABELS[confidence] ?? 'Not enough prices'}
+      {CONFIDENCE_LABELS[confidence] ?? t('Not enough prices')}
     </span>
   );
 }

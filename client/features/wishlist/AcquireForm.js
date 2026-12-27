@@ -12,6 +12,7 @@ import { useApi } from '@/hooks/useApi';
 import { CONDITION_LABELS } from '@/lib/format';
 import { BUTTON, INPUT, PANEL } from '@/lib/styles';
 import { apiPost } from '@/services/api';
+import { t } from '@/lib/i18n';
 
 function Form({ wish }) {
   const router = useRouter();
@@ -39,26 +40,26 @@ function Form({ wish }) {
       setBusy(false);
       return;
     }
-    toast('Filed in your archive. Add your own photos with Edit.');
+    toast(t('Filed in your archive. Add your own photos with Edit.'));
     router.replace(`/items/${result.body.data.id}`);
   }
 
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6">
-      <PageHeader title="Move to collection" />
+      <PageHeader title={t('Move to collection')} />
       <div className={`${PANEL} grid gap-4 sm:grid-cols-2`}>
         <label className="block">
-          <span className="mb-1 block text-sm font-semibold">Item name</span>
+          <span className="mb-1 block text-sm font-semibold">{t('Item name')}</span>
           <input className={INPUT} required maxLength={160} value={name} onChange={(e) => setName(e.target.value)} />
         </label>
         <Select
-          label="Condition"
+          label={t('Condition')}
           value={condition}
           onChange={setCondition}
           options={Object.entries(CONDITION_LABELS)}
         />
         <label className="block sm:col-span-2">
-          <span className="mb-1 block text-sm font-semibold">Notes</span>
+          <span className="mb-1 block text-sm font-semibold">{t('Notes')}</span>
           <textarea className={INPUT} rows={3} maxLength={4000} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </label>
       </div>
@@ -66,14 +67,14 @@ function Form({ wish }) {
       <div className={PANEL}>
         <label className="flex items-center gap-2 font-semibold">
           <input type="checkbox" checked={paid} onChange={(e) => setPaid(e.target.checked)} />
-          Record what I paid
+          {t('Record what I paid')}
         </label>
         {paid ? (
           <div className="mt-4">
             <PurchaseFields value={purchase} onChange={setPurchase} />
           </div>
         ) : (
-          <p className="mt-2 text-sm text-muted-ink">The cost will show as unknown until you add a purchase.</p>
+          <p className="mt-2 text-sm text-muted-ink">{t('The cost will show as unknown until you add a purchase.')}</p>
         )}
       </div>
 
@@ -82,10 +83,10 @@ function Form({ wish }) {
       </p>
       <div className="flex gap-3">
         <button type="submit" className={BUTTON.primary} disabled={busy}>
-          {busy ? 'Filing…' : 'Move to collection'}
+          {busy ? t('Filing…') : t('Move to collection')}
         </button>
         <Link href={`/wishlist/${wish.id}`} className={BUTTON.secondary}>
-          Cancel
+          {t('Cancel')}
         </Link>
       </div>
     </form>
@@ -98,13 +99,13 @@ export default function AcquireForm() {
 
   if (error || wish?.status === 'ACQUIRED') {
     return (
-      <EmptyState title="Nothing to move" line={error || 'This one is already in your collection.'}>
+      <EmptyState title={t('Nothing to move')} line={error || t('This one is already in your collection.')}>
         <Link href="/wishlist" className={BUTTON.secondary}>
-          Back to the wishlist
+          {t('Back to the wishlist')}
         </Link>
       </EmptyState>
     );
   }
-  if (!wish) return <div className="h-96 animate-pulse rounded-card bg-surface" role="status" aria-label="Loading" />;
+  if (!wish) return <div className="h-96 animate-pulse rounded-card bg-surface" role="status" aria-label={t('Loading')} />;
   return <Form wish={wish} />;
 }
