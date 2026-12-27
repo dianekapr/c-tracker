@@ -82,7 +82,7 @@ Base currency is IDR. Every amount stores:
 
 ## 4. Valuation
 
-Only observations of type `SALE` count. A `LISTING` never does, even if later marked sold, because its asking price is not the sale price. To count it, record a sale.
+Only observations of type `SALE` count. A `LISTING` never does, even if later marked sold, because its asking price is not the sale price. To count it, record a sale. `POST /observations/:id/sold` does both at once: it marks the listing sold and records a sale with the price and date given.
 
 The value is the median `priceIdr` of the chosen sales:
 

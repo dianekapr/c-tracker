@@ -12,6 +12,10 @@ export function createObservationController({ observations }) {
         data: await observations.update(req.user.id, req.valid.params.id, req.valid.body),
       });
     },
+    async sold(req, res) {
+      const data = await observations.markSold(req.user.id, req.valid.params.id, req.valid.body);
+      res.status(201).json({ data });
+    },
     async void(req, res) {
       res.json({ data: await observations.void(req.user.id, req.valid.params.id) });
     },

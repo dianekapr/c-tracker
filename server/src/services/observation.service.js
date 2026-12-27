@@ -156,6 +156,39 @@ export function createObservationService({ db, items, today, cache }) {
       if (!count) throw new AppError(409, 'VOIDED', 'A voided observation cannot be changed');
       return present(await db.marketObservation.findUnique({ where: { id } }));
     },
+    // The listing stays as history, marked sold; the sale is what counts.
+    async markSold(userId, id, { price, observedOn, ...data }) {
+      const listing = await findOwned(userId, id);
+      if (listing.type !== 'LISTING') {
+        throw new AppError(409, 'NOT_A_LISTING', 'Only a listing can be marked as sold');
+      }
+      checkDate(observedOn);
+      // Every sighting of the same address, so none of them counts as still listed.
+      const same = listing.listingUrl ? { listingUrl: listing.listingUrl } : { id };
+      const row = await db.$transaction(async (tx) => {
+        // Claim the listing first, so two requests cannot both record a sale.
+        const { count } = await tx.marketObservation.updateMany({
+          where: { id, voidedAt: null, status: { not: 'SOLD' } },
+          data: { status: 'SOLD' },
+        });
+        if (!count) throw new AppError(409, 'ALREADY_SOLD', 'This listing is already marked sold');
+        await tx.marketObservation.updateMany({
+          where: { itemId: listing.itemId, type: 'LISTING', voidedAt: null, ...same },
+          data: { status: 'SOLD' },
+        });
+        return tx.marketObservation.create({
+          data: {
+            ...data,
+            ...priceColumns(price),
+            itemId: listing.itemId,
+            observedOn: new Date(observedOn),
+            type: 'SALE',
+            status: 'SOLD',
+          },
+        });
+      });
+      return present(row);
+    },
     async void(userId, id) {
       await findOwned(userId, id);
       return present(

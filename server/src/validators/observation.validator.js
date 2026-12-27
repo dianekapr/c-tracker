@@ -41,7 +41,9 @@ export const createObservationSchema = z.object({
   status: fields.status.optional(),
   condition: fields.condition.default('UNSPECIFIED'),
 });
-// The type is fixed: a listing never turns into a sale. Void it and record another.
+// The sale a listing ended in: its own record, with the price it really sold for.
+export const listingSoldSchema = createObservationSchema.omit({ type: true, status: true });
+// The type is fixed: a listing never turns into a sale.
 export const updateObservationSchema = z.object(fields).partial();
 
 const optional = (schema) => z.preprocess((v) => (v === '' ? undefined : v), schema.optional());

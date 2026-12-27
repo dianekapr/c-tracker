@@ -39,6 +39,7 @@ export default function MarketSection({ item, onChange }) {
   const list = useApi(`/items/${itemId}/observations`);
   const [version, setVersion] = useState(0);
   const [editing, setEditing] = useState(null); // 'new' or an observation id
+  const [selling, setSelling] = useState(null); // the id of a listing being marked sold
   const [voiding, setVoiding] = useState(null);
   const [showVoided, setShowVoided] = useState(false);
   const [shown, setShown] = useState(PAGE);
@@ -50,6 +51,7 @@ export default function MarketSection({ item, onChange }) {
 
   function saved() {
     setEditing(null);
+    setSelling(null);
     setVersion((v) => v + 1);
     list.reload();
     onChange();
@@ -65,13 +67,17 @@ export default function MarketSection({ item, onChange }) {
     saved();
   }
 
-  const form = (observation) => (
+  const form = (observation, listing) => (
     <ObservationForm
       itemId={itemId}
       observation={observation}
+      listing={listing}
       sources={sources}
       onDone={saved}
-      onCancel={() => setEditing(null)}
+      onCancel={() => {
+        setEditing(null);
+        setSelling(null);
+      }}
     />
   );
 
@@ -137,7 +143,19 @@ export default function MarketSection({ item, onChange }) {
                     </div>
                     {row.listingUrl && <ListingLink url={row.listingUrl} />}
                     {row.notes && <p className="mt-1 whitespace-pre-wrap text-sm">{row.notes}</p>}
-                    <div className="mt-1 flex flex-wrap gap-4 text-xs font-semibold">
+                    <div className="mt-1 flex flex-wrap items-center gap-4 text-xs font-semibold">
+                      {!row.voidedAt && row.type === 'LISTING' && row.status !== 'SOLD' && (
+                        <>
+                          {row.listingUrl && (
+                            <a href={row.listingUrl} target="_blank" rel="noopener noreferrer" className="text-navy underline">
+                              Open &amp; check
+                            </a>
+                          )}
+                          <button type="button" className={BUTTON.secondary} onClick={() => setSelling(row.id)}>
+                            Mark as sold
+                          </button>
+                        </>
+                      )}
                       {!row.voidedAt && (
                         <>
                           <button type="button" className="text-navy underline" onClick={() => setEditing(row.id)}>
@@ -149,6 +167,7 @@ export default function MarketSection({ item, onChange }) {
                         </>
                       )}
                     </div>
+                    {selling === row.id && form(undefined, row)}
                   </div>
                 )}
               </li>

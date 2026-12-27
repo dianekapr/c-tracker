@@ -3,6 +3,7 @@ import { createObservationController } from '../controllers/observation.controll
 import { validate } from '../middleware/validate.js';
 import {
   createObservationSchema,
+  listingSoldSchema,
   priceStatsSchema,
   updateObservationSchema,
 } from '../validators/observation.validator.js';
@@ -27,6 +28,13 @@ export function observationRoutes({ observations, authenticate }) {
     id,
     validate(updateObservationSchema),
     controller.update,
+  );
+  router.post(
+    '/observations/:id/sold',
+    authenticate,
+    id,
+    validate(listingSoldSchema),
+    controller.sold,
   );
   router.post('/observations/:id/void', authenticate, id, controller.void);
   router.get('/items/:id/valuation', authenticate, id, controller.valuation);

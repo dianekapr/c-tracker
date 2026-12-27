@@ -9,20 +9,21 @@ import { sourceFromLink } from '@/lib/listing-link';
 import { BUTTON, INPUT } from '@/lib/styles';
 import { apiPatch, apiPost } from '@/services/api';
 
-export default function ObservationForm({ itemId, observation, sources, onDone, onCancel }) {
+// With `listing`, it records the sale that listing ended in.
+export default function ObservationForm({ itemId, observation, listing, sources, onDone, onCancel }) {
   const toast = useToast();
+  const from = observation ?? listing;
   const [values, setValues] = useState(() => ({
     type: observation?.type ?? 'SALE',
     status: observation?.status ?? 'ACTIVE',
     observedOn: observation?.observedOn ?? todayDate(),
     // Blank when it came from the link, so it follows a changed link.
-    source:
-      observation && observation.source !== sourceFromLink(observation.listingUrl) ? observation.source : '',
-    listingUrl: observation?.listingUrl ?? '',
-    condition: observation?.condition ?? 'UNSPECIFIED',
+    source: from && from.source !== sourceFromLink(from.listingUrl) ? from.source : '',
+    listingUrl: from?.listingUrl ?? '',
+    condition: from?.condition ?? 'UNSPECIFIED',
     notes: observation?.notes ?? '',
   }));
-  const [price, setPrice] = useState(() => (observation ? moneyFrom(observation) : BLANK_MONEY));
+  const [price, setPrice] = useState(() => (from ? moneyFrom(from) : BLANK_MONEY));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const sale = values.type === 'SALE';
@@ -40,15 +41,16 @@ export default function ObservationForm({ itemId, observation, sources, onDone, 
       price: moneyPayload(price),
       ...(type === 'LISTING' && { status }),
     };
-    const result = observation
-      ? await apiPatch(`/observations/${observation.id}`, body)
-      : await apiPost(`/items/${itemId}/observations`, { ...body, type });
+    let result;
+    if (observation) result = await apiPatch(`/observations/${observation.id}`, body);
+    else if (listing) result = await apiPost(`/observations/${listing.id}/sold`, body);
+    else result = await apiPost(`/items/${itemId}/observations`, { ...body, type });
     if (!result.ok) {
       setError(result.message);
       setBusy(false);
       return;
     }
-    toast(observation ? 'Price updated' : 'Price recorded');
+    toast(observation ? 'Price updated' : listing ? 'Marked as sold' : 'Price recorded');
     onDone();
   }
 
@@ -65,7 +67,12 @@ export default function ObservationForm({ itemId, observation, sources, onDone, 
 
   return (
     <form onSubmit={submit} className="mt-3 rounded-xl bg-sky p-4">
-      {!observation && (
+      {listing && (
+        <p className="mb-4 text-sm font-semibold">
+          Sold? Check the price and the date, then save. It counts towards the value.
+        </p>
+      )}
+      {!from && (
         <fieldset className="mb-4">
           <legend className="mb-1 text-sm font-semibold">What did you see?</legend>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">

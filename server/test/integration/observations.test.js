@@ -59,6 +59,28 @@ describe('market observations', () => {
     expect(await get('/valuation')).toMatchObject({ valueIdr: '200000.00', confidence: 'GOOD' });
   });
 
+  it('turns a listing into a sale once, leaving the listing as history', async () => {
+    const listingUrl = 'https://example.com/card';
+    await record('LISTING', 500000, { listingUrl, observedOn: daysAgo(20) });
+    const listing = await record('LISTING', 400000, { listingUrl, observedOn: daysAgo(2) });
+    const url = `/api/v1/observations/${listing.id}/sold`;
+    const sold = () => {
+      const data = body('SALE', 350000, { listingUrl });
+      delete data.type;
+      return data;
+    };
+    await b.agent.post(url).send(sold()).expect(404);
+    const [first, second] = await Promise.all([a.agent.post(url).send(sold()), a.agent.post(url).send(sold())]);
+    expect([first.status, second.status].sort()).toEqual([201, 409]);
+    expect(await get('/valuation')).toMatchObject({
+      valueIdr: '350000.00',
+      sampleSize: 1,
+      askingReference: { count: 0 },
+    });
+    const sale = (first.status === 201 ? first : second).body.data;
+    await a.agent.post(`/api/v1/observations/${sale.id}/sold`).send(sold()).expect(409);
+  });
+
   it('counts a repeated listing once, using its latest sighting', async () => {
     const listingUrl = 'https://example.com/card';
     await record('LISTING', 500000, { listingUrl, observedOn: daysAgo(20) });
