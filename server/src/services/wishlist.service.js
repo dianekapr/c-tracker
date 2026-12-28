@@ -123,12 +123,14 @@ export function createWishlistService({ db, files, items, purchases }) {
   }
 
   return {
-    async list(userId, { q, status, category, group, page, pageSize }) {
+    async list(userId, { q, status, category, group, unit, member, page, pageSize }) {
       const contains = q && { contains: q, mode: 'insensitive' };
       const where = {
         userId,
         status,
         groupId: group,
+        unitId: unit,
+        memberId: member,
         category: category ? { slug: category } : undefined,
         OR: q
           ? [

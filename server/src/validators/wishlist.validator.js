@@ -44,6 +44,8 @@ export const listWishlistSchema = z.object({
   status: optional(z.enum(STATUSES)),
   category: optional(z.string().max(40)),
   group: optional(z.uuid()),
+  unit: optional(z.uuid()),
+  member: optional(z.uuid()),
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   pageSize: z.coerce.number().int().min(1).max(60).default(24),
 });

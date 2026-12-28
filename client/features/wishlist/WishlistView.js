@@ -95,14 +95,21 @@ export default function WishlistView() {
     router.replace(`/wishlist${next.size ? `?${next}` : ''}`, { scroll: false });
   }
 
-  const select = (key, label, all, options) => (
+  // `resets` clears the filters that depend on this one.
+  const select = (key, label, all, options, { resets, disabled } = {}) => (
     <Select
       label={label}
       value={params.get(key) ?? ''}
-      onChange={(value) => update({ [key]: value })}
+      disabled={disabled}
+      onChange={(value) => update({ ...resets, [key]: value })}
       options={[['', all], ...options]}
     />
   );
+
+  const group = (groups.data ?? []).find((g) => g.id === params.get('group'));
+  const unit = group?.units.find((u) => u.id === params.get('unit'));
+  const members = unit?.memberIds.length ? group.members.filter((m) => unit.memberIds.includes(m.id)) : group?.members;
+  const names = (list = []) => list.map((entry) => [entry.id, entry.name]);
 
   const { page = 1, pageCount = 0, total } = wishes.meta ?? {};
 
@@ -118,7 +125,7 @@ export default function WishlistView() {
         </Link>
       </PageHeader>
 
-      <div className="grid grid-cols-2 gap-3 px-1 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 px-1 lg:grid-cols-3">
         <label className="block">
           <span className="mb-1 block text-sm font-semibold">{t('Search')}</span>
           <input
@@ -132,7 +139,9 @@ export default function WishlistView() {
         </label>
         {select('status', t('Status'), t('Any status'), Object.entries(WISH_STATUS_LABELS))}
         {select('category', t('Category'), t('Any category'), (categories.data ?? []).map((c) => [c.slug, t(c.name)]))}
-        {select('group', t('Group'), t('Any group'), (groups.data ?? []).filter((g) => g.inWishlist).map((g) => [g.id, g.name]))}
+        {select('group', t('Group'), t('Any group'), (groups.data ?? []).filter((g) => g.inWishlist).map((g) => [g.id, g.name]), { resets: { unit: '', member: '' } })}
+        {select('unit', t('Unit'), t('Any unit'), names(group?.units), { resets: { member: '' }, disabled: !group?.units.length })}
+        {select('member', t('Member'), t('All members'), names(members), { disabled: !members?.length })}
       </div>
 
       <section className="mt-8" aria-busy={wishes.loading} aria-label={t('Wishes')}>

@@ -1,5 +1,6 @@
 // Casual Indonesian. Keys are the English text as it appears in the code.
 const id = {
+  'Any unit': 'Semua unit',
   'This group has no members on file yet.': 'Grup ini belum punya daftar member.',
   'Who is in it': 'Membernya siapa aja',
   'Sub-units of {group}': 'Sub-unit {group}',

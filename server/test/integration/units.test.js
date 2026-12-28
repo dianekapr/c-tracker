@@ -67,6 +67,9 @@ describe('sub-units', () => {
 
     const wish = await make('/wishlist', item({}));
     expect(wish.unit.name).toBe('EXO-KASE');
+    const listed = async (query) => (await a.agent.get(`/api/v1/wishlist?${query}`).expect(200)).body.data.length;
+    expect(await listed(`group=${group.id}&unit=${unit.id}`)).toBe(1);
+    expect(await listed(`group=${group.id}&member=${kai.id}`)).toBe(0);
     const got = await make(`/wishlist/${wish.id}/acquire`, { name: 'Got' });
     expect(got.unit.id).toBe(unit.id);
     await a.agent.delete(`/api/v1/units/${unit.id}`).expect(409);
