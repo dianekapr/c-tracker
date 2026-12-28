@@ -164,7 +164,7 @@ export default function PriceOffers({ wish, offers, open }) {
                       <div className="min-w-0">
                         <p className="font-semibold">
                           {cheapest && (
-                            <span className="mr-2 rounded bg-sun px-1.5 py-0.5 text-[11px] font-bold text-ink">{t('Cheapest')}</span>
+                            <span className="mr-2 rounded bg-sun px-1.5 py-0.5 text-[11px] font-bold text-on-sun">{t('Cheapest')}</span>
                           )}
                           {offer.gone && (
                             <span className="mr-2 rounded border border-dashed border-line-strong px-1.5 py-0.5 text-[11px] font-semibold">

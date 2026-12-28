@@ -1,6 +1,6 @@
 import { ACTIVITY_LABELS } from '@/lib/format';
 
-const COLORS = { UNIT: 'bg-teal text-on-coral', SOLO: 'bg-sun text-ink' };
+const COLORS = { UNIT: 'bg-teal text-on-teal', SOLO: 'bg-sun text-on-sun' };
 
 // Marks unit and solo pieces. Group activity is the norm and goes unmarked.
 export default function ActivityTag({ activity, className = '' }) {

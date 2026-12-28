@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './themes.css';
 
 /* Cheerful Retro Pop Collector tokens. See docs/architecture.md, section 6. */
 @theme {
@@ -21,6 +22,10 @@
 
   /* Text on coral. White on coral is only 2.7:1; this is 5.2:1. */
   --color-on-coral: #172b3d;
+  /* Text on the other solid fills. Each theme sets its own. */
+  --color-on-ocean: #ffffff;
+  --color-on-sun: #293746;
+  --color-on-teal: #172b3d;
 
   /* Darker shades for small text and control edges, readable on sky and white. */
   --color-muted-ink: #526174;

@@ -2,8 +2,8 @@ const button =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-button px-5 py-2.5 text-sm font-semibold transition active:translate-y-0 disabled:pointer-events-none disabled:opacity-60';
 
 export const BUTTON = {
-  primary: `${button} bg-coral !font-extrabold text-on-coral shadow-[0_10px_22px_-10px_var(--color-coral)] hover:-translate-y-px hover:bg-sun hover:shadow-[0_12px_24px_-10px_var(--color-sun)]`,
-  secondary: `${button} bg-ocean/12 !font-bold text-ocean-ink hover:bg-ocean hover:text-white`,
+  primary: `${button} bg-coral !font-extrabold text-on-coral shadow-[0_10px_22px_-10px_var(--color-coral)] hover:-translate-y-px hover:bg-sun hover:text-on-sun hover:shadow-[0_12px_24px_-10px_var(--color-sun)]`,
+  secondary: `${button} bg-ocean/12 !font-bold text-ocean-ink hover:bg-ocean hover:text-on-ocean`,
   danger: `${button} bg-danger/10 !font-bold text-danger-ink hover:bg-danger/20`,
 };
 

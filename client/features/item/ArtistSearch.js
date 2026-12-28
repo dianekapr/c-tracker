@@ -68,7 +68,7 @@ export default function ArtistSearch({ label, text, onText, onEnterText, onChoos
             type="button"
             aria-pressed={region === value}
             onClick={() => setRegion(value)}
-            className="rounded-full border-2 border-ocean/40 px-3 py-1 text-xs font-bold text-ocean-ink hover:bg-sky aria-pressed:border-sun aria-pressed:bg-sun aria-pressed:text-ink"
+            className="rounded-full border-2 border-ocean/40 px-3 py-1 text-xs font-bold text-ocean-ink hover:bg-sky aria-pressed:border-sun aria-pressed:bg-sun aria-pressed:text-on-sun"
           >
             {t(name)}
           </button>

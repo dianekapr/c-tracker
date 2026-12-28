@@ -18,10 +18,10 @@ import { t } from '@/lib/i18n';
 
 // Solid colour tiles, one accent each.
 function Tile({ label, value, note, href, color }) {
-  const card = `flex h-full min-w-0 flex-col justify-center rounded-card p-5 text-on-coral shadow-card sm:p-6 ${color}`;
+  const card = `flex h-full min-w-0 flex-col justify-center rounded-card p-5 shadow-card sm:p-6 ${color}`;
   const body = (
     <>
-      <ArchiveLabel className="!text-on-coral">{label}</ArchiveLabel>
+      <ArchiveLabel className="!text-current">{label}</ArchiveLabel>
       <p className="mt-1 break-words font-display text-4xl">{value}</p>
       <p className="text-sm font-semibold">{note}</p>
     </>
@@ -39,12 +39,12 @@ function Hero({ totals }) {
   const { valueIdr, valued, items, gainIdr, gainPercent, matched, low, stale } = totals;
   const caveats = [low && t('{low} low confidence', { low }), stale && t('{stale} stale', { stale })].filter(Boolean);
   return (
-    <section className="relative rounded-card bg-ocean p-6 text-white shadow-card sm:col-span-2 lg:row-span-2 lg:p-8">
-      <p className="eyebrow relative text-white">{t('Estimated value')}</p>
+    <section className="relative rounded-card bg-ocean p-6 text-on-ocean shadow-card sm:col-span-2 lg:row-span-2 lg:p-8">
+      <p className="eyebrow relative text-on-ocean">{t('Estimated value')}</p>
       <p className="relative mt-2 font-display text-4xl sm:text-5xl">
         {formatIdr(valueIdr) ?? t('Not enough price data')}
       </p>
-      <p className="relative mt-1 text-sm font-semibold text-white">
+      <p className="relative mt-1 text-sm font-semibold text-on-ocean">
         {valued
           ? [t(items === 1 ? 'From {valued} of {items} piece' : 'From {valued} of {items} pieces', { valued, items }), ...caveats].join(', ')
           : t('Record prices to see it.')}
@@ -110,11 +110,11 @@ export default function DashboardView() {
         <div className="min-w-0 space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Hero totals={totals} />
-            <Tile label={t('Pieces')} value={totals.items} note={t('on file')} href="/collection" color="bg-sun" />
-            <Tile label={t('Wishlist')} value={totals.wishes} note={t('still looking')} href="/wishlist" color="bg-coral" />
+            <Tile label={t('Pieces')} value={totals.items} note={t('on file')} href="/collection" color="bg-sun text-on-sun" />
+            <Tile label={t('Wishlist')} value={totals.wishes} note={t('still looking')} href="/wishlist" color="bg-coral text-on-coral" />
             <div className="sm:col-span-2">
               <Tile
-                color="bg-teal"
+                color="bg-teal text-on-teal"
                 label={t('Paid')}
                 value={formatIdr(totals.costIdr) ?? t('Unknown')}
                 note={t('{costed} of {items} recorded', { costed: totals.costed, items: totals.items })}

@@ -3,20 +3,20 @@
 // out in full for Tailwind to find them.
 const CATEGORY = {
   photocard: { dot: 'bg-coral', tag: 'bg-coral text-on-coral', mat: 'bg-blush' },
-  album: { dot: 'bg-ocean', tag: 'bg-ocean text-white', mat: 'bg-ocean/25' },
-  photobook: { dot: 'bg-sun', tag: 'bg-sun text-ink', mat: 'bg-sun-soft' },
-  merchandise: { dot: 'bg-teal', tag: 'bg-teal text-on-coral', mat: 'bg-teal-soft' },
+  album: { dot: 'bg-ocean', tag: 'bg-ocean text-on-ocean', mat: 'bg-ocean/25' },
+  photobook: { dot: 'bg-sun', tag: 'bg-sun text-on-sun', mat: 'bg-sun-soft' },
+  merchandise: { dot: 'bg-teal', tag: 'bg-teal text-on-teal', mat: 'bg-teal-soft' },
   doll: { dot: 'bg-coral', tag: 'bg-blush text-ink', mat: 'bg-blush' },
-  other: { dot: 'bg-navy', tag: 'bg-navy text-white', mat: 'bg-line' },
+  other: { dot: 'bg-navy', tag: 'bg-navy text-surface', mat: 'bg-line' },
 };
 
 export const categoryColor = (slug) => CATEGORY[slug] ?? CATEGORY.other;
 
 export const WISH_STATUS_TAGS = {
   WANTED: 'bg-coral text-on-coral',
-  SEARCHING: 'bg-ocean text-white',
-  ORDERED: 'bg-sun text-ink',
-  ACQUIRED: 'bg-teal text-on-coral',
+  SEARCHING: 'bg-ocean text-on-ocean',
+  ORDERED: 'bg-sun text-on-sun',
+  ACQUIRED: 'bg-teal text-on-teal',
   DROPPED: 'bg-line text-ink',
 };
 

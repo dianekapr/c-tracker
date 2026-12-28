@@ -546,6 +546,8 @@ const id = {
   'Use a web address starting with http': 'Pakai alamat web yang diawali http',
   'The date cannot be in the future': 'Tanggal nggak boleh di masa depan',
   'Purchase date cannot be in the future': 'Tanggal beli nggak boleh di masa depan',
+  Theme: 'Tema',
+  'Saved in this browser.': 'Disimpan di browser ini.',
 };
 
 // Server messages that carry a number or a field name.

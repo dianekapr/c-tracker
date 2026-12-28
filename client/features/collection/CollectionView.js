@@ -68,7 +68,7 @@ export default function CollectionView() {
               onClick={() => update({ category: tab.slug })}
               className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:-outline-offset-4 ${
                 current
-                  ? tab.slug ? `${categoryColor(tab.slug).tag} shadow-card` : 'bg-navy text-white shadow-card'
+                  ? tab.slug ? `${categoryColor(tab.slug).tag} shadow-card` : 'bg-navy text-surface shadow-card'
                   : `${tab.slug ? categoryColor(tab.slug).mat : 'bg-surface'} hover:shadow-card`
               }`}
             >

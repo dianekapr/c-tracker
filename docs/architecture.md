@@ -217,6 +217,8 @@ Colourful and soft: a flat sky page with solid colour tiles and category colours
 | muted-ink, ocean-ink, coral-ink, teal-ink, danger-ink | `#526174` `#27618A` `#B02E3C` `#1B6B5E` `#A82A35` | Small text |
 | line-strong | `#6B87A3` | Input borders |
 
+Themes: the table above is the default, `sky`. `client/app/themes.css` overrides the same tokens for `midnight`, `blossom`, `matcha`, `cocoa` and `lemon`. The choice is made on the Account page and kept in a cookie, per browser. Token names describe the default colour; in other themes read `coral` as the main button, `ocean` as the large secondary surface, `sun` as the highlight. Text on a solid fill uses the matching `on-` token, never a fixed white.
+
 Text rules:
 - White on coral is only 2.7:1, so coral buttons and tags use on-coral text.
 - The muted grey `#778596` is too light for small text on sky; use muted-ink.

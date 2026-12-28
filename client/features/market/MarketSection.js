@@ -139,7 +139,7 @@ export default function MarketSection({ item, onChange }) {
                         <p>
                           <span
                             className={`mr-2 rounded px-1.5 py-0.5 text-[11px] font-semibold ${
-                              row.type === 'SALE' ? 'bg-navy text-white' : 'border border-dashed border-line-strong'
+                              row.type === 'SALE' ? 'bg-navy text-surface' : 'border border-dashed border-line-strong'
                             }`}
                           >
                             {badgeOf(row)}

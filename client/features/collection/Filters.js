@@ -147,7 +147,7 @@ export default function Filters({ params, groups, onChange }) {
           aria-expanded={open}
           aria-controls="more-filters"
           onClick={() => setOpen((v) => !v)}
-          className="flex min-h-11 items-center justify-center gap-2 rounded-input border-2 border-ocean px-4 text-sm font-semibold text-ocean-ink transition-colors hover:bg-sky aria-expanded:bg-ocean aria-expanded:text-white"
+          className="flex min-h-11 items-center justify-center gap-2 rounded-input border-2 border-ocean px-4 text-sm font-semibold text-ocean-ink transition-colors hover:bg-sky aria-expanded:bg-ocean aria-expanded:text-on-ocean"
         >
           <SlidersIcon className="size-4" />
           {t('More filters')}
@@ -201,7 +201,7 @@ export default function Filters({ params, groups, onChange }) {
               <button
                 type="button"
                 onClick={() => clear(changes)}
-                className="flex items-center gap-1.5 rounded-full bg-sun py-1 pl-3 pr-2 text-xs font-bold hover:bg-coral hover:text-on-coral"
+                className="flex items-center gap-1.5 rounded-full bg-sun text-on-sun py-1 pl-3 pr-2 text-xs font-bold hover:bg-coral hover:text-on-coral"
               >
                 <span className="sr-only">{t('Remove filter')}{' '}</span>
                 {text}

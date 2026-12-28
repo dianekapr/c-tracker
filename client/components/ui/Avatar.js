@@ -6,7 +6,7 @@ export default function Avatar({ user, size = 'thumb', className = 'size-9' }) {
     // eslint-disable-next-line @next/next/no-img-element
     <img src={avatarUrl(user.avatar, size)} alt="" className={`${className} shrink-0 rounded-full object-cover`} />
   ) : (
-    <span className={`${className} grid shrink-0 place-items-center rounded-full bg-sun font-display uppercase text-ink`} aria-hidden="true">
+    <span className={`${className} grid shrink-0 place-items-center rounded-full bg-sun font-display uppercase text-on-sun`} aria-hidden="true">
       {(user.displayName ?? user.username ?? user.email)[0]}
     </span>
   );

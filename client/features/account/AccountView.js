@@ -5,6 +5,7 @@ import { Field } from '@/features/auth/AuthForm';
 import Avatar from '@/components/ui/Avatar';
 import PageHeader from '@/components/ui/PageHeader';
 import SectionHeading from '@/components/ui/SectionHeading';
+import ThemePicker from '@/components/ui/ThemePicker';
 import { useToast } from '@/components/ui/Toast';
 import { useApi } from '@/hooks/useApi';
 import { t } from '@/lib/i18n';
@@ -40,7 +41,14 @@ export default function AccountView() {
             <Photo user={data} onChange={changed} />
             <Profile user={data} onChange={changed} />
           </div>
-          <Password user={data} onChange={changed} />
+          <div className="space-y-6">
+            <section className={PANEL} aria-labelledby="theme-heading">
+              <SectionHeading id="theme-heading" title={t('Theme')} />
+              <ThemePicker />
+              <p className="mt-3 text-xs text-muted-ink">{t('Saved in this browser.')}</p>
+            </section>
+            <Password user={data} onChange={changed} />
+          </div>
         </div>
       )}
     </>

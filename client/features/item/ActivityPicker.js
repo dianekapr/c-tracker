@@ -11,7 +11,7 @@ export default function ActivityPicker({ value, onChange, className = '' }) {
           {Object.entries(ACTIVITY_LABELS).map(([option, text]) => (
             <label
               key={option}
-              className="cursor-pointer rounded-full px-4 py-1.5 text-sm font-bold has-checked:bg-sun has-focus-visible:outline-2 has-focus-visible:outline-navy"
+              className="cursor-pointer rounded-full px-4 py-1.5 text-sm font-bold has-checked:bg-sun has-checked:text-on-sun has-focus-visible:outline-2 has-focus-visible:outline-navy"
             >
               <input
                 type="radio"

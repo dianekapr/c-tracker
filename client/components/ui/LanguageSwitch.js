@@ -18,7 +18,7 @@ export default function LanguageSwitch({ className = '' }) {
           type="button"
           aria-pressed={current === lang}
           onClick={() => choose(lang)}
-          className="rounded-full px-2.5 py-1 text-xs font-bold uppercase md:text-sm text-navy aria-pressed:bg-sun aria-pressed:text-ink"
+          className="rounded-full px-2.5 py-1 text-xs font-bold uppercase md:text-sm text-navy aria-pressed:bg-sun aria-pressed:text-on-sun"
         >
           {lang}
         </button>

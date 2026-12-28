@@ -15,7 +15,7 @@ import LanguageSwitch from '@/components/ui/LanguageSwitch';
 // Dashboard and Collection pages, not a destination of its own.
 // `short` is used in the bottom bar on phones.
 const LINKS = [
-  { href: '/dashboard', tint: 'bg-sun text-ink', label: 'Dashboard', short: 'Home', icon: HomeIcon, match: (path) => path === '/dashboard' },
+  { href: '/dashboard', tint: 'bg-sun text-on-sun', label: 'Dashboard', short: 'Home', icon: HomeIcon, match: (path) => path === '/dashboard' },
   {
     href: '/collection',
     tint: 'bg-coral text-on-coral',
@@ -25,7 +25,7 @@ const LINKS = [
     match: (path) => path === '/collection' || path.startsWith('/items/'),
   },
   { href: '/wishlist', tint: 'bg-blush text-coral-ink', label: 'Wishlist', short: 'Wishes', icon: HeartIcon, match: (path) => path.startsWith('/wishlist') },
-  { href: '/reports', tint: 'bg-teal text-on-coral', label: 'Reports', short: 'Reports', icon: ChartIcon, match: (path) => path === '/reports' },
+  { href: '/reports', tint: 'bg-teal text-on-teal', label: 'Reports', short: 'Reports', icon: ChartIcon, match: (path) => path === '/reports' },
 ];
 
 export default function AppShell({ children }) {
@@ -123,7 +123,7 @@ export default function AppShell({ children }) {
               href={href}
               aria-current={current ? 'page' : undefined}
               className={`flex flex-1 flex-col items-center gap-0.5 rounded-button py-1.5 text-[11px] font-semibold text-navy ${
-                current ? 'bg-sun' : ''
+                current ? 'bg-sun !text-on-sun' : ''
               }`}
             >
               <Icon className="size-5" />

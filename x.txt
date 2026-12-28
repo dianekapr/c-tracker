@@ -1,0 +1,58 @@
+PALETTE THEME 1
+Role	HEX
+Background	#172333
+Surface	#26374B
+Primary	#E7B96A
+Secondary	#91A8C9
+Accent	#B68CCB
+Text	#F3F0E8
+
+
+PALETTE THEME 2
+Role	HEX
+Background	#F8D9DF
+Surface	#FFFFFF
+Primary	#F27676
+Secondary	#3478A8
+Accent	#FFC857
+Extra	#55B8A5
+Text	#633747
+
+PALETTE THEME 3 THE OG
+Role	HEX
+Background	#DCEEFF
+Surface	#FFFFFF
+Primary	#3478A8
+Secondary	#55B8A5
+Accent	#F27676
+Highlight	#FFC857
+Text	#26445F
+
+PALETTE THEME 4 
+Role	HEX
+Background	#E6EEDC
+Surface	#FFFFFF
+Primary	#738B65
+Secondary	#A7B8A0
+Accent	#D7A66D
+Extra	#C98282
+Text	#394D3C
+
+PALETTE THEME 5
+Role	HEX
+Background	#30251F
+Surface	#49382D
+Primary	#D8A66B
+Secondary	#A86F62
+Accent	#7D9271
+Text	#F1E3D1
+
+PALETTE THEME 6 
+Role	HEX
+Background	#FFF1B8
+Surface	#FFFFFF
+Primary	#F04D5E
+Secondary	#2374AB
+Accent	#65BFA4
+Extra	#8D62C8
+Text	#222C3A
