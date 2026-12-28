@@ -5,7 +5,7 @@ import { t } from '@/lib/i18n';
 export default function EmptySleeve({ className = '' }) {
   return (
     <div className={`relative grid size-full place-items-center ${className}`}>
-      <StarMark className="size-9 text-white drop-shadow" />
+      <StarMark className="size-9 text-sleeve-mark drop-shadow" />
       <span className="sr-only">{t('No photo yet')}</span>
     </div>
   );

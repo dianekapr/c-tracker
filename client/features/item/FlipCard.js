@@ -11,7 +11,7 @@ const DEGREES_PER_PIXEL = 0.6;
 function Blank({ back }) {
   return (
     <div className={`grid size-full place-items-center ${back ? 'bg-ocean' : 'bg-blush'}`}>
-      <StarMark className={`size-16 ${back ? 'text-sun' : 'text-white'}`} />
+      <StarMark className={`size-16 ${back ? 'text-sun' : 'text-sleeve-mark'}`} />
     </div>
   );
 }

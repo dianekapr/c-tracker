@@ -1,12 +1,14 @@
 // Kept in a cookie, like the language, so the server renders the right colours at once.
 // The colours themselves are in app/themes.css.
+// Ids stay as they were, so a saved choice survives a rename.
 export const THEMES = [
-  { id: 'sky', name: 'Sky' },
+  { id: 'sky', name: 'Sky Pop' },
   { id: 'midnight', name: 'Midnight' },
-  { id: 'blossom', name: 'Blossom' },
-  { id: 'matcha', name: 'Matcha' },
-  { id: 'cocoa', name: 'Cocoa' },
-  { id: 'lemon', name: 'Lemon' },
+  { id: 'blossom', name: 'Rosewater' },
+  { id: 'matcha', name: 'Matcha Grove' },
+  { id: 'cocoa', name: 'Espresso Club' },
+  { id: 'wine', name: 'Wine Cellar' },
+  { id: 'lemon', name: 'Lemon Pop' },
 ];
 export const DEFAULT_THEME = 'sky';
 export const THEME_COOKIE = 'theme';
