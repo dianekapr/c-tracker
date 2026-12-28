@@ -1,4 +1,5 @@
-/* Colour themes. Each one only overrides the tokens of globals.css. 'sky' is the default. */
+/* Colour themes. Each one only overrides the tokens of globals.css. 'sky' is the default.
+   Chart pairs are checked for colour-blind and normal-vision separation, so they may differ from the fills. */
 
 [data-theme='sky'] {
   --color-sky: #dceeff;
@@ -61,10 +62,10 @@
   --color-line: #475564;
   --color-line-strong: #828a92;
   --color-success-ink: #b2c2d9;
-  --color-chart-sale: #b2c2d9;
-  --color-chart-listing: #eac17c;
-  --color-chart-paid: #eac17c;
-  --color-chart-spend: #b2c2d9;
+  --color-chart-sale: #4f8fd9;
+  --color-chart-listing: #bd8420;
+  --color-chart-paid: #bd8420;
+  --color-chart-spend: #4f8fd9;
   --shadow-card: 0 14px 36px -24px color-mix(in srgb, #000000 45%, transparent);
   --shadow-lift: 0 18px 40px -22px color-mix(in srgb, #000000 65%, transparent);
   color-scheme: dark;
@@ -97,10 +98,10 @@
   --color-line: #e6dfe2;
   --color-line-strong: #897a7f;
   --color-success-ink: #336e63;
-  --color-chart-sale: #2b628a;
-  --color-chart-listing: #9b4c4c;
-  --color-chart-paid: #9b4c4c;
-  --color-chart-spend: #336e63;
+  --color-chart-sale: #1f6fb2;
+  --color-chart-listing: #c2414c;
+  --color-chart-paid: #c2414c;
+  --color-chart-spend: #1f6fb2;
   --shadow-card: 0 14px 36px -24px color-mix(in srgb, #3478a8 45%, transparent);
   --shadow-lift: 0 18px 40px -22px color-mix(in srgb, #3478a8 65%, transparent);
   color-scheme: light;
@@ -133,10 +134,10 @@
   --color-line: #dfe3e0;
   --color-line-strong: #818882;
   --color-success-ink: #855656;
-  --color-chart-sale: #616b5d;
-  --color-chart-listing: #536449;
-  --color-chart-paid: #536449;
-  --color-chart-spend: #855656;
+  --color-chart-sale: #5b7f2b;
+  --color-chart-listing: #8a4fa8;
+  --color-chart-paid: #8a4fa8;
+  --color-chart-spend: #5b7f2b;
   --shadow-card: 0 14px 36px -24px color-mix(in srgb, #a7b8a0 45%, transparent);
   --shadow-lift: 0 18px 40px -22px color-mix(in srgb, #a7b8a0 65%, transparent);
   color-scheme: light;
@@ -169,10 +170,10 @@
   --color-line: #645347;
   --color-line-strong: #958577;
   --color-success-ink: #b6c2af;
-  --color-chart-sale: #d2b4ad;
-  --color-chart-listing: #e5c49d;
-  --color-chart-paid: #e5c49d;
-  --color-chart-spend: #b6c2af;
+  --color-chart-sale: #2a9d8f;
+  --color-chart-listing: #c98218;
+  --color-chart-paid: #c98218;
+  --color-chart-spend: #2a9d8f;
   --shadow-card: 0 14px 36px -24px color-mix(in srgb, #000000 45%, transparent);
   --shadow-lift: 0 18px 40px -22px color-mix(in srgb, #000000 65%, transparent);
   color-scheme: dark;
