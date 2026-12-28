@@ -20,6 +20,7 @@ const fields = {
   categoryId: z.uuid(),
   groupId: z.uuid(),
   memberId: z.preprocess(blankToNull, z.uuid().nullable()).optional(),
+  unitId: z.preprocess(blankToNull, z.uuid().nullable()).optional(),
   target: target.optional(),
   activity: z.enum(ACTIVITIES),
   preferredSeller: optionalText(160),

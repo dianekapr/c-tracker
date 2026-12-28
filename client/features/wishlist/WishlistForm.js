@@ -12,6 +12,7 @@ import ActivityPicker from '@/features/item/ActivityPicker';
 import GroupFinder from '@/features/item/GroupFinder';
 import ImageFields from '@/features/item/ImageFields';
 import TaxonomyPicker from '@/features/item/TaxonomyPicker';
+import UnitPicker from '@/features/item/UnitPicker';
 import { useTaxonomy } from '@/features/item/useTaxonomy';
 import { useApi } from '@/hooks/useApi';
 import { WISH_STATUS_LABELS } from '@/lib/format';
@@ -38,6 +39,7 @@ function Form({ wish, categories, initialGroups }) {
     categoryId: wish?.category.id ?? '',
     groupId: wish?.group.id ?? '',
     memberId: wish?.member?.id ?? '',
+    unitId: wish?.unit?.id ?? '',
     status: wish?.status ?? 'WANTED',
     activity: wish?.activity ?? 'GROUP',
     preferredSeller: wish?.preferredSeller ?? '',
@@ -89,14 +91,24 @@ function Form({ wish, categories, initialGroups }) {
       if (!result.ok) toast(`${file.name}: ${result.message}`, 'error');
     }
   }
-  const { groups, group, addGroup, createMember } = useTaxonomy(initialGroups, values, setValues);
+  const { groups, group, addGroup, addUnit, addAsUnit, updateUnit, createMember } = useTaxonomy(initialGroups, values, setValues);
   const set = (key, value) => setValues((current) => ({ ...current, [key]: value }));
+
+  const unit = values.activity === 'UNIT' ? group?.units.find((u) => u.id === values.unitId) : undefined;
+  const members = unit?.memberIds.length ? group.members.filter((m) => unit.memberIds.includes(m.id)) : group?.members;
+  // A member outside the chosen unit is dropped.
+  const setWho = (changes) =>
+    setValues((current) => {
+      const next = { ...current, ...changes };
+      const listed = next.activity === 'UNIT' && group?.units.find((u) => u.id === next.unitId)?.memberIds;
+      return next.memberId && listed?.length && !listed.includes(next.memberId) ? { ...next, memberId: '' } : next;
+    });
 
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
     setError('');
-    const body = { ...values, target: target.amount ? moneyPayload(target) : null };
+    const body = { ...values, unitId: values.activity === 'UNIT' ? values.unitId : '', target: target.amount ? moneyPayload(target) : null };
     const result = wish ? await apiPatch(`/wishlist/${wish.id}`, body) : await apiPost('/wishlist', body);
     if (!result.ok) {
       setError(result.message);
@@ -136,22 +148,40 @@ function Form({ wish, categories, initialGroups }) {
               ...v,
               groupId,
               memberId: '',
+              unitId: '',
               activity: groups.find((g) => g.id === groupId)?.isSoloist ? 'SOLO' : 'GROUP',
             }))
           }
-          renderAdder={(close) => <GroupFinder onSave={addGroup} onDone={close} />}
+          renderAdder={(close) => (
+            <GroupFinder
+              groups={groups}
+              onSave={addGroup}
+              onSaveUnit={addAsUnit}
+              onPickGroup={(groupId) => setValues((v) => ({ ...v, groupId, memberId: '', unitId: '', activity: 'UNIT' }))}
+              onDone={close}
+            />
+          )}
         />
+        <ActivityPicker className="sm:col-span-2" value={values.activity} onChange={(activity) => setWho({ activity })} />
+        {values.activity === 'UNIT' && (
+          <UnitPicker
+            group={group}
+            value={values.unitId}
+            onChange={(unitId) => setWho({ unitId })}
+            onSave={addUnit}
+            onUpdate={updateUnit}
+          />
+        )}
         <TaxonomyPicker
           label={t('Member')}
           disabled={!group}
           required={values.activity === 'SOLO' && !group?.isSoloist && Boolean(group?.members.length)}
           value={values.memberId}
-          options={group?.members ?? []}
+          options={members ?? []}
           emptyLabel={t('No single member (group or unit)')}
           onChange={(memberId) => set('memberId', memberId)}
           onCreate={createMember}
         />
-        <ActivityPicker className="sm:col-span-2" value={values.activity} onChange={(activity) => set('activity', activity)} />
         <MoneyInput label={t('Target price (optional)')} allowPaid={false} value={target} onChange={setTarget} />
         <label className="block">
           <span className="mb-1 block text-sm font-semibold">{t('Preferred seller')}</span>

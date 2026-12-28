@@ -7,7 +7,7 @@ const byName = { orderBy: { name: 'asc' } };
 const groupFields = { id: true, name: true, mbid: true, isSoloist: true };
 const FIELDS = {
   member: { id: true, name: true, mbid: true },
-  era: { id: true, name: true, memberId: true },
+  era: { id: true, name: true, memberId: true, unitId: true },
 };
 
 // Turn database constraint errors into answers the client can act on.
@@ -27,6 +27,11 @@ async function guard(query) {
 // Who added an entry stays private: callers only learn whether they may edit it.
 const shown = ({ createdById, ...entry }, userId) => ({ ...entry, canEdit: createdById === userId });
 const owned = (fields) => ({ ...fields, createdById: true });
+const unitFields = { id: true, name: true, mbid: true, members: { select: { memberId: true } } };
+const shownUnit = ({ members, ...unit }, userId) => ({
+  ...shown(unit, userId),
+  memberIds: members.map((entry) => entry.memberId),
+});
 
 // Groups, members and eras are one catalog shared by every account. Anyone may
 // add to it; only the account that added an entry may rename or delete it.
@@ -55,18 +60,62 @@ export function createTaxonomyService({ db, cache }) {
     return shown(row, userId);
   }
 
+  async function checkMembers(groupId, ids) {
+    const found = await db.member.count({ where: { id: { in: ids }, groupId } });
+    if (found !== ids.length) {
+      throw new AppError(422, 'VALIDATION_FAILED', 'That member is not in this group');
+    }
+  }
+
+  const units = {
+    async create(userId, groupId, { memberIds = [], ...data }) {
+      await findGroup(groupId);
+      const ids = [...new Set(memberIds)];
+      await checkMembers(groupId, ids);
+      // Read back separately, as pg is deprecating parallel queries in one transaction.
+      const { id } = await guard(
+        db.unit.create({
+          data: { ...data, groupId, createdById: userId, members: { create: ids.map((memberId) => ({ memberId })) } },
+          select: { id: true },
+        }),
+      );
+      return shownUnit(await db.unit.findUnique({ where: { id }, select: owned(unitFields) }), userId);
+    },
+    async rename(userId, id, { memberIds, ...data }) {
+      const row = await editable('unit', userId, id);
+      const ids = memberIds && [...new Set(memberIds)];
+      if (ids) await checkMembers(row.groupId, ids);
+      await guard(
+        db.$transaction(async (tx) => {
+          await tx.unit.update({ where: { id }, data });
+          if (!ids) return;
+          await tx.unitMember.deleteMany({ where: { unitId: id } });
+          await tx.unitMember.createMany({ data: ids.map((memberId) => ({ unitId: id, memberId })) });
+        }),
+      );
+      await changed();
+      return shownUnit(await db.unit.findUnique({ where: { id }, select: owned(unitFields) }), userId);
+    },
+    async remove(userId, id) {
+      await editable('unit', userId, id);
+      await guard(db.unit.delete({ where: { id } }));
+      await changed();
+    },
+  };
+
   function childOperations(model) {
-    // An album can only be a solo release of someone in the same group.
-    async function checkMember(groupId, memberId) {
-      if (!memberId) return;
-      const found = await db.member.findFirst({ where: { id: memberId, groupId }, select: { id: true } });
-      if (!found) throw new AppError(422, 'VALIDATION_FAILED', 'That member is not in this group');
+    // An album can only be a solo or unit release of the same group.
+    async function checkOwner(groupId, { memberId, unitId }) {
+      if (memberId) await checkMembers(groupId, [memberId]);
+      if (!unitId) return;
+      const found = await db.unit.findFirst({ where: { id: unitId, groupId }, select: { id: true } });
+      if (!found) throw new AppError(422, 'VALIDATION_FAILED', 'That unit is not in this group');
     }
 
     return {
       async create(userId, groupId, data) {
         await findGroup(groupId);
-        await checkMember(groupId, data.memberId);
+        await checkOwner(groupId, data);
         const row = await guard(
           db[model].create({ data: { ...data, groupId, createdById: userId }, select: owned(FIELDS[model]) }),
         );
@@ -74,7 +123,7 @@ export function createTaxonomyService({ db, cache }) {
       },
       async rename(userId, id, data) {
         const row = await editable(model, userId, id);
-        if (data.memberId) await checkMember(row.groupId, data.memberId);
+        await checkOwner(row.groupId, data);
         return rename(model, userId, id, data, FIELDS[model]);
       },
       // The database refuses while any account's records still point at it.
@@ -103,17 +152,19 @@ export function createTaxonomyService({ db, cache }) {
           ...owned(groupFields),
           members: { ...byName, select: owned(FIELDS.member) },
           eras: { ...byName, select: owned(FIELDS.era) },
+          units: { ...byName, select: owned(unitFields) },
           items: { ...mine, where: { userId, deletedAt: null } },
           wishlist: mine,
         },
       });
-      return rows.map(({ items, wishlist, members, eras, ...group }) => ({
+      return rows.map(({ items, wishlist, members, eras, units: subunits, ...group }) => ({
         ...shown(group, userId),
         // For filters: only the groups this account has something from.
         inCollection: items.length > 0,
         inWishlist: wishlist.length > 0,
         members: members.map((member) => shown(member, userId)),
         eras: eras.map((era) => shown(era, userId)),
+        units: subunits.map((unit) => shownUnit(unit, userId)),
       }));
     },
     async createGroup(userId, data) {
@@ -133,10 +184,15 @@ export function createTaxonomyService({ db, cache }) {
       const theirs = { groupId: id, OR: [{ createdById: null }, { createdById: { not: userId } }] };
       await guard(
         db.$transaction(async (tx) => {
-          if ((await tx.member.count({ where: theirs })) || (await tx.era.count({ where: theirs }))) {
+          if (
+            (await tx.member.count({ where: theirs })) ||
+            (await tx.era.count({ where: theirs })) ||
+            (await tx.unit.count({ where: theirs }))
+          ) {
             throw inUse();
           }
           await tx.era.deleteMany({ where: { groupId: id } });
+          await tx.unit.deleteMany({ where: { groupId: id } });
           await tx.member.deleteMany({ where: { groupId: id } });
           await tx.group.delete({ where: { id } });
         }),
@@ -145,5 +201,6 @@ export function createTaxonomyService({ db, cache }) {
     },
     members: childOperations('member'),
     eras: childOperations('era'),
+    units,
   };
 }

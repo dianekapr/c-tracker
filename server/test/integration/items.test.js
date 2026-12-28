@@ -63,7 +63,7 @@ describe('item CRUD', () => {
 
   it('keeps unit items memberless and only category attributes', async () => {
     const item = await create({
-      unitName: 'Unit',
+      activity: 'UNIT',
       memberId: '',
       attributes: { widthMm: '55', pages: 9, cardType: ' Lucky draw ' },
     });

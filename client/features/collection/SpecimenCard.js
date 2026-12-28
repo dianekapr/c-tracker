@@ -48,7 +48,7 @@ export const CARD = 'group flex flex-col rounded-3xl p-1.5 transition duration-2
 export default function SpecimenCard({ item }) {
   const [turns, setTurns] = useState(0);
   const flips = item.category.slug === 'photocard';
-  const who = item.member?.name ?? item.unitName ?? t('Group');
+  const who = item.member?.name ?? item.unit?.name ?? t('Group');
   const value = formatIdr(item.valuation.valueIdr);
   const href = `/items/${item.id}`;
   const photo = (id) => id && imageUrl(id);

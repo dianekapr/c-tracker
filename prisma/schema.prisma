@@ -62,19 +62,19 @@ enum WishlistStatus {
   DROPPED
 }
 
-
 model User {
-  id            String         @id @default(uuid()) @db.Uuid
-  email         String         @unique
+  id            String           @id @default(uuid()) @db.Uuid
+  units         Unit[]
+  email         String           @unique
   // Empty for accounts that only sign in with Google.
   passwordHash  String?
   displayName   String?
   // Lowercase; also accepted at sign-in.
-  username      String?        @unique
+  username      String?          @unique
   avatarKey     String?
-  nextCatalogNo Int            @default(1)
-  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
-  updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
+  nextCatalogNo Int              @default(1)
+  createdAt     DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime         @updatedAt @db.Timestamptz(3)
   sessions      Session[]
   authAccounts  AuthAccount[]
   groups        Group[]
@@ -111,81 +111,114 @@ model AuthAccount {
 }
 
 model Category {
-  id        String           @id @default(uuid()) @db.Uuid
-  slug      String           @unique
-  name      String
-  items     CollectionItem[]
-  wishlist  WishlistItem[]
+  id       String           @id @default(uuid()) @db.Uuid
+  slug     String           @unique
+  name     String
+  items    CollectionItem[]
+  wishlist WishlistItem[]
 }
 
 model Group {
-  id        String           @id @default(uuid()) @db.Uuid
+  id          String           @id @default(uuid()) @db.Uuid
   // Null once the account that added it is gone. Shared by everyone either way.
-  createdById String?        @db.Uuid
-  name      String
-  mbid      String?          @db.Uuid // MusicBrainz artist
-  isSoloist Boolean          @default(false)
-  createdAt DateTime         @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime         @updatedAt @db.Timestamptz(3)
-  createdBy User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  members   Member[]
-  eras      Era[]
-  items     CollectionItem[]
-  wishlist  WishlistItem[]
+  createdById String?          @db.Uuid
+  name        String
+  mbid        String?          @db.Uuid // MusicBrainz artist
+  isSoloist   Boolean          @default(false)
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime         @updatedAt @db.Timestamptz(3)
+  createdBy   User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  units       Unit[]
+  members     Member[]
+  eras        Era[]
+  items       CollectionItem[]
+  wishlist    WishlistItem[]
 
   // Names are unique ignoring capitals and spacing; the index is in the migration.
 }
 
 model Member {
-  id       String           @id @default(uuid()) @db.Uuid
-  groupId  String           @db.Uuid
-  name     String
-  mbid     String?          @db.Uuid
-  createdById String?        @db.Uuid
-  createdBy User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  group    Group            @relation(fields: [groupId], references: [id], onDelete: Restrict)
-  items    CollectionItem[]
-  wishlist WishlistItem[]
-  eras     Era[]
+  id          String           @id @default(uuid()) @db.Uuid
+  groupId     String           @db.Uuid
+  name        String
+  mbid        String?          @db.Uuid
+  createdById String?          @db.Uuid
+  createdBy   User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  group       Group            @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  items       CollectionItem[]
+  wishlist    WishlistItem[]
+  units       UnitMember[]
+  eras        Era[]
 
   @@unique([id, groupId])
 }
 
+// A sub-unit of a group. Its members are picked from the group's.
+model Unit {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  groupId     String           @db.Uuid
+  name        String
+  mbid        String?          @db.Uuid
+  createdById String?          @db.Uuid
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime         @default(now()) @updatedAt @db.Timestamptz(3)
+  createdBy   User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  group       Group            @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  members     UnitMember[]
+  items       CollectionItem[]
+  wishlist    WishlistItem[]
+  eras        Era[]
+
+  @@unique([id, groupId])
+}
+
+model UnitMember {
+  unitId   String @db.Uuid
+  memberId String @db.Uuid
+  unit     Unit   @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Restrict)
+
+  @@id([unitId, memberId])
+}
+
 model Era {
-  id      String           @id @default(uuid()) @db.Uuid
-  groupId String           @db.Uuid
-  name     String
-  memberId String?          @db.Uuid // set for a member's solo release
-  createdById String?        @db.Uuid
-  createdBy User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  group    Group            @relation(fields: [groupId], references: [id], onDelete: Restrict)
-  member   Member?          @relation(fields: [memberId], references: [id], onDelete: Restrict)
-  items    CollectionItem[]
+  id          String           @id @default(uuid()) @db.Uuid
+  groupId     String           @db.Uuid
+  name        String
+  unitId      String?          @db.Uuid // set for a sub-unit's release
+  unit        Unit?            @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  memberId    String?          @db.Uuid // set for a member's solo release
+  createdById String?          @db.Uuid
+  createdBy   User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  group       Group            @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  member      Member?          @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  items       CollectionItem[]
 
   @@unique([id, groupId])
 }
 
 model CollectionItem {
-  id           String        @id @default(uuid()) @db.Uuid
-  userId       String        @db.Uuid
-  catalogNo    Int
-  categoryId   String        @db.Uuid
-  groupId      String        @db.Uuid
-  memberId     String?       @db.Uuid // null for group and unit items
-  unitName     String?
-  activity     ActivityType  @default(GROUP)
-  eraId        String?       @db.Uuid
-  name         String
-  releaseName  String?
-  version      String?
-  itemType     String?
-  condition    ItemCondition @default(UNSPECIFIED)
-  notes        String?
-  isFavorite   Boolean       @default(false)
-  attributes   Json          @default("{}")
-  deletedAt    DateTime?     @db.Timestamptz(3)
-  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
-  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+  id          String        @id @default(uuid()) @db.Uuid
+  userId      String        @db.Uuid
+  catalogNo   Int
+  categoryId  String        @db.Uuid
+  groupId     String        @db.Uuid
+  memberId    String?       @db.Uuid // null for group and unit items
+  unitId      String?       @db.Uuid
+  unit        Unit?         @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  activity    ActivityType  @default(GROUP)
+  eraId       String?       @db.Uuid
+  name        String
+  releaseName String?
+  version     String?
+  itemType    String?
+  condition   ItemCondition @default(UNSPECIFIED)
+  notes       String?
+  isFavorite  Boolean       @default(false)
+  attributes  Json          @default("{}")
+  deletedAt   DateTime?     @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @db.Timestamptz(3)
 
   user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   category     Category              @relation(fields: [categoryId], references: [id])
@@ -281,6 +314,8 @@ model WishlistItem {
   categoryId      String          @db.Uuid
   groupId         String          @db.Uuid
   memberId        String?         @db.Uuid
+  unitId          String?         @db.Uuid
+  unit            Unit?           @relation(fields: [unitId], references: [id], onDelete: Restrict)
   activity        ActivityType    @default(GROUP)
   name            String
   targetAmount    Decimal?        @db.Decimal(18, 2)

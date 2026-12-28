@@ -107,7 +107,7 @@ export default function WishlistDetail() {
           {wish.name}
         </h1>
         <p className="mt-1.5 text-base text-ocean-ink">
-          {wish.group.name} · {wish.member?.name ?? t('Group')}
+          {wish.group.name} · {wish.member?.name ?? wish.unit?.name ?? t('Group')}
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           {!acquired && (

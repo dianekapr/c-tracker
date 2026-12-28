@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { createTaxonomyController } from '../controllers/taxonomy.controller.js';
 import { validate } from '../middleware/validate.js';
-import { eraSchema, groupSchema, idSchema, memberSchema } from '../validators/taxonomy.validator.js';
+import { eraSchema, groupSchema, idSchema, memberSchema, unitSchema } from '../validators/taxonomy.validator.js';
 
 export function taxonomyRoutes({ taxonomy, authenticate }) {
   const controller = createTaxonomyController({ taxonomy });
@@ -16,7 +16,7 @@ export function taxonomyRoutes({ taxonomy, authenticate }) {
   router.patch('/groups/:id', authenticate, id, group, controller.renameGroup);
   router.delete('/groups/:id', authenticate, id, controller.removeGroup);
 
-  for (const [kind, schema] of [['members', memberSchema], ['eras', eraSchema]]) {
+  for (const [kind, schema] of [['members', memberSchema], ['eras', eraSchema], ['units', unitSchema]]) {
     const body = validate(schema);
     router.post(`/groups/:id/${kind}`, authenticate, id, body, controller[kind].create);
     router.patch(`/${kind}/:id`, authenticate, id, body, controller[kind].rename);

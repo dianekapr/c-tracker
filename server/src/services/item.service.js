@@ -1,6 +1,6 @@
 import { CATEGORY_FIELDS } from '@archive/shared/categories';
 import { AppError } from '../utils/app-error.js';
-import { activityProblem } from './activity.js';
+import { activityProblem, unitProblem } from './activity.js';
 import { queryItems } from './item-query.js';
 
 const notFound = () => new AppError(404, 'NOT_FOUND', 'Item not found');
@@ -12,7 +12,6 @@ function present(row) {
     id: row.id,
     catalogNo: row.catalogNo,
     name: row.name,
-    unitName: row.unitName,
     condition: row.condition,
     activity: row.activity,
     isFavorite: row.isFavorite,
@@ -20,6 +19,7 @@ function present(row) {
     category: { id: row.categoryId, slug: row.categorySlug, name: row.categoryName },
     group: { id: row.groupId, name: row.groupName },
     member: row.memberId ? { id: row.memberId, name: row.memberName } : null,
+    unit: row.unitId ? { id: row.unitId, name: row.unitName } : null,
     era: row.eraId ? { id: row.eraId, name: row.eraName } : null,
     coverImageId: row.coverImageId,
     frontImageId: row.frontImageId,
@@ -63,7 +63,8 @@ export function createItemService({ db, today }) {
       where: { id: data.groupId },
       select: {
         members: { where: { id: data.memberId ?? undefined }, select: { id: true } },
-        eras: { where: { id: data.eraId ?? undefined }, select: { id: true, memberId: true } },
+        eras: { where: { id: data.eraId ?? undefined }, select: { id: true, memberId: true, unitId: true } },
+        units: { where: { id: data.unitId ?? undefined }, select: { members: { select: { memberId: true } } } },
         isSoloist: true,
         _count: { select: { members: true } },
       },
@@ -77,7 +78,10 @@ export function createItemService({ db, today }) {
     if (solo && solo !== data.memberId) {
       throw invalid('eraId', 'That release is another member’s solo');
     }
-    const problem = activityProblem(data, group);
+    if (data.eraId && group.eras[0].unitId && group.eras[0].unitId !== data.unitId) {
+      throw invalid('eraId', 'That release belongs to another unit');
+    }
+    const problem = activityProblem(data, group) ?? unitProblem(data, group.units);
     if (problem) throw invalid(...problem);
     return category;
   }
@@ -111,8 +115,9 @@ export function createItemService({ db, today }) {
 
   // Validates a new item. insert() then writes it inside a transaction.
   async function prepare(userId, data) {
-    const category = await checkReferences(userId, data);
-    return { ...data, attributes: cleanAttributes(category.slug, data.attributes) };
+    const filed = data.activity === 'UNIT' ? data : { ...data, unitId: null };
+    const category = await checkReferences(userId, filed);
+    return { ...filed, attributes: cleanAttributes(category.slug, data.attributes) };
   }
 
   async function insert(tx, userId, data) {
@@ -150,6 +155,8 @@ export function createItemService({ db, today }) {
     async update(userId, id, changes) {
       const current = await findOwned(userId, id);
       const merged = { ...current, ...changes };
+      // A unit only means something for unit activity.
+      if (merged.activity !== 'UNIT') merged.unitId = null;
       const category = await checkReferences(userId, merged);
       // Purchases and observations are separate rows and are never touched here.
       const attributes = cleanAttributes(category.slug, merged.attributes);
@@ -159,7 +166,7 @@ export function createItemService({ db, today }) {
           ? [['MAIN', 'FRONT']]
           : [['FRONT', 'MAIN'], ['BACK', 'ADDITIONAL']];
       await db.$transaction([
-        db.collectionItem.update({ where: { id }, data: { ...changes, attributes } }),
+        db.collectionItem.update({ where: { id }, data: { ...changes, unitId: merged.unitId, attributes } }),
         ...moves.map(([role, next]) =>
           db.collectionItemImage.updateMany({ where: { itemId: id, role }, data: { role: next } }),
         ),

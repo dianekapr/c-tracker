@@ -1,6 +1,6 @@
 import pino from 'pino';
 import { describe, expect, it, vi } from 'vitest';
-import { createArtistLookup, latinName, membersOf, releasesOf } from '../src/services/artist-lookup.service.js';
+import { createArtistLookup, latinName, membersOf, releasesOf, subgroupsOf } from '../src/services/artist-lookup.service.js';
 
 const ok = (body) => ({ ok: true, status: 200, json: async () => body });
 const busy = { ok: false, status: 503 };
@@ -108,5 +108,15 @@ describe('releases', () => {
       ],
     });
     expect(releases.map((r) => r.title)).toEqual(['New', 'Old']);
+  });
+});
+
+describe('subgroupsOf', () => {
+  const relation = (direction, name) => ({ type: 'subgroup', direction, artist: { id: name, name } });
+
+  it('tells sub-units from the main group by the direction of the relation', () => {
+    const artist = { relations: [relation('backward', 'B'), relation('backward', 'A'), relation('forward', 'P')] };
+    expect(subgroupsOf(artist, 'backward').map((entry) => entry.name)).toEqual(['A', 'B']);
+    expect(subgroupsOf(artist, 'forward')).toEqual([{ id: 'P', name: 'P' }]);
   });
 });

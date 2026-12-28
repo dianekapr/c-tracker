@@ -35,5 +35,6 @@ export function createTaxonomyController({ taxonomy }) {
     },
     members: childController(taxonomy.members),
     eras: childController(taxonomy.eras),
+    units: childController(taxonomy.units),
   };
 }

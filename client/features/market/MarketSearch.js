@@ -79,7 +79,7 @@ function PhotoSearch({ url }) {
 export default function MarketSearch({ item, urlFor = imageUrl }) {
   // The item's own name is left out: it is often a personal nickname.
   const [query, setQuery] = useState(() =>
-    [item.group.name, item.member?.name, CATEGORY_WORDS[item.category.slug]]
+    [item.unit?.name ?? item.group.name, item.member?.name, CATEGORY_WORDS[item.category.slug]]
       .filter(Boolean)
       .join(' '),
   );

@@ -32,19 +32,21 @@ try {
           name: 'DEMO Group',
           members: { create: ['DEMO Member A', 'DEMO Member B'].map((name) => ({ name, createdById: user.id })) },
           eras: { create: [{ name: 'DEMO Era', createdById: user.id }] },
+          units: { create: [{ name: 'DEMO Unit', createdById: user.id }] },
         },
-        include: { members: true, eras: true },
+        include: { members: true, eras: true, units: true },
       });
 
       const items = [
         { name: 'DEMO photocard (member)', category: 'photocard', memberId: group.members[0].id },
-        { name: 'DEMO photocard (unit)', category: 'photocard', unitName: 'DEMO Unit', activity: 'UNIT' },
+        { name: 'DEMO photocard (unit)', category: 'photocard', unit: true, activity: 'UNIT' },
         { name: 'DEMO album', category: 'album' },
       ];
-      for (const [index, { category, ...item }] of items.entries()) {
+      for (const [index, { category, unit, ...item }] of items.entries()) {
         await tx.collectionItem.create({
           data: {
             ...item,
+            unitId: unit ? group.units[0].id : null,
             userId: user.id,
             catalogNo: index + 1,
             categoryId: categoryId(category),

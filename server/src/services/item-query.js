@@ -8,6 +8,7 @@ export const itemSource = (userId, today) => Prisma.sql`
   JOIN "Group" g ON g.id = i."groupId"
   LEFT JOIN "Member" m ON m.id = i."memberId"
   LEFT JOIN "Era" e ON e.id = i."eraId"
+  LEFT JOIN "Unit" u ON u.id = i."unitId"
   LEFT JOIN (
     SELECT p."itemId", sum(pc."amountIdr") AS cost, min(p."purchasedOn") AS acquired
     FROM "Purchase" p
@@ -26,7 +27,7 @@ export const itemSource = (userId, today) => Prisma.sql`
   ) cover ON true`;
 
 const columns = Prisma.sql`
-  i.id, i."catalogNo", i.name, i."unitName", i.condition::text AS condition, i.activity::text AS activity, i."isFavorite",
+  i.id, i."catalogNo", i.name, u.id AS "unitId", u.name AS "unitName", i.condition::text AS condition, i.activity::text AS activity, i."isFavorite",
   i."createdAt", c.id AS "categoryId", c.slug AS "categorySlug", c.name AS "categoryName",
   g.id AS "groupId", g.name AS "groupName", m.id AS "memberId", m.name AS "memberName",
   e.id AS "eraId", e.name AS "eraName", cover.id AS "coverImageId",
@@ -52,7 +53,7 @@ function conditions(userId, filters) {
   if (filters.q) {
     const like = `%${filters.q.replace(/[\\%_]/g, '\\$&')}%`;
     where.push(Prisma.sql`(i.name ILIKE ${like} OR i."releaseName" ILIKE ${like}
-      OR i.version ILIKE ${like} OR i."unitName" ILIKE ${like}
+      OR i.version ILIKE ${like} OR u.name ILIKE ${like}
       OR g.name ILIKE ${like} OR m.name ILIKE ${like})`);
   }
   add(filters.category, (slug) => Prisma.sql`c.slug = ${slug}`);

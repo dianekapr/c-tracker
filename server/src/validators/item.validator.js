@@ -14,7 +14,7 @@ const fields = {
   memberId: optionalId,
   eraId: optionalId,
   name: z.string().trim().min(1).max(160),
-  unitName: optionalText(80),
+  unitId: optionalId,
   releaseName: optionalText(160),
   version: optionalText(80),
   itemType: optionalText(80),

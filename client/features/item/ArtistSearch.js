@@ -50,10 +50,13 @@ function useSuggestions(text, region) {
 
 // A search box over the artist directory. `children` sits beside the box and
 // receives nothing: it is for actions on the typed text.
-export default function ArtistSearch({ label, text, onText, onEnterText, onChoose, busyId, problem, emptyHint, children }) {
+export default function ArtistSearch({ label, text, onText, onEnterText, onChoose, busyId, problem, emptyHint, isUnit, children }) {
   const [region, setRegion] = useState('');
   const query = text.trim();
   const { data, error, loading, current } = useSuggestions(query, region);
+  const [showUnits, setShowUnits] = useState(false);
+  const hidden = isUnit ? data.filter((artist) => isUnit(artist, data)) : [];
+  const listed = showUnits ? data : data.filter((artist) => !hidden.includes(artist));
   const nothing = `${region ? t('Nothing found here. Try All.') : t('Nothing found.')} ${emptyHint}`;
 
   return (
@@ -91,9 +94,9 @@ export default function ArtistSearch({ label, text, onText, onEnterText, onChoos
       <p role="status" className="mt-2 text-xs text-muted-ink">
         {problem || (current && error) || (loading ? t('Searching…') : query.length >= 2 && current && !data.length ? nothing : '')}
       </p>
-      {current && data.length > 0 && (
+      {current && listed.length > 0 && (
         <ul className="max-h-60 overflow-y-auto">
-          {data.map((artist) => (
+          {listed.map((artist) => (
             <li key={artist.id}>
               <button
                 type="button"
@@ -110,6 +113,11 @@ export default function ArtistSearch({ label, text, onText, onEnterText, onChoos
             </li>
           ))}
         </ul>
+      )}
+      {current && hidden.length > 0 && (
+        <button type="button" className="mt-1 text-xs font-semibold text-ocean-ink underline" onClick={() => setShowUnits((v) => !v)}>
+          {showUnits ? t('Hide sub-units') : t('Show sub-units ({count})', { count: hidden.length })}
+        </button>
       )}
     </>
   );

@@ -15,11 +15,12 @@ import ActivityPicker from './ActivityPicker';
 import GroupFinder from './GroupFinder';
 import ReleaseFinder from './ReleaseFinder';
 import TaxonomyPicker from './TaxonomyPicker';
+import UnitPicker from './UnitPicker';
 import { useTaxonomy } from './useTaxonomy';
 import { t } from '@/lib/i18n';
 
 const BLANK = {
-  name: '', categoryId: '', groupId: '', memberId: '', eraId: '', unitName: '', releaseName: '',
+  name: '', categoryId: '', groupId: '', memberId: '', eraId: '', unitId: '', releaseName: '',
   version: '', itemType: '', activity: 'GROUP', condition: 'UNSPECIFIED', notes: '', isFavorite: false, attributes: {},
 };
 
@@ -32,6 +33,7 @@ function initialValues(item) {
     groupId: item.group.id,
     memberId: item.member?.id ?? '',
     eraId: item.era?.id ?? '',
+    unitId: item.unit?.id ?? '',
   };
 }
 
@@ -51,7 +53,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
   const router = useRouter();
   const toast = useToast();
   const [values, setValues] = useState(() => initialValues(item));
-  const { groups, group, addGroup, addEra, link, createMember } = useTaxonomy(initialGroups, values, setValues);
+  const { groups, group, addGroup, addUnit, addAsUnit, updateUnit, addEra, link, createMember } = useTaxonomy(initialGroups, values, setValues);
   const [added, setAdded] = useState([]); // { role, file, url }
   const [removed, setRemoved] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -75,21 +77,29 @@ export default function ItemForm({ item, categories, initialGroups }) {
   const category = categories.find((c) => c.id === values.categoryId);
   const member = group?.members.find((m) => m.id === values.memberId);
   const solo = values.activity === 'SOLO' && !group?.isSoloist;
-  // A member's solo releases are listed apart from the group's.
-  const eraOwner = (v) => (v.activity === 'SOLO' && !group?.isSoloist ? v.memberId || null : null);
-  const eras = group?.eras.filter((e) => e.memberId === eraOwner(values) || e.id === values.eraId) ?? [];
+  const unit = values.activity === 'UNIT' ? group?.units.find((u) => u.id === values.unitId) : undefined;
+  // Solo and unit releases are listed apart from the group's.
+  const eraOwner = (v) => ({
+    memberId: v.activity === 'SOLO' && !group?.isSoloist ? v.memberId || null : null,
+    unitId: v.activity === 'UNIT' ? v.unitId || null : null,
+  });
+  const belongs = (era, v) => era.memberId === eraOwner(v).memberId && era.unitId === eraOwner(v).unitId;
+  const eras = group?.eras.filter((e) => belongs(e, values) || e.id === values.eraId) ?? [];
   const artist = solo
     ? member && { kind: 'member', record: member }
     : values.activity === 'UNIT'
-      ? { kind: 'unit', record: { name: values.unitName } }
+      ? unit && { kind: 'unit', record: unit }
       : group && { kind: 'group', record: group };
+  const members = unit?.memberIds.length ? group.members.filter((m) => unit.memberIds.includes(m.id)) : group?.members;
 
-  // Changing the member or activity drops an era that belongs to someone else.
+  // Changing the member, unit or activity drops what belongs to someone else.
   const setWho = (changes) =>
     setValues((current) => {
       const next = { ...current, ...changes };
+      const listed = next.activity === 'UNIT' && group?.units.find((u) => u.id === next.unitId)?.memberIds;
+      if (next.memberId && listed?.length && !listed.includes(next.memberId)) next.memberId = '';
       const era = group?.eras.find((e) => e.id === next.eraId);
-      return era && era.memberId !== eraOwner(next) ? { ...next, eraId: '' } : next;
+      return era && !belongs(era, next) ? { ...next, eraId: '' } : next;
     });
   const existing = item?.images ?? [];
 
@@ -131,7 +141,7 @@ export default function ItemForm({ item, categories, initialGroups }) {
     event.preventDefault();
     setBusy(true);
     setError('');
-    const body = { ...values, unitName: values.activity === 'UNIT' ? values.unitName : '' };
+    const body = { ...values, unitId: values.activity === 'UNIT' ? values.unitId : '' };
     const result = item ? await apiPatch(`/items/${item.id}`, body) : await apiPost('/items', body);
     if (!result.ok) {
       setError(result.message);
@@ -185,24 +195,41 @@ export default function ItemForm({ item, categories, initialGroups }) {
                 ...v,
                 groupId,
                 memberId: '',
+                unitId: '',
                 eraId: '',
                 activity: groups.find((g) => g.id === groupId)?.isSoloist ? 'SOLO' : 'GROUP',
               }))
             }
-            renderAdder={(close) => <GroupFinder onSave={addGroup} onDone={close} />}
+            renderAdder={(close) => (
+              <GroupFinder
+                groups={groups}
+                onSave={addGroup}
+                onSaveUnit={addAsUnit}
+                onPickGroup={(groupId) => setValues((v) => ({ ...v, groupId, memberId: '', unitId: '', eraId: '', activity: 'UNIT' }))}
+                onDone={close}
+              />
+            )}
           />
+          <ActivityPicker className="sm:col-span-2" value={values.activity} onChange={(activity) => setWho({ activity })} />
+          {values.activity === 'UNIT' && (
+            <UnitPicker
+              group={group}
+              value={values.unitId}
+              onChange={(unitId) => setWho({ unitId })}
+              onSave={addUnit}
+              onUpdate={updateUnit}
+            />
+          )}
           <TaxonomyPicker
             label={t('Member')}
             disabled={!group}
             required={solo && Boolean(group?.members.length)}
             value={values.memberId}
-            options={group?.members ?? []}
+            options={members ?? []}
             emptyLabel={t('No single member (group or unit)')}
             onChange={(memberId) => setWho({ memberId })}
             onCreate={createMember}
           />
-          <ActivityPicker className="sm:col-span-2" value={values.activity} onChange={(activity) => setWho({ activity })} />
-          {values.activity === 'UNIT' && input('unitName', t('Unit name'), { maxLength: 80 })}
         </Section>
 
         <Section title={t('Release')}>
@@ -220,12 +247,12 @@ export default function ItemForm({ item, categories, initialGroups }) {
                   // Starts over when the person it is about changes.
                   key={`${artist.kind}:${artist.record.id ?? ''}`}
                   artist={artist.record}
-                  onLink={artist.kind === 'unit' ? undefined : (mbid) => link(artist.kind, artist.record, mbid)}
-                  onPick={(title) => addEra(title, solo ? member : null)}
+                  onLink={(mbid) => link(artist.kind, artist.record, mbid)}
+                  onPick={(title) => addEra(title, solo ? member : null, unit)}
                   onDone={close}
                 />
               ) : (
-                <p className="mt-2 text-sm">{t('Choose the member first.')}</p>
+                <p className="mt-2 text-sm">{values.activity === 'UNIT' ? t('Choose the unit first.') : t('Choose the member first.')}</p>
               )
             }
           />

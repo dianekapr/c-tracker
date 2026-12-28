@@ -112,7 +112,7 @@ export default function ItemDetail() {
               {item.name}
             </h1>
             <p className="mt-1.5 text-base text-ocean-ink">
-              {item.group.name} · {item.member?.name ?? item.unitName ?? t('Group')}
+              {item.group.name} · {item.member?.name ?? item.unit?.name ?? t('Group')}
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link href={`/items/${id}/edit`} className={BUTTON.primary}>
@@ -172,7 +172,7 @@ export default function ItemDetail() {
               <Row label={t('Release')}>{item.releaseName}</Row>
               <Row label={t('Version')}>{item.version}</Row>
               <Row label={t('Type')}>{item.itemType}</Row>
-              <Row label={t('Unit')}>{item.unitName}</Row>
+              <Row label={t('Unit')}>{item.unit?.name}</Row>
               <Row label={t('Condition')}>{CONDITION_LABELS[item.condition]}</Row>
               {fields.map((field) => (
                 <Row key={field.key} label={t(field.label)}>

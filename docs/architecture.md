@@ -30,7 +30,7 @@ Worker (BullMQ) -> Redis, PostgreSQL, image storage
 ## 2. Data decisions
 
 - One `CollectionItem` per physical copy. Duplicates have their own images, purchases, condition and market observations.
-- `groupId` is required and `memberId` is nullable. Group and unit photocards have no member; `unitName` can name the unit.
+- `groupId` is required and `memberId` is nullable. Group and unit photocards have no member; `unitId` can point to a sub-unit.
 - Items are soft-deleted; purchases and observations are voided. Editing an item never changes its purchases.
 - Database triggers keep an item's or wishlist entry's group with its owner, and member and era within that group. A member or era in use cannot be deleted. Moving a member or era to another group is not allowed by the API.
 - Business dates are `DATE`. "Today" is computed in `APP_TIMEZONE` (default `Asia/Jakarta`).
@@ -269,6 +269,10 @@ The UI is in Indonesian (default) or English, chosen with the ID / EN switch and
 ## Account
 
 `GET`/`PATCH /account` (name and username), `POST /account/password` (needs the current one when there is one; ends other sessions), `POST`/`DELETE /account/avatar` and `GET /account/avatar/file`. Sign-in takes an email or a username in the `email` field. Usernames are stored lowercase and never contain `@`. The photo is cropped square, private to its owner, stored under `avatars/`, which the file sweep also covers.
+
+## Sub-units
+
+A `Unit` is a child of a group (EXO → EXO-CBX). `UnitMember` picks its members from the group's own, so nobody is entered twice. Items, wishes and eras can point to a unit, and triggers keep it inside their group. Unit names are unique per group and, like the rest of the catalog, only the creator changes them. The artist lookup reads MusicBrainz "subgroup" relations to suggest units and to keep sub-units from being added as separate groups.
 
 ## Comparing prices for a wish
 

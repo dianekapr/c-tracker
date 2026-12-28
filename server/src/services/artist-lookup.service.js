@@ -49,6 +49,15 @@ export function membersOf(artist) {
   );
 }
 
+// MusicBrainz reads "subgroup" from the sub-unit: seen from the main group the
+// relation points backward, and seen from the sub-unit it points forward.
+export function subgroupsOf(artist, direction) {
+  return (artist.relations ?? [])
+    .filter((relation) => relation.type === 'subgroup' && relation.direction === direction)
+    .map(({ artist: { id, name } }) => ({ id, name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 // Studio releases, newest first. Compilations, live albums and remixes are left out.
 export function releasesOf(body) {
   return (body['release-groups'] ?? [])
@@ -130,9 +139,14 @@ export function createArtistLookup({
       });
     },
     artist: (id) =>
-      cached(`artist:${id}`, async () => {
+      cached(`artist-units:${id}`, async () => {
         const artist = await inTurn(`artist/${id}?fmt=json&inc=artist-rels`);
-        return { ...describe(artist), members: membersOf(artist) };
+        return {
+          ...describe(artist),
+          members: membersOf(artist),
+          units: subgroupsOf(artist, 'backward'),
+          parent: subgroupsOf(artist, 'forward')[0] ?? null,
+        };
       }),
     releases: (id) =>
       cached(`releases:${id}`, async () =>

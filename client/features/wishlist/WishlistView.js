@@ -51,7 +51,7 @@ function Slip({ wish }) {
     <div className="flex flex-1 flex-col px-1 pt-3">
       <h3 className="line-clamp-2 break-words text-base font-extrabold leading-snug text-navy">{wish.name}</h3>
       <p className="mt-0.5 truncate text-xs text-muted-ink">
-        {wish.group.name} · {wish.member?.name ?? t('Group')}
+        {wish.group.name} · {wish.member?.name ?? wish.unit?.name ?? t('Group')}
       </p>
       {wish.target && (
         <p className="mt-auto pt-2 text-xs text-muted-ink">

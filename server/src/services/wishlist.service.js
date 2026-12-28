@@ -1,5 +1,5 @@
 import { AppError } from '../utils/app-error.js';
-import { activityProblem } from './activity.js';
+import { activityProblem, unitProblem } from './activity.js';
 import { checkRole, MAX_IMAGES } from './image-roles.js';
 
 const notFound = () => new AppError(404, 'NOT_FOUND', 'Wishlist entry not found');
@@ -10,6 +10,7 @@ const include = {
   category: { select: { id: true, slug: true, name: true } },
   group: { select: { id: true, name: true } },
   member: { select: { id: true, name: true } },
+  unit: { select: { id: true, name: true } },
   acquiredItem: { select: { id: true, deletedAt: true } },
   images: { select: { id: true, role: true }, orderBy: { createdAt: 'asc' } },
 };
@@ -27,6 +28,7 @@ function present(row) {
     category: row.category,
     group: row.group,
     member: row.member,
+    unit: row.unit,
     images: row.images,
     target: row.targetAmount && {
       amount: row.targetAmount.toFixed(2),
@@ -65,13 +67,18 @@ export function createWishlistService({ db, files, items, purchases }) {
     if (!category) throw invalid('categoryId', 'Choose a category');
     const group = await db.group.findUnique({
       where: { id: data.groupId },
-      select: { members: { select: { id: true } }, isSoloist: true, _count: { select: { members: true } } },
+      select: {
+        members: { select: { id: true } },
+        units: { where: { id: data.unitId ?? undefined }, select: { members: { select: { memberId: true } } } },
+        isSoloist: true,
+        _count: { select: { members: true } },
+      },
     });
     if (!group) throw invalid('groupId', 'Choose a group');
     if (data.memberId && !group.members.some((member) => member.id === data.memberId)) {
       throw invalid('memberId', 'That member is not in this group');
     }
-    const problem = activityProblem(data, group);
+    const problem = activityProblem(data, group) ?? unitProblem(data, group.units);
     if (problem) throw invalid(...problem);
   }
 
@@ -124,7 +131,12 @@ export function createWishlistService({ db, files, items, purchases }) {
         groupId: group,
         category: category ? { slug: category } : undefined,
         OR: q
-          ? [{ name: contains }, { group: { name: contains } }, { member: { name: contains } }]
+          ? [
+              { name: contains },
+              { group: { name: contains } },
+              { member: { name: contains } },
+              { unit: { name: contains } },
+            ]
           : undefined,
       };
       const [rows, total] = await Promise.all([
@@ -146,6 +158,7 @@ export function createWishlistService({ db, files, items, purchases }) {
       return present(await findOwned(userId, id));
     },
     async create(userId, { target, ...data }) {
+      if (data.activity !== 'UNIT') data.unitId = null;
       await checkReferences(userId, data);
       // Read back separately: a create with relations runs them in parallel
       // inside its transaction, which pg is deprecating.
@@ -158,6 +171,7 @@ export function createWishlistService({ db, files, items, purchases }) {
     async update(userId, id, { target, ...changes }) {
       const current = await findOwned(userId, id);
       if (current.status === 'ACQUIRED') throw alreadyAcquired();
+      if ((changes.activity ?? current.activity) !== 'UNIT') changes.unitId = null;
       await checkReferences(userId, { ...current, ...changes });
       const { count } = await db.wishlistItem.updateMany({
         where: { id, userId, status: { not: 'ACQUIRED' } },
@@ -185,6 +199,7 @@ export function createWishlistService({ db, files, items, purchases }) {
         categoryId: wish.categoryId,
         groupId: wish.groupId,
         memberId: wish.memberId,
+        unitId: wish.unitId,
         activity: wish.activity,
         attributes: {},
       });
