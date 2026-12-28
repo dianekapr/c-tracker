@@ -58,7 +58,7 @@ export default function FlipCard({ name, front, back, turns, onTurn }) {
     >
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element -- private image
-        <img src={src} alt={`${name}, ${side}`} draggable={false} className="size-full object-cover" />
+        <img src={src} alt={`${name}, ${t(side)}`} draggable={false} className="size-full object-cover" />
       ) : (
         <Blank back={side === 'back'} />
       )}
@@ -86,8 +86,8 @@ export default function FlipCard({ name, front, back, turns, onTurn }) {
         }`}
         style={{ transform: `rotateY(${turns * 180 + drag}deg) scale(${held ? 1.03 : 1})` }}
       >
-        {face(front, t('front'), showingBack)}
-        {face(back, t('back'), !showingBack)}
+        {face(front, 'front', showingBack)}
+        {face(back, 'back', !showingBack)}
       </div>
     </button>
   );
