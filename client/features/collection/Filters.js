@@ -31,6 +31,8 @@ const ADVANCED = ['condition', 'favorite', ...RANGES.map(([key]) => key)];
 export default function Filters({ params, groups, onChange }) {
   const get = (key) => params.get(key) ?? '';
   const group = groups.find((entry) => entry.id === get('group'));
+  const unit = group?.units.find((entry) => entry.id === get('unit'));
+  const members = unit?.memberIds.length ? group.members.filter((m) => unit.memberIds.includes(m.id)) : group?.members;
   const names = (label, list = []) => [['', label], ...list.map((e) => [e.id, e.name])];
   const search = useRef(null);
   const timer = useRef(null);
@@ -54,7 +56,8 @@ export default function Filters({ params, groups, onChange }) {
   // What is narrowing the view, each removable on its own.
   const chips = [
     get('q') && ['q', `“${get('q')}”`, { q: '' }],
-    group && ['group', group.name, { group: '', member: '', era: '' }],
+    group && ['group', group.name, { group: '', unit: '', member: '', era: '' }],
+    unit && ['unit', unit.name, { unit: '', member: '' }],
     get('activity') && ['activity', t('{activity} activity', { activity: ACTIVITY_LABELS[get('activity')] }), { activity: '' }],
     get('member') && ['member', name(group?.members, get('member')), { member: '' }],
     get('era') && ['era', name(group?.eras, get('era')), { era: '' }],
@@ -100,12 +103,12 @@ export default function Filters({ params, groups, onChange }) {
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1fr_1fr_auto]">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-[repeat(5,1fr)_auto]">
         <Select
           label={t('Group')}
           hideLabel
           value={get('group')}
-          onChange={(value) => onChange({ group: value, member: '', era: '' })}
+          onChange={(value) => onChange({ group: value, unit: '', member: '', era: '' })}
           options={names(t('All groups'), groups)}
         />
         <Select
@@ -116,12 +119,20 @@ export default function Filters({ params, groups, onChange }) {
           options={[['', t('All activities')], ...Object.entries(ACTIVITY_LABELS).map(([value, text]) => [value, t('{activity} activity', { activity: text })])]}
         />
         <Select
+          label={t('Unit')}
+          hideLabel
+          value={get('unit')}
+          disabled={!group?.units.length}
+          onChange={(value) => onChange({ unit: value, member: '' })}
+          options={names(t('Any unit'), group?.units)}
+        />
+        <Select
           label={t('Member')}
           hideLabel
           value={get('member')}
           disabled={!group}
           onChange={(member) => onChange({ member })}
-          options={names(t('All members'), group?.members)}
+          options={names(t('All members'), members)}
         />
         <Select
           label={t('Era')}
@@ -136,7 +147,7 @@ export default function Filters({ params, groups, onChange }) {
           aria-expanded={open}
           aria-controls="more-filters"
           onClick={() => setOpen((v) => !v)}
-          className="col-span-2 flex min-h-11 items-center justify-center lg:col-span-1 gap-2 rounded-input border-2 border-ocean px-4 text-sm font-semibold text-ocean-ink transition-colors hover:bg-sky aria-expanded:bg-ocean aria-expanded:text-white"
+          className="flex min-h-11 items-center justify-center gap-2 rounded-input border-2 border-ocean px-4 text-sm font-semibold text-ocean-ink transition-colors hover:bg-sky aria-expanded:bg-ocean aria-expanded:text-white"
         >
           <SlidersIcon className="size-4" />
           {t('More filters')}

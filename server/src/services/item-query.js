@@ -58,6 +58,7 @@ function conditions(userId, filters) {
   }
   add(filters.category, (slug) => Prisma.sql`c.slug = ${slug}`);
   add(filters.group, (id) => Prisma.sql`i."groupId" = ${id}::uuid`);
+  add(filters.unit, (id) => Prisma.sql`i."unitId" = ${id}::uuid`);
   add(filters.member, (id) => Prisma.sql`i."memberId" = ${id}::uuid`);
   add(filters.era, (id) => Prisma.sql`i."eraId" = ${id}::uuid`);
   add(filters.condition, (value) => Prisma.sql`i.condition::text = ${value}`);

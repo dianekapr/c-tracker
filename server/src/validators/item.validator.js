@@ -43,6 +43,7 @@ export const listItemsSchema = z.object({
   q: optional(z.string().trim().max(100)),
   category: optional(z.string().max(40)),
   group: optional(z.uuid()),
+  unit: optional(z.uuid()),
   member: optional(z.uuid()),
   era: optional(z.uuid()),
   condition: optional(z.enum(CONDITIONS)),

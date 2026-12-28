@@ -60,6 +60,8 @@ describe('sub-units', () => {
     expect(filed.unit).toEqual({ id: unit.id, name: 'EXO-KASE' });
     const found = await a.agent.get('/api/v1/items?q=kase').expect(200);
     expect(found.body.data).toHaveLength(1);
+    const byUnit = await a.agent.get(`/api/v1/items?unit=${unit.id}`).expect(200);
+    expect(byUnit.body.data).toHaveLength(1);
 
     // Leaving unit activity drops the unit.
     const solo = await a.agent.patch(`/api/v1/items/${filed.id}`).send({ activity: 'SOLO' }).expect(200);
