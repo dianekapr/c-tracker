@@ -274,3 +274,120 @@
   --color-sleeve-mark: #FFFFFF;
   color-scheme: light;
 }
+
+/* 8. LAVENDER HAZE — SOFT VIOLET */
+[data-theme='lavender'] {
+  --color-sky: #EAE4F8;
+  --color-surface: #FCFBFF;
+  --color-navy: #3D2E6B;
+  --color-ink: #362E4D;
+  --color-ocean: #6650A8;
+  --color-coral: #9B4FB0;
+  --color-sun: #E8B4D8;
+  --color-teal: #8FA8E8;
+  --color-success: #3F7D6E;
+  --color-blush: #E9D2F0;
+  --color-sun-soft: #F8E3F1;
+  --color-teal-soft: #DDE5FA;
+  --color-on-coral: #FFFFFF;
+  --color-on-ocean: #FFFFFF;
+  --color-on-sun: #3A1830;
+  --color-on-teal: #16213F;
+  --color-muted: #746C8C;
+  --color-muted-ink: #5E5678;
+  --color-ocean-ink: #533F91;
+  --color-coral-ink: #83378F;
+  --color-teal-ink: #3D568F;
+  --color-success-ink: #2E6456;
+  --color-danger: #BD354A;
+  --color-danger-ink: #A42B40;
+  --color-line: #D9D0EE;
+  --color-line-strong: #877BAA;
+  --color-chart-sale: #3A55B4;
+  --color-chart-listing: #C2477A;
+  --color-chart-paid: #9A6A0C;
+  --color-chart-spend: #6650A8;
+  --shadow-card: 0 14px 36px -24px #6650A840;
+  --shadow-lift: 0 18px 40px -22px #6650A866;
+  --color-scrim: #3D2E6B4D;
+  --color-sleeve-mark: #FFFFFF;
+  color-scheme: light;
+}
+
+/* 9. DEEP LAGOON — DARK TEAL */
+[data-theme='lagoon'] {
+  --color-sky: #082A2C;
+  --color-surface: #123F40;
+  --color-navy: #DDF5F0;
+  --color-ink: #E4F4F1;
+  --color-ocean: #2E8C8A;
+  --color-coral: #5FE0C0;
+  --color-sun: #F2D58A;
+  --color-teal: #F29C85;
+  --color-success: #7FD6A4;
+  --color-blush: #1F5A52;
+  --color-sun-soft: #4A4A32;
+  --color-teal-soft: #573F3C;
+  --color-on-coral: #06241D;
+  --color-on-ocean: #031716;
+  --color-on-sun: #2B2106;
+  --color-on-teal: #33140C;
+  --color-muted: #9FC3BE;
+  --color-muted-ink: #B5D6D1;
+  --color-ocean-ink: #8FDCD8;
+  --color-coral-ink: #7DE8CC;
+  --color-teal-ink: #FFB7A3;
+  --color-success-ink: #A0E4BC;
+  --color-danger: #FF8F93;
+  --color-danger-ink: #FFABAE;
+  --color-line: #27595A;
+  --color-line-strong: #6E9E9B;
+  --color-chart-sale: #35B5E8;
+  --color-chart-listing: #F2806A;
+  --color-chart-paid: #F2D58A;
+  --color-chart-spend: #3FBFA0;
+  --shadow-card: 0 14px 36px -24px #000000AA;
+  --shadow-lift: 0 18px 40px -22px #000000CC;
+  --color-scrim: #000000A6;
+  --color-sleeve-mark: #E4F4F199;
+  color-scheme: dark;
+}
+
+/* 10. GRAPHITE LIME — MONOCHROME */
+[data-theme='graphite'] {
+  --color-sky: #17181A;
+  --color-surface: #27292D;
+  --color-navy: #ECEDEF;
+  --color-ink: #E8E9EB;
+  --color-ocean: #8D949E;
+  --color-coral: #C6EE4F;
+  --color-sun: #D9DCE1;
+  --color-teal: #7FCBE0;
+  --color-success: #8FD48A;
+  --color-blush: #3B4228;
+  --color-sun-soft: #3A3C41;
+  --color-teal-soft: #2A3D45;
+  --color-on-coral: #1C2406;
+  --color-on-ocean: #101113;
+  --color-on-sun: #1B1C1F;
+  --color-on-teal: #07222B;
+  --color-muted: #AEB2B9;
+  --color-muted-ink: #C2C6CC;
+  --color-ocean-ink: #C4C9D1;
+  --color-coral-ink: #D2F476;
+  --color-teal-ink: #9BD9EC;
+  --color-success-ink: #A9E2A4;
+  --color-danger: #FF8589;
+  --color-danger-ink: #FFA0A3;
+  --color-line: #40434A;
+  --color-line-strong: #80858E;
+  --color-chart-sale: #4C9BE8;
+  --color-chart-listing: #E06C9F;
+  --color-chart-paid: #C6EE4F;
+  --color-chart-spend: #8D949E;
+  --shadow-card: 0 14px 36px -24px #000000AA;
+  --shadow-lift: 0 18px 40px -22px #000000CC;
+  --color-scrim: #000000A6;
+  --color-sleeve-mark: #E8E9EB99;
+  color-scheme: dark;
+}

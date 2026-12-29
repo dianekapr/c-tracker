@@ -9,6 +9,9 @@ export const THEMES = [
   { id: 'cocoa', name: 'Espresso Club' },
   { id: 'wine', name: 'Wine Cellar' },
   { id: 'lemon', name: 'Lemon Pop' },
+  { id: 'lavender', name: 'Lavender Haze' },
+  { id: 'lagoon', name: 'Deep Lagoon' },
+  { id: 'graphite', name: 'Graphite Lime' },
 ];
 export const DEFAULT_THEME = 'sky';
 export const THEME_COOKIE = 'theme';

@@ -37,7 +37,7 @@ function Review({ artist, busy, onSave, onSaveUnit, onOpenParent, parentGroup, o
         {t('Back to results')}
       </button>
       {artist.parent && (
-        <div className="mt-2 rounded-xl bg-sun/40 p-2.5">
+        <div className="mt-2 rounded-xl bg-sun-soft p-2.5">
           <p className="text-sm font-semibold">{t('This is a sub-unit of {group}.', { group: artist.parent.name })}</p>
           {parentGroup ? (
             <button type="button" className={`${BUTTON.primary} mt-2 w-full`} onClick={asUnit} disabled={busy || !name.trim()}>
@@ -170,7 +170,7 @@ export default function GroupFinder({ groups, onSave, onSaveUnit, onPickGroup, o
             </button>
           </ArtistSearch>
           {typedParent && (
-            <p className="mt-2 rounded-xl bg-sun/40 p-2.5 text-sm">
+            <p className="mt-2 rounded-xl bg-sun-soft p-2.5 text-sm">
               {t('This looks like a sub-unit of {group}. Add it there as a unit.', { group: typedParent })}{' '}
               <button
                 type="button"
